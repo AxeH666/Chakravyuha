@@ -1,0 +1,35 @@
+# First wireless compatibility check
+
+The owner approved the ordinary Android personal profile for this experiment, subject to explicit consent for the presented APK. Their About device screens show OPPO F21 Pro CPH2363, Android 14, ColorOS 14.0, build `CPH2363_14.0.0.3100(EX01C10P02)`. The retained API level is 34. Use the existing private Wi-Fi for the laptop, OPPO and iPhone. Keep the home router and host firewall settings intact.
+
+## Package and removal
+
+- App label **Chakra Wi-Fi Check**, package `org.chakravyuh.compat`, version 1.0 (1), min API 30 and target 35.
+- The owner-local APK is v3 signed. Signer **CN=Owned Android Lab Build**. SHA-256 of the signer certificate is `7a25ee9964a022e1ce91328d62e96dc8b97d0132d85365a800f982ef53982eee`. Verify the separately presented SHA-256 of the actual APK. Re-signing can change its digest.
+- Two ordinary manifest permissions are required. INTERNET opens the TLS socket. ACCESS_NETWORK_STATE selects the active Wi-Fi and its private IPv4 address. No runtime permission dialog is expected on Android 14.
+- The listener starts only on **Start check**, binds one private Wi-Fi IPv4 address on TCP 45443 and lasts at most five minutes in the foreground. Leaving the Activity, pressing Stop or losing the selected Wi-Fi ends the session. One app-private Keystore TLS key persists until uninstall. The one-session laptop code and small challenge history are memory-only. This key supplies a compatibility TLS identity. Hardware-backed admission still requires real off-device attestation.
+- To remove, tap **Stop check**, then long-press the app icon → **App info → Uninstall**. Remove the temporary iPhone LocalSend favorite and delete the APK from phone Downloads. Restore any per-source installer permission temporarily enabled by the owner. The personal-profile app leaves the previous work profile untouched.
+
+## Owner steps after explicit consent
+
+1. Copy the verified APK from Windows Downloads into the OPPO personal Downloads. Use an already working transfer method such as LocalSend, or an ordinary USB file copy if convenient. The test itself uses Wi-Fi. In the personal **Files** app, tap the APK, confirm the label and tap **Install → Open**. If Android offers a per-source installation setting, review the named source before allowing this one install, then restore its previous setting. If an administrator, verifier or device policy blocks it, stop and record the exact notice. Keep Android security checks enabled.
+2. Tap **Start check** and leave the OPPO on this screen. It shows its Wi-Fi address, port and public TLS certificate digest. Keep **Show private laptop code** hidden until the laptop prompts. Enter the code only into the local laptop verifier.
+3. On the laptop use the supplied Python 3 verifier from the same private network, for example `py -3 "%USERPROFILE%\Downloads\Chakra-WiFi-Check\android_wifi_check.py"` in Windows Command Prompt. Enter the phone's Wi-Fi address. Compare the entire certificate digest on the laptop with the phone. Type **MATCH** only when identical. Reveal the private code on the phone and enter it at the hidden laptop prompt. One run makes five fresh TLS connections and requires a refusal with the wrong code, three exact fresh challenge echoes and refusal of a duplicate. The operator can retain the five redacted JSON result lines. Never share the private code.
+4. On the iPhone open **LocalSend → Send → Favorites** (star) **→ Add favorite**. Leave the name blank so LocalSend uses the reply. Enter the Android address and port **45443**. Leave LocalSend encryption enabled and tap **Confirm**. Allow local-network access if iOS asks and you consent. The iPhone should list a new **Chakra-…** name. Compare its complete suffix with **Lookup … answered** on the OPPO. Record both values and the direct request outcome. There is no file to select or send. Remove the test favorite after recording the result. This uses the LocalSend v1/v2 info lookup. The random label corroborates the observed path. It does not enroll or authenticate the iPhone as a protected-resource principal. If this LocalSend version lacks custom-port favorites, report its version and available controls.
+5. Tap **Stop check**. A fresh laptop connection should now fail before any request. Record any timeout, bind error or disagreement at the actual leg. A stopped or unreachable listener provides no verified protection result.
+
+[LocalSend protocol](https://github.com/localsend/protocol) · [LocalSend favorite lookup implementation](https://github.com/localsend/localsend/blob/v1.17.0/app/lib/widget/dialogs/favorite_edit_dialog.dart) · [Stage 1 protocol and progress](ANDROID_WIRELESS_STAGE_1_PLAN.md)
+
+## Reproduction and scope
+
+Use the existing owner-local Android toolchain and signing procedure with the compatibility component selected. The signing store and its password remain private.
+
+```sh
+CHAKRA_ANDROID_COMPONENT=compat bash tools/build_android_camera.sh "$ANDROID_SDK_ROOT" "$SIGNING_STORE" "$OUTPUT_DIR" "$PASSWORD_FILE"
+"$ANDROID_SDK_ROOT/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$OUTPUT_DIR/compat-lab.apk"
+"$ANDROID_SDK_ROOT/build-tools/35.0.0/aapt2" dump permissions "$OUTPUT_DIR/compat-lab.apk"
+sha256sum "$OUTPUT_DIR/compat-lab.apk"
+.venv/bin/python -m unittest -v tests.test_android_wifi_check
+```
+
+Set JAVA_HOME to the pinned lab JDK 21 for the build and the off-device TLS tests. The JVM integration checks run on loopback using the APK's request handler, the actual laptop client and a disposable TLS certificate. The enrolled-device attestation, Android KeyStore handshake, iPhone behavior, app installation and idle/background security properties need separate physical evidence. The resource checkpoint will require an authenticated iPhone client with independent byte measurement. The LocalSend lookup qualifies only the controlled external request. A successful compatibility run is a prerequisite to secure enrollment, file protection and broker integration.

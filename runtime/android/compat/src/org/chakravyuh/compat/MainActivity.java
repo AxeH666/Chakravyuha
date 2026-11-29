@@ -1,0 +1,211 @@
+package org.chakravyuh.compat;
+
+import android.app.Activity;
+import android.content.Context;
+import android.net.ConnectivityManager;
+import android.net.LinkAddress;
+import android.net.LinkProperties;
+import android.net.Network;
+import android.net.NetworkCapabilities;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemClock;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import java.io.Closeable;
+import java.io.IOException;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.InetSocketAddress;
+import java.security.KeyPairGenerator;
+import java.security.KeyStore;
+import java.security.MessageDigest;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLServerSocket;
+import javax.net.ssl.SSLSocket;
+
+public final class MainActivity extends Activity {
+    private static final String KEY = "compat-tls-v1";
+    private static final long WINDOW_MS = 300_000;
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ExecutorService worker = Executors.newSingleThreadExecutor();
+    private volatile int generation;
+    private SSLServerSocket server;
+    private SSLSocket peer;
+    private TextView details, laptop, iphone;
+    private String pairingCode;
+    private Button reveal;
+    private ConnectivityManager networkManager;
+
+    @Override public void onCreate(Bundle state) {
+        super.onCreate(state);
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        networkManager = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+        ScrollView scroll = new ScrollView(this);
+        LinearLayout layout = new LinearLayout(this);
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(32, 64, 32, 40);
+        scroll.addView(layout);
+        setContentView(scroll);
+        details = label(layout, "Connect to your private Wi-Fi. Start a five-minute foreground check.");
+        button(layout, "Start check", () -> startCheck());
+        reveal = button(layout, "Show private laptop code", () -> {
+            if (pairingCode != null) reveal.setText("Enter on laptop only: " + pairingCode);
+        });
+        reveal.setEnabled(false);
+        laptop = label(layout, "");
+        iphone = label(layout, "");
+        button(layout, "Stop check", () -> stopCheck("Stopped."));
+    }
+
+    private TextView label(LinearLayout layout, String caption) {
+        TextView view = new TextView(this);
+        view.setText(caption);
+        view.setTextSize(17);
+        layout.addView(view);
+        return view;
+    }
+
+    private Button button(LinearLayout layout, String caption, Runnable action) {
+        Button view = new Button(this);
+        view.setAllCaps(false);
+        view.setText(caption);
+        view.setOnClickListener(v -> action.run());
+        layout.addView(view);
+        return view;
+    }
+
+    private void startCheck() {
+        stopCheck("Opening the private Wi-Fi listener…");
+        int run = generation;
+        Network network = networkManager.getActiveNetwork();
+        NetworkCapabilities caps = networkManager.getNetworkCapabilities(network);
+        LinkProperties properties = networkManager.getLinkProperties(network);
+        if (network == null || caps == null || properties == null
+                || !caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)
+                || !caps.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)) {
+            details.setText("An active private Wi-Fi connection is required.");
+            return;
+        }
+        for (LinkAddress link : properties.getLinkAddresses()) {
+            InetAddress address = link.getAddress();
+            if (address instanceof Inet4Address && address.isSiteLocalAddress()) {
+                getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+                long expires = SystemClock.elapsedRealtime() + WINDOW_MS;
+                worker.execute(() -> serve(run, network, address, expires));
+                watch(run, network, expires);
+                return;
+            }
+        }
+        details.setText("This Wi-Fi has no supported private IPv4 address.");
+    }
+
+    private void watch(int run, Network network, long expires) {
+        if (generation != run) return;
+        if (!network.equals(networkManager.getActiveNetwork()) || SystemClock.elapsedRealtime() >= expires) {
+            stopCheck("Wi-Fi changed or the five-minute check expired.");
+        } else {
+            ui.postDelayed(() -> watch(run, network, expires), 500);
+        }
+    }
+
+    private void serve(int run, Network network, InetAddress address, long expires) {
+        try {
+            KeyStore keys = KeyStore.getInstance("AndroidKeyStore");
+            keys.load(null);
+            if (!keys.containsAlias(KEY)) {
+                KeyPairGenerator generator = KeyPairGenerator.getInstance("RSA", "AndroidKeyStore");
+                generator.initialize(new KeyGenParameterSpec.Builder(KEY, KeyProperties.PURPOSE_SIGN | KeyProperties.PURPOSE_VERIFY)
+                        .setKeySize(2048).setDigests(KeyProperties.DIGEST_SHA256, KeyProperties.DIGEST_SHA384, KeyProperties.DIGEST_SHA512)
+                        .setSignaturePaddings(KeyProperties.SIGNATURE_PADDING_RSA_PKCS1, KeyProperties.SIGNATURE_PADDING_RSA_PSS).build());
+                generator.generateKeyPair();
+            }
+            String pin = Probe.hex(MessageDigest.getInstance("SHA-256").digest(keys.getCertificate(KEY).getEncoded()));
+            Probe probe = new Probe(pin);
+            KeyManagerFactory managers = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
+            managers.init(keys, null);
+            SSLContext tls = SSLContext.getInstance("TLS");
+            tls.init(managers.getKeyManagers(), null, null);
+            try (SSLServerSocket listener = (SSLServerSocket) tls.getServerSocketFactory().createServerSocket()) {
+                listener.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
+                listener.setReuseAddress(true);
+                synchronized (this) {
+                    if (generation != run) return;
+                    listener.bind(new InetSocketAddress(address, Probe.PORT), 4);
+                    server = listener;
+                }
+                post(run, () -> {
+                    details.setText("Private Wi-Fi address: " + address.getHostAddress()
+                            + "\nPort: 45443\nTLS certificate SHA-256:\n" + pin);
+                    pairingCode = probe.token;
+                    reveal.setEnabled(true);
+                });
+                while (generation == run && network.equals(networkManager.getActiveNetwork())
+                        && SystemClock.elapsedRealtime() < expires) {
+                    try (SSLSocket client = (SSLSocket) listener.accept()) {
+                        synchronized (this) {
+                            if (generation != run) return;
+                            peer = client;
+                        }
+                        client.setSoTimeout(2500);
+                        client.startHandshake();
+                        probe.handle(new java.io.BufferedInputStream(client.getInputStream()), client.getOutputStream(),
+                                msg -> post(run, () -> (msg.startsWith("Lookup") ? iphone : laptop).setText(msg)));
+                    } catch (IOException failedPeer) {
+                        if (listener.isClosed()) break;
+                    } finally {
+                        synchronized (this) { peer = null; }
+                    }
+                }
+            }
+        } catch (Exception failure) {
+            String reason = failure instanceof java.net.BindException ? "Port 45443 is already in use. Stop the check and report this result."
+                    : "Could not start: " + failure.getClass().getSimpleName();
+            post(run, () -> stopCheck(reason));
+        }
+    }
+
+    private void post(int run, Runnable update) {
+        ui.post(() -> { if (run == generation) update.run(); });
+    }
+
+    private static void close(Closeable resource) {
+        if (resource != null) try { resource.close(); } catch (IOException ignored) { }
+    }
+
+    private synchronized void stopCheck(String message) {
+        generation++;
+        getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        ui.removeCallbacksAndMessages(null);
+        close(server);
+        close(peer);
+        server = null;
+        peer = null;
+        pairingCode = null;
+        details.setText(message);
+        laptop.setText("");
+        iphone.setText("");
+        reveal.setEnabled(false);
+        reveal.setText("Show private laptop code");
+    }
+
+    @Override protected void onPause() {
+        stopCheck("Stopped. Start a new check when ready.");
+        super.onPause();
+    }
+
+    @Override protected void onDestroy() {
+        worker.shutdownNow();
+        super.onDestroy();
+    }
+}

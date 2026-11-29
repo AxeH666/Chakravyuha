@@ -15,7 +15,7 @@ sdk_root="$(realpath "$1")"
 signing_keystore="$(realpath "$2")"
 destination="$3"
 component="${CHAKRA_ANDROID_COMPONENT:-camera}"
-case "$component" in camera|delegate|observer) ;; *) exit 2 ;; esac
+case "$component" in camera|delegate|observer|compat) ;; *) exit 2 ;; esac
 source_root="$(cd "$(dirname "${BASH_SOURCE[0]}")/../runtime/android/$component" && pwd)"
 platform="$sdk_root/platforms/android-35/android.jar"
 build_tools="$sdk_root/build-tools/35.0.0"
