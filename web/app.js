@@ -147,7 +147,7 @@ async function refresh(automatic=false) {
     if (!incident) throw new Error('No incident is granted to this account');
     const next=await request(root()+'view');if(epoch!==refreshEpoch)return;const result=await request(root()+'actions');if(epoch!==refreshEpoch)return;
     const selectedSystem = $('#system').value;
-    if ((next.adapter?.registration?.system_id || '') !== selectedSystem)
+    if ((next.adapter?.registration?.system_id || (next.demo_profile ? next.display_system_id : '') || '') !== selectedSystem)
       throw new Error('Evidence does not match the selected registration');
     const routes=next.worlds.filter(w=>w.integrity==='owner router chain verified'&&w.state==='active').map(w=>w.route_version).sort().join(':');
     if(previousRoutes!==null && routes && routes!==previousRoutes){rotationCount++;animateRotation=true;}
@@ -155,8 +155,8 @@ async function refresh(automatic=false) {
     radarChanged=nextHead!==radarLastHead;radarLastHead=nextHead;
     // Live freshness and radar markers need time-based redraws even with identical data.
     // A route opened during a poll may have rendered controls while busy.
-    const ordinary=!next.adapter && !next.radar && !next.freshness && previousHeading===$('#main').firstElementChild;
-    keepScreen=automatic && (ordinary || historicalViewer(next)) && previousRole===role
+    const ordinary=!next.demo_profile && !next.adapter && !next.radar && !next.freshness && previousHeading===$('#main').firstElementChild;
+    keepScreen=automatic && (ordinary || historicalViewer(next) || next.demo_profile) && previousRole===role
       && previousLabel===systemLabels[selectedSystem]
       && JSON.stringify({...view, observed_at_ns:null})===JSON.stringify({...next, observed_at_ns:null})
       && JSON.stringify(actions)===JSON.stringify(result.actions);
@@ -417,6 +417,87 @@ function modeBanner(){
     el('small','',`Mode ${mode} · latest event ${timestamp(f?.event_ns)} · stale after ${f?Math.round(Number(f.stale_after_ns)/1e9):'?'}s`));
   return banner;
 }
+const demoModes = {
+  WORKER_WAITING: 'Waiting for the native worker fixture',
+  WORKER_OBSERVATION: 'Live run · verified observations through the displayed timestamp',
+  WORKER_COMPLETE: 'Verified this run · fixture removed',
+  WORKER_FAILED: 'Current run failed · select the historical rehearsal for fallback',
+  WORKER_REPLAY: 'Signed historical worker rehearsal · current access unknown',
+  PHONE_HISTORY: 'Historical phone observation · includes owner screen evidence'
+};
+
+function relationshipPanel(graph) {
+  const box=panel('Relationships',graph.scope.system);
+  const queryLabel=el('label','','Relationship query'), query=el('select');
+  queryLabel.append(query);
+  query.append(new Option('Connected assets and controls','neighbors'),new Option('Task permissions at recorded revision','permissions'));
+  const keyLabel=el('label','','Asset or task'), key=el('select');
+  keyLabel.append(key);
+  const names=new Set(graph.facts.flatMap(fact=>[fact.subject,fact.target]));
+  for(const name of names) key.append(new Option(name,name));
+  const results=el('div');results.id='relationship-results';
+  function update(){
+    results.replaceChildren();
+    const matches=graph.facts.filter(fact=>query.value==='permissions'
+      ?fact.subject===key.value && fact.relation==='may read'
+      :fact.subject===key.value || fact.target===key.value);
+    for(const fact of matches){
+      const details=el('details','action'),summary=el('summary','',fact.subject+' · '+fact.relation+' · '+fact.target);
+      summary.append(pill(fact.provenance,fact.provenance==='observed'?'observed':'unknown'));
+      details.append(summary,note(fact.validity),el('pre','',JSON.stringify(graph.receipts[fact.reference],null,2)));
+      results.append(details);
+    }
+    if(!matches.length)results.append(empty('Unknown in this evidence scope.'));
+  }
+  query.addEventListener('change',update);key.addEventListener('change',update);
+  box.append(queryLabel,keyLabel,results);update();return box;
+}
+
+function demoPage(main,active){
+  const graph=view.relationships,mode=view.mode;
+  const banner=note(demoModes[mode]||'Unknown evidence mode');banner.id='mode-banner';banner.dataset.mode=mode;
+  main.append(banner);
+  if(!graph)return;
+  const phone=mode==='PHONE_HISTORY';
+  if(active==='overview'){
+    main.append(relationshipPanel(graph));
+    if(phone){
+      main.append(note('Architectural preview · binding a named worker to the OPPO file requires a new grant and an attributable phone decision. The historical denials were anonymous.'));
+    }else{
+      main.append(note('Two deterministic workers sign real requests. The protected API checks the live session, workload and task policy. Other systems have separate evidence.'));
+    }
+    const link=el('a','evidence-link','Investigate incident');link.href='#investigation';main.append(link);
+  }else if(active==='investigation'){
+    if(phone){
+      main.append(relationshipPanel(graph),note('The main laptop and anonymous iPhone results come from the foreground file run. Worker access to this phone is unknown.'));
+      return;
+    }
+    const events=panel('Verified tool activity','Deterministic workers');
+    for(const row of graph.timeline){
+      const details=el('details','action');details.dataset.slot=row.slot;
+      const worker=row.actor==='service-a'?'Worker A':'Worker B';
+      const summary=el('summary','',worker+' · '+row.task+' · '+row.resource+' · HTTP '+row.status);
+      details.append(summary);
+      if(row.slot===2)details.append(note('Controlled external note · '+row.stimulus));
+      if(row.slot===5)details.append(note('Negative control · mismatched workload certificate.'));
+      details.append(note((row.status===403?'Denied at ':'Allowed at ')+row.stage+' · '+timestamp(row.observed_ns)),
+        el('pre','',JSON.stringify(graph.receipts[row.correlation],null,2)));
+      events.append(details);
+    }
+    main.append(events,note('Operator guidance · inspect the task grant. Broker restriction and recovery are unexecuted.'));
+  }else if(active==='incident-reports'){
+    const box=panel('Evidence export',demoModes[mode]);
+    box.append(button('Download JSON',()=>download('json')),note(phone?'Digest-pinned physical receipt and observation provenance.':'Signed worker, observer and API records. Use separate owner-held trust pins for verification.'));
+    main.append(box);
+  }else if(active==='drona'){
+    main.append(note('DRONA offline · no provider analysis or recommendation for these observations.'));
+  }else if(active==='seven-layer'){
+    main.append(note('Layer attribution for this scoped demonstration is unknown.'));
+  }else{
+    main.append(note('This source has no evidence for this view.'));
+  }
+}
+
 function proofPanel(){
   const attached=view?.proof;
   const recordId=typeof attached?.record_sha256==='string'&&/^[a-f0-9]{64}$/.test(attached.record_sha256);
@@ -552,6 +633,7 @@ function render(){
   const head=el('div','page-head'),heading=el('div');
   heading.append(el('span','eyebrow',systemName || 'ChakraView'),el('h1','',screens[active][0]),el('p','',screens[active][1]));
   head.append(heading,pill('Acceptance incomplete','unknown'));main.append(head);
+  if(view?.demo_profile){demoPage(main,active);return;}
   if(view){
     const historicalAdapter=view.adapter && view.adapter.technology!=='android' && view.mode!=='HISTORICAL_REPLAY';
     main.append(historicalAdapter && active!=='seven-layer'
@@ -575,6 +657,7 @@ function render(){
     }else outcomes.append(outcomesPanel());
     const investigate=el('a','evidence-link','Investigate incident');investigate.href='#investigation';
     outcomes.append(investigate);main.append(outcomes);
+    if(view.relationships) main.append(relationshipPanel(view.relationships));
     if(view.adapter) main.append(adapterPanel(true));
     if(view.adapter?.technology==='android'){
       const events=panel('Signed device observations');events.append(timeline());main.append(events);

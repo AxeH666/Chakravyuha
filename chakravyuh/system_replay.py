@@ -99,7 +99,7 @@ def check_screen_layouts(page):
                 raise ValueError(f'{link.inner_text()} overflows the {width}px viewport')
 
 
-def present(directory, incidents, *, check, check_fullscreen=False):
+def present(directory, incidents, *, check, check_fullscreen=False, walkthrough=None):
     token = secrets.token_hex(32)
     account = Account('historical-viewer', hashlib.sha256(token.encode()).hexdigest(), 'viewer',
                       frozenset(item.id for item in incidents), time.time_ns() + 3_600_000_000_000)
@@ -132,6 +132,9 @@ def present(directory, incidents, *, check, check_fullscreen=False):
                 page.locator('#access-token').fill(token)
                 page.locator('#connect-form button').click()
                 expect(page.locator('#connection')).to_have_text('Authenticated · viewer')
+                if walkthrough is not None:
+                    walkthrough(page)
+                    return
                 for item in incidents if check else incidents[:1]:
                     page.locator('#system').select_option(item.report.system_id)
                     expect(page.locator('#mode-banner')).to_have_attribute('data-mode', 'HISTORICAL_REPLAY')

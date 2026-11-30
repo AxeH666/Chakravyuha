@@ -5,7 +5,7 @@ import json
 from collections import defaultdict
 
 from chakravyuh import runtime
-from chakravyuh.demo_proof import require, verify_run
+from chakravyuh.demo_proof import require, verify_live_progress, verify_run
 from chakravyuh.evidence import digest
 
 TRUST_PINS = (
@@ -72,9 +72,13 @@ class Relationships:
         return dict(scope=self.scope, facts=self.facts, timeline=self.timeline, receipts=self.receipts)
 
 
-def from_worker(report, trust):
+def from_worker(report, trust, *, observed_slots=None):
     # Reject incomplete or inconsistent signed inputs before publishing any observed link.
-    manifest, rows = verify_run(report, trust)
+    manifest, rows = (
+        verify_run(report, trust)
+        if observed_slots is None
+        else verify_live_progress(report, trust, observed_slots)
+    )
     rev = digest(manifest)
     graph = Relationships(
         trust["owner"], "Protected read API", manifest["stream"], rev, "Signed native capture"
