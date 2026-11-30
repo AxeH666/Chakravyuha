@@ -1,6 +1,15 @@
 # Local Chakra dashboard
 
-Component 21 serves eight screens from the existing loopback TLS operator API.
+ChakraView serves nine screens from the loopback TLS operator API. The system
+overview shows the selected system, evidence mode, layer map, coverage and
+recorded outcomes. Expand a component in the inventory for its registration
+and observations. The Security layers screen pairs the map with textual
+evidence for each ring. The same shell serves the authenticated operator and
+read-only viewers.
+
+Run `.venv/bin/python -m chakravyuh.system_replay --check` to open the two
+pinned system captures in headless Chromium and check navigation and layout at
+1920×1080, 1440×900, 1280×720 and 393×851.
 The SVG has exactly seven concentric defensive rings, ordered 7 outside to 1
 inside; DRONA is at their exact center and Vault is outside the rings. Changes
 in verified active route versions trigger motion; reduced-motion preferences

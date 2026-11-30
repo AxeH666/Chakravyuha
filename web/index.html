@@ -1,15 +1,15 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>CHAKRAVYUH · Defensive command</title><link rel="stylesheet" href="/app.css"><script src="/app.js" type="module"></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>ChakraView · CHAKRAVYUH</title><link rel="stylesheet" href="/app.css"><script src="/app.js" type="module"></script></head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <aside class="sidebar">
-  <a class="brand" href="#overview"><span class="brand-mark" aria-hidden="true">◉</span><span>CHAKRAVYUH<small>DEFENSIVE COMMAND</small></span></a>
+  <a class="brand" href="#overview"><svg class="brand-mark" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="m20 2 16 9v18l-16 9-16-9V11z M20 9l10 6v10l-10 6-10-6V15z M20 15l5 3v5l-5 3-5-3v-5z"/></svg><span>CHAKRAVYUH<small>ChakraView</small></span></a>
   <div class="lab-label"><span class="dot"></span> LOCAL SYNTHETIC LAB</div>
   <nav aria-label="Main navigation">
     <a href="#overview" data-screen="overview">System overview</a>
     <a href="#investigation" data-screen="investigation">Incident investigation</a>
-    <a href="#seven-layer" data-screen="seven-layer">Seven-Layer View</a>
+    <a href="#seven-layer" data-screen="seven-layer">Security layers</a>
     <a href="#rotating-world" data-screen="rotating-world">Rotating World</a>
     <a href="#deception" data-screen="deception">Deception Lab</a>
     <a href="#drona" data-screen="drona">DRONA Guardian</a>
@@ -17,10 +17,9 @@
     <a href="#vault" data-screen="vault">Vault &amp; Security</a>
     <a href="#incident-reports" data-screen="incident-reports">Incident Reports</a>
   </nav>
-  <div class="sidebar-foot"><p>Seven layers.<br>Independent authority.</p><span class="pill unknown">Acceptance incomplete</span><small>Evidence describes observations.<br>It does not guarantee protection.</small></div>
 </aside>
 <div class="workspace">
-  <header class="topbar"><div><span class="eyebrow">COMMAND WORKSPACE</span><span id="connection" class="connection unknown">Disconnected</span></div><div class="toolbar"><label for="system">System</label><select id="system" disabled><option value="">No inventory loaded</option></select><label for="incident">Incident</label><select id="incident" aria-label="Incident"><option value="">No incident selected</option></select><button id="refresh" class="quiet" type="button">↻ Refresh evidence</button><button id="disconnect" class="quiet" type="button">Disconnect</button></div></header>
+  <header class="topbar"><div><span class="eyebrow">Evidence connection</span><span id="connection" class="connection unknown">Disconnected</span></div><div class="toolbar"><label for="system">System</label><select id="system" disabled><option value="">No inventory loaded</option></select><label for="incident">Incident</label><select id="incident" aria-label="Incident"><option value="">No incident selected</option></select><button id="refresh" class="quiet" type="button">↻ Refresh evidence</button><button id="disconnect" class="quiet" type="button">Disconnect</button></div></header>
   <section id="login" class="login"><div><span class="eyebrow">OWNER-AUTHORIZED ACCESS</span><h2>Connect to your evidence.</h2><p>Use the scoped access token from your local owner setup. It stays in memory for this tab.</p></div><form id="connect-form"><label for="access-token">Access token</label><input id="access-token" type="password" autocomplete="off" spellcheck="false" required maxlength="64" placeholder="Scoped viewer or operator token"><button type="submit">Connect</button></form></section>
   <div id="notice" role="status" aria-live="polite"></div>
   <main id="main" tabindex="-1"></main>
