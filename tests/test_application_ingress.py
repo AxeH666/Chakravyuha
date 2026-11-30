@@ -98,6 +98,31 @@ class ApplicationIngressTests(unittest.TestCase):
             self.invoke()
         self.policy.decide.assert_called_once()
 
+    def test_assigned_native_credential_independently_refused_for_other_company(self):
+        first, second = self.binding['credentials'].values()
+        other = str(uuid.uuid4())
+        self.binding.update(schema='twenty-task-binding-v1', tasks={
+            key['native_id']: dict(id=uuid.uuid4().hex, company=company, expires_ns=2**62)
+            for key, company in ((first, self.binding['company']), (second, other))
+        })
+        ingress.read_binding(self.signed(), self.key.public_key(), self.pepper)
+        self.policy.decide.return_value = False
+        self.assertFalse(self.invoke(path='/check/rest/companies/' + other)[0])
+        event, = self.journal.append.call_args.args
+        self.assertEqual((event['verdict'], event['presented_workload'], event['enrolled_workload']),
+                         ('outside_task', self.a, self.a))
+        self.assertEqual(event['resource'], other)
+        self.assertEqual(event['credential'], first['native_id'])
+        self.policy.decide.return_value = True
+        with self.assertRaises(RuntimeError):
+            self.invoke(path='/check/rest/companies/' + other)
+        self.binding['tasks'][first['native_id']]['expires_ns'] = 1
+        with self.assertRaises(RuntimeError):
+            self.invoke()
+        self.binding['tasks'][second['native_id']]['company'] = self.binding['company']
+        with self.assertRaises(ingress.BindingDenied):
+            ingress.read_binding(self.signed(), self.key.public_key(), self.pepper)
+
     def test_native_wal_preserves_durable_signed_chain_and_legacy_mode(self):
         with tempfile.TemporaryDirectory() as directory:
             first = Path(directory) / 'native.sqlite'

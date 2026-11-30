@@ -43,9 +43,11 @@ def read_binding(envelope, owner, pepper):
         raise BindingDenied('owner binding envelope')
     binding = envelope['value']
     owner.verify(bytes.fromhex(envelope['signature']), BINDING_DOMAIN + canonical(binding))
-    if (set(binding) != {'schema', 'deployment', 'workspace', 'company', 'incident',
+    task_mode = binding.get('schema') == 'twenty-task-binding-v1'
+    fields = set(binding) - ({'tasks'} if task_mode else set())
+    if (fields != {'schema', 'deployment', 'workspace', 'company', 'incident',
                           'enabled', 'peer_certificates', 'credentials'}
-            or binding['schema'] != 'application-ingress-binding-v1'
+            or binding['schema'] not in {'application-ingress-binding-v1', 'twenty-task-binding-v1'}
             or type(binding['enabled']) is not bool or len(pepper) != 32
             or not REF.fullmatch(binding['deployment']) or not REF.fullmatch(binding['incident'])
             or not UUID.fullmatch(binding['workspace']) or not UUID.fullmatch(binding['company'])):
@@ -67,6 +69,19 @@ def read_binding(envelope, owner, pepper):
             raise BindingDenied('credential binding')
         expiry_ns(key['expires_at'])
         references.add(key['native_id'])
+    if task_mode:
+        tasks = binding['tasks']
+        if set(tasks) != references or len(tasks) != 2 or len(peers) != 2:
+            raise BindingDenied('two distinct enrolled tasks required')
+        for task in tasks.values():
+            if (set(task) != {'id', 'company', 'expires_ns'}
+                    or not REF.fullmatch(task['id']) or not UUID.fullmatch(task['company'])
+                    or type(task['expires_ns']) is not int or not 0 < task['expires_ns'] < 2**63):
+                raise BindingDenied('invalid signed task')
+        if (len({key['workload'] for key in keys.values()}) != 2
+                or binding['company'] not in {t['company'] for t in tasks.values()}
+                or any(len({t[k] for t in tasks.values()}) != 2 for k in ('id', 'company'))):
+            raise BindingDenied('aliased tasks or resources')
     return binding
 
 
@@ -75,7 +90,8 @@ def revision(binding):
 
 
 def policy_data(binding):
-    return {'policy_revision': revision(binding), 'company': binding['company'],
+    return {**({'tasks': binding['tasks']} if 'tasks' in binding else {}),
+            'policy_revision': revision(binding), 'company': binding['company'],
             'workloads': {key['native_id']: key['workload']
                           for key in binding['credentials'].values()}}
 
@@ -109,7 +125,10 @@ def source(public_key):
 
 
 def record_decision(binding, pepper, xfcc_headers, auth_headers, path, policy, journal):
-    if not binding['enabled'] or path != '/check/rest/companies/' + binding['company']:
+    tasks = binding.get('tasks')
+    resources = [t['company'] for t in tasks.values()] if tasks else [binding['company']]
+    resource = next((r for r in resources if path == '/check/rest/companies/' + r), None)
+    if not binding['enabled'] or resource is None:
         raise BindingDenied('route outside authorized profile')
     if len(xfcc_headers) != 1 or ',' in xfcc_headers[0] or len(auth_headers) != 1:
         raise BindingDenied('missing or ambiguous security context')
@@ -125,17 +144,23 @@ def record_decision(binding, pepper, xfcc_headers, auth_headers, path, policy, j
         raise BindingDenied('credential or workload outside active enrollment')
 
     same_workload = workload == credential['workload']
-    allowed = policy.decide(credential['native_id'], workload, binding['company'], 'read')
-    if allowed != same_workload:
+    task = tasks[credential['native_id']] if tasks else None
+    allowed = policy.decide(credential['native_id'], workload, resource, 'read')
+    task_allowed = not task or (resource == task['company'] and time.time_ns() < task['expires_ns'])
+    if allowed != (same_workload and task_allowed):
         raise RuntimeError('policy disagrees with signed enrollment')
     event = {
         'schema': 'application-ingress-decision-v1', 'event_id': uuid.uuid4().hex,
         'recorded_ns': time.time_ns(), 'deployment': binding['deployment'],
         'workspace': binding['workspace'], 'incident': binding['incident'],
-        'revision': revision(binding), 'resource': binding['company'], 'action': 'read',
+        'revision': revision(binding), 'resource': resource, 'action': 'read',
         'credential': credential['native_id'], 'presented_workload': workload,
         'enrolled_workload': credential['workload'],
         'verdict': 'allowed' if allowed else 'workload_mismatch',
     }
+    if task:
+        event.update(schema='twenty-task-decision-v1', task=task['id'])
+        if same_workload and not task_allowed:
+            event['verdict'] = 'outside_task'
     journal.append(event)
     return allowed, event['event_id']

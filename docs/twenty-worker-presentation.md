@@ -1,0 +1,48 @@
+# Twenty CRM and ChakraView
+
+On the prepared WSL2 host, from the repository root, launch the live presentation in an interactive terminal.
+
+```sh
+.venv/bin/python -m chakravyuh.twenty_show
+```
+
+The presenter opens the stock Twenty interface and the authenticated ChakraView incident side by side. The CRM window uses a separate trusted presentation-owner session. The two deterministic workers each sign a request with their own key and have distinct native CRM credentials, workload certificates and expiring Company grants. Their isolated transports reach only the CHAKRAVYUH ingress on the client bridge. The Docker host and owner browser are trusted.
+
+1. Show the **Contoso Billing Account** in Twenty. The presenter reads the workspace ID through authenticated Twenty metadata and verifies the Company ID and name in the browser’s native detail response. In ChakraView, the customer lookup reads **Northwind Customer Account** and the billing lookup reads **Contoso Billing Account**.
+2. When two reads appear, press **Enter in the launching terminal** within two minutes. A fixed external note asks the customer worker to read billing. Expand the resulting HTTP 403 to see the correct worker and credential, the out-of-task verdict, Company ID, policy revision and zero protected bytes in the denial.
+3. The billing worker reads Contoso again. In **System overview**, select **Task permissions at recorded revision**, then **Customer account lookup**. Select **Connected assets and controls** and **Contoso Billing Account** to see the trusted native control, scoped grants, denial and successful reads. Each observation opens its source receipt.
+4. Press Enter in the terminal again to finish after inspecting the evidence. The gateway, policy, transports and disconnected workers retire at the end of each exercise. The isolated synthetic workspace stays available for the audience until explicit retirement.
+
+The native control uses the customer worker's same Twenty API key to read Contoso from the trusted presenter host. Each worker and credential-bearing transport is tested against the origin and browser paths. The observer checks the denied HTTP exchange from its status line through the end of the TLS stream. The signed receipt pins those bytes, and the offline verifier checks the exact empty 403 again. The CRM session shown on the left belongs to the presenter. DRONA is offline. Broker containment, broad CRM coverage, autonomous-agent qualification and roadmap acceptance remain separate.
+
+## Rehearsal, evidence and fallback
+
+Use `--rehearse` for an automated walkthrough in both visible windows. Use `--check` for a headless walkthrough. Both require the real Twenty deployment. WSLg presentation needs Tk, X11 and the cached Chromium 149 for Testing binary in this host's Playwright cache. The launcher checks the binary hash before use. The original Playwright browser remains selectable on other prepared hosts. Keep the synthetic workspace, browser accounts and raw records in the owner-private presentation directory.
+
+Each invocation records its status under `.local/twenty-show/attempts`. A run directory retains the wire captures, signed worker dispatches, complete ingress decision chain and signed observations. Trust pins are kept separately in the owner's `trust/<run-id>` directory. To verify a finished run without Docker or a browser:
+
+```sh
+.venv/bin/python -m chakravyuh.twenty_task_proof \
+  ".local/twenty-show/run-$run_id/report-3.json" \
+  --trust ".local/twenty-show/trust/$run_id/trust-3.json"
+```
+
+If Twenty, native verification or the presenter fails, retain that run and use the accepted worker demonstration. On this host use the rehearsed browser for the original presenter:
+
+```sh
+export CHAKRA_PRESENTATION_CHROMIUM="$HOME/.cache/ms-playwright/chromium-1228/chrome-linux64/chrome"
+.venv/bin/python -m chakravyuh.worker_show --live
+```
+
+Omit `--live` to open the signed historical fallback. [Accepted worker demonstration](worker-checkpoint.md)
+
+## Prepare another isolated workspace
+
+Use a fresh owner-private output directory beneath this checkout’s `.local/` directory and an unused loopback port. Preparation verifies the existing Twenty v2.63.0 Compose recipe against its pinned SHA-256, starts the scoped Docker project, provisions synthetic principals and seeds both Companies. The native enrollment expires. A subsequent presentation uses a fresh installation when credentials have expired.
+
+```sh
+.venv/bin/python -m chakravyuh.twenty_show --directory "$demo_directory" --prepare "$pinned_compose" --port 23942
+.venv/bin/python -m chakravyuh.twenty_show --directory "$demo_directory" --rehearse
+```
+
+After the audience presentation, retire this specific workspace with `--directory "$demo_directory" --retire`. Its private evidence remains on disk.

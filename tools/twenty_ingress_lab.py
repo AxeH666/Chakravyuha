@@ -152,6 +152,7 @@ def bind_mount(src, dst, *, writable=False):
 
 class IngressLab:
     direct_verifier = True
+    include_member_probe = True
 
     def __init__(self, state, enrollment, origin, attempt, *, owner=None):
         self.owner = owner or Ed25519PrivateKey.generate()
@@ -193,11 +194,24 @@ class IngressLab:
                                     (self.enrollment['keys']['sibling'], 'client-b'))
             },
         }
+        self.configure_binding()
         self.authorizer = self.secrets / 'authorizer'
         write(self.authorizer / 'pepper', pepper)
         write(self.authorizer / 'owner.pub', self.owner.public_key().public_bytes_raw())
         write(self.authorizer / 'witness.key', self.witness.private_bytes_raw())
         self.install_binding(self.binding)
+
+    def configure_binding(self):
+        pass
+
+    def client_company(self, role):
+        return self.enrollment['company']
+
+    def client_keys(self):
+        clients_and_keys = {'client-a': ('target',), 'client-b': ('target', 'sibling')}
+        if self.direct_verifier:
+            clients_and_keys['verifier'] = ('target', 'sibling')
+        return clients_and_keys
 
     def install_binding(self, binding):
         signature = self.owner.sign(ingress.BINDING_DOMAIN + canonical(binding))
@@ -303,21 +317,22 @@ class IngressLab:
         control = self.network('decisions')
         policy = self.network('policy')
         keys = self.secrets
-        clients_and_keys = {'client-a': ('target',), 'client-b': ('target', 'sibling')}
-        if self.direct_verifier:
-            clients_and_keys['verifier'] = ('target', 'sibling')
+        clients_and_keys = self.client_keys()
         for role, allowed_keys in clients_and_keys.items():
             tokens = {name: self.enrollment['keys'][name]['token'] for name in allowed_keys}
-            if role in ('client-a', 'verifier'):
+            if self.include_member_probe and role in ('client-a', 'verifier'):
                 tokens['unrelated'] = self.enrollment['principals']['business']['session']['token']
             write(self.state / (role + '.json'), {
                 'tokens': tokens,
-                'company': self.enrollment['company'],
+                'company': self.client_company(role),
                 'origin_host': urlsplit(self.enrollment['deployment']['origin']).netloc,
             })
         write(self.state / 'opa-data.json', ingress.policy_data(self.binding))
+        task_mode = 'tasks' in self.binding
+        second = next((t['company'] for t in self.binding.get('tasks', {}).values()
+                       if t['company'] != self.binding['company']), None)
         write(self.state / 'envoy.json', envoy_config(
-            self.binding['company'], urlsplit(self.enrollment['deployment']['origin']).netloc))
+            self.binding['company'], urlsplit(self.enrollment['deployment']['origin']).netloc, second_company=second))
         self.start_container('policy', policy, [
             *bind_mount(keys / 'policy', '/run/keys'), *bind_mount(ROOT / 'policy/twenty', '/policy'),
             *bind_mount(self.state / 'opa-data.json', '/run/data.json'),
@@ -325,7 +340,7 @@ class IngressLab:
             '--tls-cert-file=/run/keys/policy.crt', '--tls-private-key-file=/run/keys/policy.key',
             '--tls-ca-cert-file=/run/keys/ca.crt', '--min-tls-version=1.3', '--authentication=tls',
             '--authorization=basic', '--log-level=error', '--skip-version-check',
-            '/policy/ingress.rego', '/policy/api.rego', '/run/data.json',
+            '/policy/tasks.rego' if task_mode else '/policy/ingress.rego', '/policy/api.rego', '/run/data.json',
         ])
         source = [*bind_mount(ROOT / 'chakravyuh', '/opt/chakra/chakravyuh'),
                   '--env', 'PYTHONPATH=/opt/chakra', '--entrypoint', 'python']
