@@ -2993,7 +2993,7 @@ integration. Prerequisites: a new owner decision defining the scenario and
 approving its data and authority boundaries.
 [Current owner decision](pending_answers.md#28-november-2026--one-phone-final-stage-scope)
 
-**Organizational registry, lightweight ontology and continuous monitoring — DEFERRED to Stage 3.** Stage 3 requires comparative research, attributable enrolled sources, scoped relationships and feed-health evidence. Stage 4 then qualifies a genuine software-to-physical investigation. Fleet-wide management would require separate scope. [Requirements and prerequisites](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
+**Organizational registry, lightweight ontology and continuous monitoring — DEFERRED to Stage 3.** Stage 3 requires comparative research, attributable enrolled sources, scoped relationships under ADP-04 and feed-health evidence. Stage 4 then qualifies a genuine software-to-physical investigation. Fleet-wide management would require separate scope. [Requirements and prerequisites](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
 
 **Twenty record-level policy — BLOCKED.** The stock owner path returns a native
 feature-disabled refusal even for an empty rule list on an unassigned role.
