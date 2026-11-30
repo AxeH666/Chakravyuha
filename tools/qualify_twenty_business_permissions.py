@@ -173,8 +173,8 @@ def browser_login(page, origin, account):
 
 
 @contextmanager
-def browser_page(browser, origin):
-    context = browser.new_context(accept_downloads=False, service_workers='block')
+def browser_page(browser, origin, *, no_viewport=False):
+    context = browser.new_context(accept_downloads=False, service_workers='block', no_viewport=no_viewport)
     allowed = urlsplit(origin)
     try:
         def route_local(route):

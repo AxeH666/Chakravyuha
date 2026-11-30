@@ -28,7 +28,7 @@ def cluster(name, host, port):
     }
 
 
-def envoy_config(company_id, origin_host):
+def envoy_config(company_id, origin_host, *, second_company=None):
     route = '/rest/companies/' + identifier(company_id)
     decision = {
         '@type': 'type.googleapis.com/envoy.extensions.filters.http.ext_authz.v3.ExtAuthz',
@@ -79,6 +79,16 @@ def envoy_config(company_id, origin_host):
             }},
         ],
     }
+
+    if second_company is not None:
+        from copy import deepcopy
+        routes = manager['route_config']['virtual_hosts'][0]['routes']
+        second = deepcopy(routes[0])
+        second['match']['path'] = '/rest/companies/' + identifier(second_company)
+        routes.insert(1, second)
+        decision['http_service']['authorization_response']['allowed_client_headers_on_success'] = {
+            'patterns': [{'exact': 'x-chakra-correlation'}],
+        }
 
     upstream_tls = tls('edge')
     upstream_tls['validation_context']['match_typed_subject_alt_names'] = [

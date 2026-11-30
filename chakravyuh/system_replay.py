@@ -99,7 +99,7 @@ def check_screen_layouts(page):
                 raise ValueError(f'{link.inner_text()} overflows the {width}px viewport')
 
 
-def present(directory, incidents, *, check, check_fullscreen=False, walkthrough=None):
+def present(directory, incidents, *, check, check_fullscreen=False, walkthrough=None, fullscreen=True):
     token = secrets.token_hex(32)
     account = Account('historical-viewer', hashlib.sha256(token.encode()).hexdigest(), 'viewer',
                       frozenset(item.id for item in incidents), time.time_ns() + 3_600_000_000_000)
@@ -114,10 +114,17 @@ def present(directory, incidents, *, check, check_fullscreen=False, walkthrough=
     api.start()
     try:
         with sync_playwright() as playwright:
-            browser = playwright.chromium.launch(headless=check, args=['--ignore-certificate-errors-spki-list=' + pin])
+            executable = os.environ.get('CHAKRA_PRESENTATION_CHROMIUM')
+            if executable:
+                # This optional presenter binary is preinstalled on the exhibition host.
+                with Path(executable).open('rb') as binary:
+                    actual = hashlib.file_digest(binary, 'sha256').hexdigest()
+                if actual != '2d18db9d8608b052b6a552ee00ec1e830f93692e928b65ecc67d693bd33fe801':
+                    raise ValueError('unrecognized presentation Chromium executable')
+            browser = playwright.chromium.launch(executable_path=executable, headless=check, args=['--ignore-certificate-errors-spki-list=' + pin])
             try:
                 page = browser.new_page(no_viewport=not check)
-                if not check:
+                if not check and fullscreen:
                     # Address the actual presentation window, including on multi-monitor WSLg.
                     session = page.context.new_cdp_session(page)
                     try:

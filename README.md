@@ -12,6 +12,10 @@ remains **INCOMPLETE**.
 
 For a plain-language account of what the lab has proved, see the [project overview](docs/project-overview.md). The [six-stage progress table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) governs current work. Stage 1 is active. The [revised roadmap](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) puts native agent qualification before ontology research. The [consolidation report](docs/adapters/CONSOLIDATION_REPORT.md) records the earlier software demonstrations. [Presenter walkthrough and architectural preview](docs/agent-and-cross-system-demo.md)
 
+## Present Twenty CRM alongside ChakraView
+
+From the prepared checkout, run `.venv/bin/python -m chakravyuh.twenty_show`. After both workers read their assigned Company, press Enter in the terminal to deliver the scripted out-of-task request. The live CRM record and ChakraView decision are visible in separate browser contexts. [Presenter guide and fallback](docs/twenty-worker-presentation.md)
+
 ## Present the task-scoped worker demonstration
 
 From this prepared checkout run `.venv/bin/python -m chakravyuh.worker_show --live` in an interactive terminal. When both permitted reads appear, press Enter in that terminal to deliver the fixed external billing note. Open **Incident investigation** to see the real API denial and the unaffected billing worker's next read. In **System overview**, inspect a task's permissions or a resource's relationships. The selector also contains the signed Twenty and Paperless captures and the separately labelled historical OPPO receipt.

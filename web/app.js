@@ -418,6 +418,9 @@ function modeBanner(){
   return banner;
 }
 const demoModes = {
+  TWENTY_TASK_WAITING: 'Waiting for the Twenty CRM worker exercise',
+  TWENTY_TASK_ACTIVITY: 'Live Twenty CRM · verified worker operations',
+  TWENTY_TASK_VERIFIED: 'Verified this run · Twenty worker ingress retired',
   WORKER_WAITING: 'Waiting for the native worker fixture',
   WORKER_OBSERVATION: 'Live run · verified observations through the displayed timestamp',
   WORKER_COMPLETE: 'Verified this run · fixture removed',
@@ -463,6 +466,8 @@ function demoPage(main,active){
     main.append(relationshipPanel(graph));
     if(phone){
       main.append(note('Architectural preview · binding a named worker to the OPPO file requires a new grant and an attributable phone decision. The historical denials were anonymous.'));
+    }else if(mode.startsWith('TWENTY_TASK_')){
+      main.append(note('Two deterministic workers use separate CRM keys and task grants. Open a Company or task to inspect its evidence.'));
     }else{
       main.append(note('Two deterministic workers sign real requests. The protected API checks the live session, workload and task policy. Other systems have separate evidence.'));
     }
