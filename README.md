@@ -10,7 +10,7 @@ isolated deception and an independent Vault. DRONA analyzes evidence. A separate
 broker checks approval before disruptive actions. Full locked V1 acceptance
 remains **INCOMPLETE**.
 
-For a plain-language account of what the lab has proved, see the [project overview](docs/project-overview.md). The [six-stage progress table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) governs current work. Stage 1 is active. The [consolidation report](docs/adapters/CONSOLIDATION_REPORT.md) records the earlier software demonstrations.
+For a plain-language account of what the lab has proved, see the [project overview](docs/project-overview.md). The [six-stage progress table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) governs current work. Stage 1 is active. The [revised roadmap](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) puts native agent qualification before ontology research. The [consolidation report](docs/adapters/CONSOLIDATION_REPORT.md) records the earlier software demonstrations. [Presenter walkthrough and architectural preview](docs/agent-and-cross-system-demo.md)
 
 ## ChakraView system walkthrough
 

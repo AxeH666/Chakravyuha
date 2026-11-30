@@ -1,5 +1,7 @@
 # CHAKRAVYUH — Wireless Endpoint Protection and Unified Security Platform Plan
 
+> **Execution update, 30 November 2026.** The [six-stage amendment](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs sequencing. P1 and P2 map to Stages 1 and 2. The native agent work in P4/D6 moves to Stage 3. P3/D5 research and monitoring move to Stage 4. P3 correlation and final P4/D6 ontology-integrated agent qualification belong to Stage 5. P5/D7 feeds Stage 6. The P numbers and the dated direction below identify the original proposal.
+
 **Version:** 0.1  
 **Date:** 29 November 2026  
 **Status:** Proposed implementation plan for owner review; not an implementation or qualification report.  

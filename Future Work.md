@@ -1,4 +1,4 @@
-> **Current status, 30 November 2026.** The [six-stage table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) tracks active Stage 1 work. The OPPO foreground file baseline passed. Named-client grant, broker revocation, recovery and the native management checks remain open. Dated results below apply to their original scope.
+> **Current status, 30 November 2026.** The [six-stage table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) tracks Stage 1 and the revised order. The [v1.1 roadmap](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) puts native agent qualification at Stage 3, ontology research and monitoring at Stage 4, and final cross-system qualification at Stage 5. The OPPO foreground file baseline passed. Named-client grant, broker revocation, recovery and the native management checks remain open. Dated results below apply to their original scope.
 
 > **Reading this historical record:** Dated status, prerequisites and results below
 > describe their original scope and point in time. Later evidence includes a
@@ -2993,7 +2993,11 @@ integration. Prerequisites: a new owner decision defining the scenario and
 approving its data and authority boundaries.
 [Current owner decision](pending_answers.md#28-november-2026--one-phone-final-stage-scope)
 
-**Organizational registry, lightweight ontology and continuous monitoring — DEFERRED to Stage 3.** Stage 3 requires comparative research, attributable enrolled sources, scoped relationships under ADP-04 and feed-health evidence. Stage 4 then qualifies a genuine software-to-physical investigation. Fleet-wide management would require separate scope. [Requirements and prerequisites](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
+**Native multi-agent integration — NOT TESTED (Stage 3, AI-01–07, D-OI-07, Q-05).** After scoped software closure or an explicit owner disposition, qualify one framework and two independent agent/task credentials on one real tool/API. Attribution, denial, verifier readback, sibling continuity, scoped restriction, recovery and offline evidence are needed to establish agent protection.
+
+**Organizational registry, lightweight ontology and continuous monitoring — DEFERRED to Stage 4.** The v1.0 schedule placed this work at Stage 3. The owner now requires a qualified native multi-agent integration alongside software and physical inputs before comparative research, design review and monitoring implementation. Preserve scoped relationships under ADP-04, provenance and feed health.
+
+**Cross-system investigation and final ontology-integrated agent qualification — NOT TESTED (Stage 5, AIG-04, D-OI-05/07–09, Q-04/05/11/12).** Requires attributed observations from enrolled software, phone and agent boundaries and Stage 4 identity and freshness controls. Verify linked/unrelated/missing evidence, native response and recovery, sibling continuity and matched investigation outcomes. Today's architectural preview supplies no native qualification. Fleet-wide management would require separate scope. [Requirements and prerequisites](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
 
 **Twenty record-level policy — BLOCKED.** The stock owner path returns a native
 feature-disabled refusal even for an empty rule list on an unassigned role.
