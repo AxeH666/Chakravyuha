@@ -1,0 +1,153 @@
+{
+  "environment": "Owner-controlled OPPO F21 Pro, Android 14 / ColorOS 14.0, iPhone and native Windows main laptop on private Wi-Fi",
+  "scope": "Foreground public discovery and compatibility TLS probe",
+  "custody": "Redacted projection of local main laptop logs, iPhone screenshot and owner observation. Host-local custody.",
+  "source_1_0": "f7b71cb419fefbf19012ea3c07b30f1a276337b1",
+  "apk_1_0_sha256": "cb783baf21247a13450b954e7ac4696a28608f2f0ef019e9dc7359b82426f83e",
+  "laptop_1_0": [
+    {
+      "slot": 1,
+      "case": "wrong code",
+      "status": 403,
+      "response_bytes": 0,
+      "passed": true,
+      "elapsed_ms": 218.0
+    },
+    {
+      "slot": 2,
+      "case": "fresh challenge",
+      "status": 200,
+      "response_bytes": 48,
+      "passed": true,
+      "elapsed_ms": 141.0
+    },
+    {
+      "slot": 3,
+      "case": "fresh challenge",
+      "status": 200,
+      "response_bytes": 48,
+      "passed": true,
+      "elapsed_ms": 125.0
+    },
+    {
+      "slot": 4,
+      "case": "fresh challenge",
+      "status": 200,
+      "response_bytes": 48,
+      "passed": true,
+      "elapsed_ms": 109.0
+    },
+    {
+      "slot": 5,
+      "case": "duplicate challenge",
+      "status": 409,
+      "response_bytes": 0,
+      "passed": true,
+      "elapsed_ms": 125.0
+    }
+  ],
+  "iphone_1_0": "Favorites reported HTTP 400",
+  "source_1_1": "68aaaafd07a001bbec55327380757eb9735a7fc7",
+  "apk_1_1_sha256": "c0ad598d111432a8cbbcb42432a6e1423f26bc9f4fdead7596a77aaeb6eb0b4c",
+  "laptop_1_1": [
+    {
+      "slot": 1,
+      "case": "wrong code",
+      "status": 403,
+      "response_bytes": 0,
+      "passed": true,
+      "elapsed_ms": 312.0
+    },
+    {
+      "slot": 2,
+      "case": "fresh challenge",
+      "status": 200,
+      "response_bytes": 48,
+      "passed": true,
+      "elapsed_ms": 94.0
+    },
+    {
+      "slot": 3,
+      "case": "fresh challenge",
+      "status": 200,
+      "response_bytes": 48,
+      "passed": true,
+      "elapsed_ms": 94.0
+    },
+    {
+      "slot": 4,
+      "case": "fresh challenge",
+      "status": 200,
+      "response_bytes": 48,
+      "passed": true,
+      "elapsed_ms": 203.0
+    },
+    {
+      "slot": 5,
+      "case": "duplicate challenge",
+      "status": 409,
+      "response_bytes": 0,
+      "passed": true,
+      "elapsed_ms": 109.0
+    }
+  ],
+  "iphone_1_1": "One fresh discovery label displayed on the iPhone and confirmed by the owner on the OPPO",
+  "setup_repetitions": "One of three planned iPhone round trips corroborated. Android-to-laptop policy exchange untested.",
+  "first_stop_attempt": "The laptop still completed a fresh pinned TLS handshake after the Stop prompt was acknowledged.",
+  "shutdown_attempts": [
+    {
+      "utc": "2026-11-30T05:28:58.521867+00:00",
+      "event": "after_stop",
+      "result": "same_peer_answered"
+    },
+    {
+      "utc": "2026-11-30T05:29:13.581064+00:00",
+      "event": "followup_after_owner_done",
+      "result": "same_peer_answered",
+      "code": null
+    },
+    {
+      "utc": "2026-11-30T05:29:14.762485+00:00",
+      "event": "followup_after_owner_done",
+      "result": "same_peer_answered",
+      "code": null
+    },
+    {
+      "utc": "2026-11-30T05:29:15.884043+00:00",
+      "event": "followup_after_owner_done",
+      "result": "same_peer_answered",
+      "code": null
+    },
+    {
+      "utc": "2026-11-30T05:29:36.586136+00:00",
+      "event": "shutdown_recheck",
+      "result": "same_peer_answered",
+      "code": null
+    },
+    {
+      "utc": "2026-11-30T05:29:41.801763+00:00",
+      "event": "shutdown_recheck",
+      "result": "same_peer_answered",
+      "code": null
+    },
+    {
+      "utc": "2026-11-30T05:29:46.891465+00:00",
+      "event": "shutdown_recheck",
+      "result": "same_peer_answered",
+      "code": null
+    },
+    {
+      "utc": "2026-11-30T05:29:54.361684+00:00",
+      "event": "shutdown_recheck",
+      "result": "ConnectionRefusedError",
+      "code": 10061
+    },
+    {
+      "utc": "2026-11-30T05:30:01.936845+00:00",
+      "event": "shutdown_recheck",
+      "result": "ConnectionRefusedError",
+      "code": 10061
+    }
+  ],
+  "limits": "Installation identity attestation, phone-hosted protected file access, grant, revocation, recovery, idle behavior and native app management are untested by these checks."
+}

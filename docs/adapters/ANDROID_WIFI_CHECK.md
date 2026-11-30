@@ -33,3 +33,11 @@ sha256sum "$OUTPUT_DIR/compat-lab.apk"
 ```
 
 Set JAVA_HOME to the pinned lab JDK 21 for the build and the off-device TLS tests. The JVM integration checks run on loopback using the APK's request handler, the actual laptop client and a disposable TLS certificate. The enrolled-device attestation, Android KeyStore handshake, iPhone behavior, app installation and idle/background security properties need separate physical evidence. The resource checkpoint will require an authenticated iPhone client with independent byte measurement. The LocalSend lookup qualifies only the controlled external request. A successful compatibility run is a prerequisite to secure enrollment, file protection and broker integration.
+
+## Physical observations on 30 November
+
+On 1.0 (`f7b71cb`), Windows verified the OPPO certificate over TLS 1.3. All five laptop controls passed. LocalSend on the iPhone displayed HTTP 400 during Favorites discovery. After the 1.1 APK (`68aaaaf`) was provided, the iPhone Favorites screenshot showed the fresh label and the owner checked it against the live OPPO display. One matching request/response pair was observed. Windows independently verified the same OPPO certificate and a wrong-code 403 with zero response bytes. Private observations remain in the owner-local evidence directory.
+
+This establishes a working direct wireless route for a controlled external request and a separately verified laptop connection. The evidence for the iPhone consists of its displayed reply and the owner's comparison. The LocalSend operation has no protected-file permission or independent file-content measurement. Remaining repetitions and the production-path enrollment, access, revocation, continuity, recovery and native management requirements retain their own gates.
+
+The 1.1 successor passed all five main laptop controls. The first connection after the laptop stop prompt still matched the OPPO certificate. After the operator tapped **Stop check**, two fresh Windows connections to the same address and port were refused. The compatibility listener is down. Package uninstall and key deletion have separate evidence requirements. [Redacted physical results](../evidence/android-wireless-compatibility.json)
