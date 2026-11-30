@@ -183,11 +183,29 @@ def show(check=False, live=False):
             closing.set()
             if thread:
                 thread.join()
-            if errors and check:
+            if errors:
                 raise RuntimeError("native rehearsal failed")
 
-    with tempfile.TemporaryDirectory(prefix="worker-viewer-", dir=base) as temp:
-        system_replay.present(Path(temp), incidents, check=check, walkthrough=walkthrough)
+    record = dict(
+        source=runtime.run("git", "rev-parse", "HEAD"),
+        live=live,
+        headless_check=check,
+        presentation_id=activity.id,
+        result="INCOMPLETE",
+    )
+    receipt = base / ("worker-presentation-" + activity.id + ".json")
+    demo_native.write(receipt, record)
+    try:
+        with tempfile.TemporaryDirectory(prefix="worker-viewer-", dir=base) as temp:
+            system_replay.present(Path(temp), incidents, check=check, walkthrough=walkthrough)
+        record["result"] = "REHEARSED" if check else "WINDOW_CLOSED"
+    except BaseException as error:
+        record.update(result="FAIL", error=type(error).__name__)
+        raise
+    finally:
+        if live:
+            record.update(native_directory=output.name, native_errors=errors)
+        demo_native.write(receipt, record)
 
 
 def main():

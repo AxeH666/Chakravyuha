@@ -10,6 +10,7 @@ import unittest
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
+from chakravyuh import runtime
 from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.demo_proof import verify_run
 from chakravyuh.demo_relations import from_worker, retained_cycle
@@ -38,7 +39,9 @@ class WorkerShowTests(unittest.TestCase):
             frozenset({phone.id}),
             time.time_ns() + 60_000_000_000,
         )
-        with tempfile.TemporaryDirectory() as temp:
+        base = runtime.ROOT / ".local"
+        base.mkdir(mode=0o700, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=base) as temp:
             path = Path(temp)
             pki = browser_pki(path)
             api = OperatorAPI(
