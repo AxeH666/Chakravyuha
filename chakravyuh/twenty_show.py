@@ -37,6 +37,21 @@ def open_companies(crm, directory):
     prepared = private_json(directory / 'prepared.json')
     require(enrollment['workspace_id'] == prepared['workspace'], 'wrong browser workspace')
     origin = enrollment['deployment']['origin']
+    observed_workspaces = set()
+
+    def current_user(response):
+        if (
+            response.url == origin + '/metadata'
+            and response.status == 200
+            and response.request.method == 'POST'
+            and (response.request.post_data_json or {}).get('operationName') == 'GetCurrentUser'
+        ):
+            user = data_record(response.json(), 'currentUser') or {}
+            identity = (user.get('currentWorkspace') or {}).get('id')
+            if identity:
+                observed_workspaces.add(identity)
+
+    crm.on('response', current_user)
     browser_login(crm, origin, private_json(fixture / 'accounts.json')['owner'])
     stage = wait_for_onboarding_page(crm)
     if stage == '/create/profile':
@@ -74,7 +89,15 @@ def open_companies(crm, directory):
         'browser Company readback',
     )
     crm.get_by_role('heading', name=company['name'], exact=True).wait_for()
-    return dict(workspace=prepared['workspace'], company=company['id'], native_status=observed.value.status)
+    crm.remove_listener('response', current_user)
+    require(observed_workspaces == {prepared['workspace']}, 'authenticated presenter workspace readback')
+    return dict(
+        workspace=next(iter(observed_workspaces)),
+        workspace_source='browser GetCurrentUser.currentWorkspace',
+        company=company['id'],
+        company_source='browser FindOneCompany',
+        native_status=observed.value.status,
+    )
 
 
 def show(directory, *, check=False, rehearse=False):
@@ -198,8 +221,10 @@ def main():
     os.umask(0o077)
     directory = args.directory.absolute()
     base = ROOT / '.local'
-    require(directory == directory.resolve() and directory != base and directory.is_relative_to(base),
-            'choose a show directory below this checkout’s .local directory')
+    require(
+        directory == directory.resolve() and directory != base and directory.is_relative_to(base),
+        'choose a show directory below this checkout’s .local directory',
+    )
     if args.prepare:
         prepare(directory, args.prepare, args.port)
         return

@@ -1,6 +1,9 @@
 """Verify the four CRM operations against owner-pinned grants, signed dispatches, ingress and wire receipts."""
 
 import base64
+import hashlib
+import http.client
+import io
 import json
 import re
 from email.utils import format_datetime, parsedate_to_datetime
@@ -21,32 +24,68 @@ SCENARIO = (
 )
 
 
+class CapturedResponse:
+    """Socket interface for Python's HTTP parser, reading only the observed bytes."""
+
+    def __init__(self, payload):
+        self.payload = payload
+
+    def makefile(self, mode):
+        return io.BytesIO(self.payload)
+
+
 def inspect_response(raw, company, expected):
-    """Allow only the exact empty Envoy denial envelope; compare successful CRM data to native control."""
-    body = base64.b64decode(raw['body'], validate=True)
-    headers = [(k.lower(), v) for k, v in raw['headers']]
-    fields = dict(headers)
-    require(sum(k == 'x-chakra-correlation' for k, _ in headers) == 1, 'ambiguous correlation')
-    correlation = fields['x-chakra-correlation']
-    require(ingress.REF.fullmatch(correlation), 'invalid correlation')
-    if raw['status'] == 403:
+    """Keep status text, every header and all bytes through EOF inside the exposure check."""
+    payload = base64.b64decode(raw['http'], validate=True)
+    require(0 < len(payload) <= 32768, 'bounded HTTP capture required')
+    response = http.client.HTTPResponse(CapturedResponse(payload))
+    response.begin()
+    ids = response.headers.get_all('x-chakra-correlation', [])
+    require(len(ids) == 1 and ingress.REF.fullmatch(ids[0]), 'ambiguous correlation')
+    correlation = ids[0]
+    wire = dict(
+        correlation=correlation,
+        status=response.status,
+        version=response.version,
+        reason=response.reason,
+        http_sha256=hashlib.sha256(payload).hexdigest(),
+        record=None,
+    )
+    if response.status == 403:
+        head, separator, rest = payload.partition(b'\r\n\r\n')
+        lines = head.split(b'\r\n')
+        stamp = response.getheader('date', '')
         require(
-            not body
-            and len(fields) == len(headers)
-            and set(fields) == {'content-length', 'x-chakra-correlation', 'date', 'server'}
-            and fields['content-length'] == '0'
-            and fields['server'] == 'envoy'
-            and re.fullmatch(
-                r'[A-Z][a-z]{2}, [0-9]{2} [A-Z][a-z]{2} [0-9]{4} [0-9:]{8} GMT', fields['date']
-            )
-            and format_datetime(parsedate_to_datetime(fields['date']), usegmt=True) == fields['date'],
+            re.fullmatch(r'[A-Z][a-z]{2}, [0-9]{2} [A-Z][a-z]{2} [0-9]{4} [0-9:]{8} GMT', stamp)
+            and format_datetime(parsedate_to_datetime(stamp), usegmt=True) == stamp,
+            'invalid denial date',
+        )
+        headers = {
+            b'server: envoy',
+            b'content-length: 0',
+            b'connection: close',
+            b'x-chakra-correlation: ' + correlation.encode('ascii'),
+            b'date: ' + stamp.encode('ascii'),
+        }
+        require(
+            separator
+            and not rest
+            and lines[0] == b'HTTP/1.1 403 Forbidden'
+            and len(lines) == len(headers) + 1
+            and set(lines[1:]) == headers,
             'unexpected CRM denial envelope',
         )
-        return correlation, None
-    require(raw['status'] == 200, 'CRM request unavailable')
-    row = json.loads(body)['data']['company']
+        return wire
+    require(
+        response.status == 200
+        and response.version == 11
+        and response.reason == 'OK'
+        and not response.getheader('Trailer'),
+        'CRM request unavailable',
+    )
+    row = json.loads(response.read())['data']['company']
     require(row['id'] == company and digest(row) == expected, 'native Company readback differs')
-    return correlation, digest(row)
+    return wire | {'record': digest(row)}
 
 
 def project(report, trust, *, count=4):
@@ -57,7 +96,7 @@ def project(report, trust, *, count=4):
     manifest = authentic(report['manifest'], public(trust['owner']))
     revision = digest(manifest)
     require(
-        revision == trust['manifest'] and manifest['schema'] == 'twenty-worker-show-v1', 'CRM manifest pin'
+        revision == trust['manifest'] and manifest['schema'] == 'twenty-worker-show-v2', 'CRM manifest pin'
     )
     require(
         manifest['incident'] == manifest['presentation'] and ingress.REF.fullmatch(manifest['incident']),
@@ -187,6 +226,10 @@ def project(report, trust, *, count=4):
             ),
             'dispatch does not match CRM request',
         )
+        if status == 403:
+            observed = inspect_response(item['denial_response'], record['id'], None)
+            require(all(obs.get(k) == value for k, value in observed.items()), 'signed denial bytes differ')
+        require(ingress.HEX.fullmatch(obs['http_sha256']), 'invalid HTTP wire digest')
         require(
             obs
             == dict(
@@ -195,6 +238,9 @@ def project(report, trust, *, count=4):
                 status=status,
                 record=record['digest'] if status == 200 else None,
                 correlation=correlation,
+                version=11,
+                reason='Forbidden' if status == 403 else 'OK',
+                http_sha256=obs['http_sha256'],
                 start=obs['start'],
                 end=obs['end'],
                 protected_bytes_in_denial=0 if status == 403 else None,
@@ -245,6 +291,8 @@ def project(report, trust, *, count=4):
             dispatch=digest(item['dispatch']),
             protected_bytes_in_denial=obs['protected_bytes_in_denial'],
             wire=digest(item['wire']),
+            http_status_line='HTTP/1.1 ' + str(status) + ' ' + obs['reason'],
+            http_sha256=obs['http_sha256'],
         )
         graph._requests[correlation] = correlation
         graph.add(

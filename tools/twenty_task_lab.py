@@ -166,18 +166,19 @@ class TaskLab(IngressLab):
         end = time.time_ns()
         # Retain actual response privately, including unexpected failures.
         write(self.state / f'wire-{slot}.json', result)
-        correlation, received = inspect_response(result, record['id'], record['digest'])
+        wire = inspect_response(result, record['id'], record['digest'])
         obs = dict(
             manifest=digest(manifest),
             dispatch=digest(dispatch),
-            status=result['status'],
-            record=received,
-            correlation=correlation,
+            **wire,
             start=start,
             end=end,
-            protected_bytes_in_denial=0 if result['status'] == 403 else None,
+            protected_bytes_in_denial=0 if wire['status'] == 403 else None,
         )
-        return dict(dispatch=dispatch, wire=signed(obs, observer))
+        item = dict(dispatch=dispatch, wire=signed(obs, observer))
+        if wire['status'] == 403:
+            item['denial_response'] = result
+        return item
 
 
 def inspected_origin(enrollment):
@@ -314,7 +315,7 @@ def exercise(directory, state, activity, before_note, progress):
             )
         observer = Ed25519PrivateKey.generate()
         manifest = dict(
-            schema='twenty-worker-show-v1',
+            schema='twenty-worker-show-v2',
             deployment=prepared['deployment'],
             workspace=prepared['workspace'],
             incident=lab.binding['incident'],

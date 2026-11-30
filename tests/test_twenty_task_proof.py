@@ -1,35 +1,29 @@
 import base64
-from copy import deepcopy
-from datetime import datetime, timezone
-from email.utils import format_datetime
 import unittest
 
 from chakravyuh.twenty_task_proof import inspect_response
 
 
 class TwentyTaskWireTests(unittest.TestCase):
-    def setUp(self):
-        self.ref = '1' * 32
-        self.raw = dict(
-            status=403,
-            body='',
-            headers=[
-                ['date', format_datetime(datetime.now(timezone.utc), usegmt=True)],
-                ['content-length', '0'],
-                ['server', 'envoy'],
-                ['x-chakra-correlation', self.ref],
-            ],
+    def test_zero_exposure_requires_a_closed_denial(self):
+        body = (
+            b'HTTP/1.1 403 Forbidden\r\nserver: envoy\r\ncontent-length: 0\r\nconnection: close\r\n'
+            b'x-chakra-correlation: ' + b'1' * 32 + b'\r\ndate: Mon, 30 Nov 2026 08:00:00 GMT\r\n\r\n'
         )
 
-    def test_zero_exposure_requires_a_closed_denial(self):
-        self.assertEqual(inspect_response(self.raw, 'unused', None), (self.ref, None))
-        for header in (['location', 'protected'], ['Server', 'envoy'], ['transfer-encoding', 'chunked']):
-            with self.subTest(header=header), self.assertRaises(ValueError):
-                inspect_response(self.raw | {'headers': self.raw['headers'] + [header]}, 'unused', None)
-        for changed in ({'body': base64.b64encode(b'protected').decode()}, {'status': 503}):
-            with self.subTest(changed=changed), self.assertRaises(ValueError):
-                inspect_response(self.raw | changed, 'unused', None)
-        changed = deepcopy(self.raw)
-        changed['headers'][0][1] = 'payload'
-        with self.assertRaises(ValueError):
-            inspect_response(changed, 'unused', None)
+        def read(payload):
+            return inspect_response({'http': base64.b64encode(payload).decode()}, 'unused', None)
+
+        self.assertEqual(read(body)['record'], None)
+        for changed in (
+            body + b'protected',
+            body.replace(b'Forbidden', b'protected'),
+            body.replace(b'1.1', b'1.0'),
+            body.replace(b'server: envoy', b'server: envoy\r\nserver: protected'),
+            body.replace(b'connection: close', b'location: protected'),
+            body.replace(b'content-length: 0', b'transfer-encoding: chunked'),
+            body.replace(b' GMT', b' protected'),
+            body.replace(b'403 Forbidden', b'503 Unavailable'),
+        ):
+            with self.subTest(payload=changed), self.assertRaises(ValueError):
+                read(changed)

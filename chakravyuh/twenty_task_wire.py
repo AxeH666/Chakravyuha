@@ -44,21 +44,16 @@ def main():
     )
     try:
         connection.request(
-            'GET', '/rest/companies/' + company, headers={'Authorization': 'Bearer ' + token}
+            'GET',
+            '/rest/companies/' + company,
+            headers={'Authorization': 'Bearer ' + token, 'Connection': 'close'},
         )
-        response = connection.getresponse()
-        body = response.read(16385)
-        if len(body) > 16384 or response.getheader('Trailer') is not None:
-            raise ValueError('unbounded response')
-        print(
-            json.dumps(
-                dict(
-                    status=response.status,
-                    headers=response.getheaders(),
-                    body=base64.b64encode(body).decode(),
-                )
-            )
-        )
+        # Capture the complete decrypted HTTP exchange through EOF, including any bytes after Content-Length.
+        with connection.sock.makefile('rb') as stream:
+            payload = stream.read(32769)
+        if not payload or len(payload) > 32768:
+            raise ValueError('unbounded CRM wire response')
+        print(json.dumps({'http': base64.b64encode(payload).decode('ascii')}))
     finally:
         connection.close()
 
