@@ -714,7 +714,7 @@ function render(){
       }
       main.append(box);
     }
-    const grid=el('div','grid'),a=panel('Layer map','Selected incident'),b=panel('Layer evidence');a.append(chakra());b.append(layerList(),note('Observed means signed evidence exists. It is not a guarantee that a control is currently enforcing.'));grid.append(a,b);main.append(grid);if(view.radar)main.append(radarPanel());main.append(proofPanel(),outcomesPanel());
+    const grid=el('div','grid'),a=panel(view.twentyActivity?'Juice Shop · seven-layer containment':'Layer map','Selected incident'),b=panel('Layer evidence');a.append(chakra());b.append(layerList(),note('Observed means signed evidence exists. It is not a guarantee that a control is currently enforcing.'));grid.append(a,b);main.append(grid);if(view.radar)main.append(radarPanel());main.append(proofPanel(),outcomesPanel());
   }else if(active==='rotating-world'){
     main.append(note('Route bindings are independently verified and session state is checked separately. Rotation does not move a real shell or change protected business datasets.'));
     const grid=el('div','world-grid');for(const w of view.worlds){const card=panel('World '+(w.sandbox_label||'unavailable'),w.family_alias);card.append(pill(w.state,w.state==='active'?'observed':'unknown'),dataList({'World version':w.world_version,'Credential version':w.credential_version,'Route version':w.route_version,'Seed':w.decoy_seed,'Sandbox':w.sandbox_instance_id,'Session state':w.session_state,'Peer health':w.health,'Observed at':timestamp(w.observed_at_ns)}));grid.append(card);}main.append(grid.childNodes.length?grid:empty('No verified route binding in this incident.'));
