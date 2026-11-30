@@ -6,6 +6,7 @@ from fcntl import LOCK_EX, LOCK_NB, flock
 from hashlib import sha256
 import os
 from pathlib import Path
+import re
 from urllib.parse import urlsplit
 from uuid import uuid4
 
@@ -173,7 +174,7 @@ def browser_login(page, origin, account):
 
 
 @contextmanager
-def browser_page(browser, origin, *, no_viewport=False):
+def browser_page(browser, origin, *, no_viewport=False, native_assets=False):
     context = browser.new_context(accept_downloads=False, service_workers='block', no_viewport=no_viewport)
     allowed = urlsplit(origin)
     try:
@@ -183,7 +184,10 @@ def browser_page(browser, origin, *, no_viewport=False):
                 route.continue_()
             else:
                 route.abort()
-        context.route('**/*', route_local)
+        # Twenty preloads over a thousand same-origin assets. Match other requests in the
+        # driver so this burst need not cross the Windows/WSL control pipe in both directions.
+        pattern = re.compile(r'^(?!' + re.escape(origin) + r'/assets/)') if native_assets else '**/*'
+        context.route(pattern, route_local)
         page = context.new_page()
         page.set_default_timeout(12000)
         yield page

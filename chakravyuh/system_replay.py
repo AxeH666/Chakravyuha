@@ -1,11 +1,13 @@
 """Open the two pinned Docker qualification captures in read-only ChakraView."""
 
 import argparse
+from contextlib import nullcontext
 import base64
 import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import tempfile
 import time
@@ -99,7 +101,10 @@ def check_screen_layouts(page):
                 raise ValueError(f'{link.inner_text()} overflows the {width}px viewport')
 
 
-def present(directory, incidents, *, check, check_fullscreen=False, walkthrough=None, fullscreen=True):
+def present(
+    directory, incidents, *, check, check_fullscreen=False, walkthrough=None, fullscreen=True,
+    windows_desktop=False,
+):
     token = secrets.token_hex(32)
     account = Account('historical-viewer', hashlib.sha256(token.encode()).hexdigest(), 'viewer',
                       frozenset(item.id for item in incidents), time.time_ns() + 3_600_000_000_000)
@@ -113,15 +118,23 @@ def present(directory, incidents, *, check, check_fullscreen=False, walkthrough=
                       private_key=str(pki / 'server.key'))
     api.start()
     try:
-        with sync_playwright() as playwright:
-            executable = os.environ.get('CHAKRA_PRESENTATION_CHROMIUM')
-            if executable:
+        launch_driver = nullcontext(None)
+        if windows_desktop:
+            from tools.twenty_windows_desktop import driver
+
+            launch_driver = driver()
+        with launch_driver as windows_chrome, sync_playwright() as playwright:
+            executable = windows_chrome or os.environ.get('CHAKRA_PRESENTATION_CHROMIUM')
+            if executable and not windows_chrome:
                 # This optional presenter binary is preinstalled on the exhibition host.
                 with Path(executable).open('rb') as binary:
                     actual = hashlib.file_digest(binary, 'sha256').hexdigest()
                 if actual != '2d18db9d8608b052b6a552ee00ec1e830f93692e928b65ecc67d693bd33fe801':
                     raise ValueError('unrecognized presentation Chromium executable')
-            browser = playwright.chromium.launch(executable_path=executable, headless=check, args=['--ignore-certificate-errors-spki-list=' + pin])
+            browser = playwright.chromium.launch(
+                executable_path=executable, headless=check, chromium_sandbox=bool(windows_chrome),
+                args=['--ignore-certificate-errors-spki-list=' + pin],
+            )
             try:
                 page = browser.new_page(no_viewport=not check)
                 if not check and fullscreen:
@@ -134,7 +147,12 @@ def present(directory, incidents, *, check, check_fullscreen=False, walkthrough=
                         })
                     finally:
                         session.detach()
-                page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(api.origin + '/') else route.abort())
+                if windows_chrome:
+                    # The independent operator API must keep serving the visible dashboard
+                    # while the presenter runs workers or waits for terminal input.
+                    page.route(re.compile(r'^(?!' + re.escape(api.origin + '/') + r')'), lambda route: route.abort())
+                else:
+                    page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(api.origin + '/') else route.abort())
                 page.goto(api.origin)
                 page.locator('#access-token').fill(token)
                 page.locator('#connect-form button').click()
