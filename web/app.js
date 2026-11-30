@@ -153,7 +153,11 @@ async function refresh(automatic=false) {
       try {
         const other=await request('/api/incidents/'+workers+'/view');
         if(epoch!==refreshEpoch)return;
-        if(other.demo_profile && other.incident_id===workers) next.twentyActivity=other;
+        if(other.presentation_kind==='twenty_live_workers' && other.demo_profile===true
+           && other.incident_id===workers && other.display_system_id===workers
+           && ['TWENTY_TASK_WAITING','TWENTY_TASK_ACTIVITY','TWENTY_TASK_VERIFIED','WORKER_FAILED'].includes(other.mode)){
+          next.twentyActivity=other;
+        }
       } catch(error) {
         if(epoch!==refreshEpoch)return;
         next.twentyActivity={mode:'SOURCE_UNAVAILABLE'};
@@ -644,6 +648,10 @@ function radarPanel(){
 function render(){
   const screen=location.hash.slice(1).split('?')[0]||'overview',active=Object.hasOwn(screens,screen)?screen:'overview',main=$('#main');
   const previousChoice=$('#scenario-choice');
+  const previousWorkers=$('#crm-requests');
+  const sameWorkers=previousWorkers && view?.twentyActivity?.incident_id
+    && previousWorkers.dataset.radar===incident && previousWorkers.dataset.worker===view.twentyActivity.incident_id;
+  const openWorkerSlots=sameWorkers ? new Set([...previousWorkers.querySelectorAll('details[open]')].map(row=>row.dataset.crmSlot)) : new Set();
   main.replaceChildren();
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',false));$(`nav a[data-screen="${active}"]`).setAttribute('aria-current','page');
   const registration=view?.adapter?.registration;
@@ -691,6 +699,8 @@ function render(){
     if(view.twentyActivity){
       const activity=view.twentyActivity;
       const box=el('details','action');box.id='crm-requests';
+      box.dataset.radar=incident;box.dataset.worker=activity.incident_id || '';
+      box.open=Boolean(sameWorkers && previousWorkers.open);
       const rows=activity.relationships?.timeline || [];
       const states={TWENTY_TASK_WAITING:'Waiting for the first verified CRM read',TWENTY_TASK_ACTIVITY:'Live task observations',TWENTY_TASK_VERIFIED:'Four requests verified',WORKER_FAILED:'CRM exercise failed',SOURCE_UNAVAILABLE:'CRM evidence unavailable'};
       const result=rows.length ? rows.map(row=>row.status).join(' → ') : (states[activity.mode] || 'Unknown');
@@ -698,7 +708,7 @@ function render(){
       if(activity.mode==='WORKER_FAILED' && rows.length)box.append(note('CRM exercise failed'));
       for(const row of rows){
         const label=row.task+' · '+row.resource+' · HTTP '+row.status;
-        const details=el('details','action');details.dataset.crmSlot=row.slot;
+        const details=el('details','action');details.dataset.crmSlot=row.slot;details.open=openWorkerSlots.has(String(row.slot));
         details.append(el('summary','',label),el('pre','',JSON.stringify(activity.relationships.receipts[row.correlation],null,2)));
         box.append(details);
       }

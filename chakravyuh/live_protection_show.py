@@ -26,7 +26,7 @@ from tools.twenty_task_lab import exercise, inspected_origin
 from tools.twenty_windows_desktop import place
 
 
-def sign_in(crm, directory, origin, prepared, rehearse):
+def sign_in(crm, dashboard, directory, origin, prepared, rehearse):
     confirmed = False
 
     def observe(reply):
@@ -43,6 +43,9 @@ def sign_in(crm, directory, origin, prepared, rehearse):
         print('Twenty CRM and the seven-layer dashboard are open. Sign in on the left.', flush=True)
         deadline = time.monotonic() + 600
         while not confirmed:
+            if dashboard.is_closed() or crm.is_closed():
+                require(not rehearse, 'rehearsal closed before workspace sign-in')
+                return False
             require(time.monotonic() < deadline, 'no authenticated workspace signal')
             crm.wait_for_timeout(150)
     finally:
@@ -53,6 +56,7 @@ def sign_in(crm, directory, origin, prepared, rehearse):
         expect(link).to_be_visible(timeout=25000)
         require(link.get_attribute('href') == '/object/company/' + company['id'],
                 'Company shown in the stock CRM differs from the enrolled record')
+    return True
 
 
 def present(directory, rehearse):
@@ -88,14 +92,19 @@ def present(directory, rehearse):
         expect(page.locator('#crm-requests')).to_be_visible(timeout=15000)
         with browser_page(page.context.browser, origin, no_viewport=True, native_assets=True) as crm:
             place((crm, page))
-            sign_in(crm, directory, origin, prepared, rehearse)
+            if not sign_in(crm, page, directory, origin, prepared, rehearse):
+                return
             print('Workspace and both Company links verified. Starting real CRM requests.', flush=True)
             closing, delivery = threading.Event(), threading.Event()
 
             def before_note():
                 require(delivery.wait(45) and not closing.is_set(), 'first two reads were not displayed')
 
+            latest = (None, None)
+
             def progress(graph, report):
+                nonlocal latest
+                latest = (graph, report)
                 worker.publish('TWENTY_TASK_ACTIVITY', graph, report)
 
             def observe(stage, row):
@@ -112,7 +121,7 @@ def present(directory, rehearse):
                     result['crm'] = 'VERIFIED'
                     print('Fresh Twenty worker requests verified.', flush=True)
                 except Exception as error:
-                    worker.publish('WORKER_FAILED')
+                    worker.publish('WORKER_FAILED', *latest)
                     result.update(crm='FAILED', crm_error=type(error).__name__)
                 finally:
                     write(output / 'status.json', result)
@@ -138,6 +147,8 @@ def present(directory, rehearse):
                     if not delivery.is_set() and page.locator('[data-crm-slot]').count() == 2:
                         delivery.set()
                     page.wait_for_timeout(150)
+                if rehearse:
+                    require(not page.is_closed() and not crm.is_closed(), 'rehearsal closed before the final observation')
                 if not page.is_closed() and not crm.is_closed():
                     require(result['crm'] == result['radar'] == 'VERIFIED', 'live run incomplete; inspect status.json')
                     expect(page.locator('[data-crm-slot]')).to_have_count(4, timeout=15000)
@@ -155,7 +166,7 @@ def present(directory, rehearse):
 
     with tempfile.TemporaryDirectory(dir=output) as tmp:
         incidents = [Incident(radar.incident, radar.report, view=radar_view),
-                     Incident(worker.id, worker, view=worker.view)]
+                     Incident(worker.id, worker, view=lambda: dict(worker.view(), presentation_kind='twenty_live_workers'))]
         system_replay.present(Path(tmp), incidents, check=False, fullscreen=False,
                               walkthrough=walkthrough, windows_desktop=True)
 
