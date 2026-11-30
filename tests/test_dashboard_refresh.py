@@ -1,5 +1,6 @@
 """Browser regressions for ordinary incidents without radar or adapter telemetry."""
 import os
+import time
 from pathlib import Path
 import unittest
 from urllib.parse import urlsplit
@@ -85,6 +86,21 @@ class DashboardRefreshTests(unittest.TestCase):
         expect(draft).to_be_hidden()
         expect(self.page.locator('#notice')).to_contain_text('Service returned denied')
         self.assertEqual([post['approval'] for post in self.submissions], ['{"test":"draft"}'])
+
+    def test_fresh_evidence_expires_while_the_next_poll_is_stalled(self):
+        self.view.update(mode='LIVE_CAPTURE', freshness={'status': 'fresh', 'event_ns': time.time_ns(),
+                                                         'stale_after_ns': 4_000_000_000})
+        self.page.locator('#refresh').click()
+        banner = self.page.locator('#mode-banner')
+        expect(banner).to_have_attribute('data-freshness', 'fresh')
+        self.hold = True
+        with self.page.expect_request(lambda req: req.url.endswith('/actions')):
+            pass
+        try:
+            expect(banner).to_have_attribute('data-freshness', 'stale', timeout=5500)
+        finally:
+            self.hold = False
+            self.held.pop().fulfill(json={'actions': [self.action]})
 
     def test_withdrawn_request_closes_the_approval_draft(self):
         self.approve.click()

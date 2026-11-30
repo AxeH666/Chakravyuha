@@ -33,6 +33,7 @@ const clauseStatus = {
 let incidentEpoch = 0, refreshEpoch = 0, radarSelection = null, radarLastHead = null, radarChanged = false, autoRefreshing = false;
 let token = '', role = 'viewer', incident = '', view = null, actions = [], busy = false;
 let systems = {}, systemLabels = {}, grantedIncidents = [];
+let freshnessTimer;
 const expandedComponents = new Set();
 let previousRoutes = null, rotationCount = 0, animateRotation = false, approvalRequest = null;
 const attemptedResets = new Set();
@@ -78,6 +79,7 @@ function setConnected(connected) {
 }
 function resetIncidentState() {
   incidentEpoch++;
+  clearTimeout(freshnessTimer);
   expandedComponents.clear();
   approvalRequest=null;$('#approval-json').value='';$('#approval-dialog').close();
   rotationCount=0;animateRotation=false;view=null;actions=[];radarSelection=null;radarLastHead=null;previousRoutes=null;
@@ -160,6 +162,7 @@ async function refresh(automatic=false) {
       && JSON.stringify(actions)===JSON.stringify(result.actions);
     if(!view)notice();
     previousRoutes=routes;view=next;actions=result.actions;
+    scheduleExpiry();
     $('#snapshot-label').textContent=(view.mode==='HISTORICAL_REPLAY'?'Latest recorded evidence · ':'Snapshot · ')+timestamp(view.observed_at_ns);
     if($('#approval-dialog').open && (role!=='operator' || !actions.some(a=>a.request_id===approvalRequest && a.state==='awaiting_approval'))){
       $('#approval-dialog').close();
@@ -380,6 +383,22 @@ function findEvidence(id){
   const direct=view?.timeline.find(e=>e.evidence_id===id);if(direct)return direct;
   return view?.supporting_evidence?.[id]||null;
 }
+function evidenceDeadline(freshness) {
+  if(!freshness?.event_ns || !['pending','fresh'].includes(freshness.status))return null;
+  return (Number(freshness.event_ns)+Number(freshness.stale_after_ns))/1e6;
+}
+function evidenceIsStale(freshness) {
+  const deadline=evidenceDeadline(freshness);
+  return freshness?.status==='stale' || (deadline!==null && Date.now()>=deadline);
+}
+function scheduleExpiry() {
+  clearTimeout(freshnessTimer);
+  const deadline=evidenceDeadline(view?.freshness);
+  const remaining=deadline-Date.now();
+  if(deadline!==null && remaining>0){
+    freshnessTimer=setTimeout(()=>{render();scheduleExpiry();}, Math.min(Math.ceil(remaining),2147483647));
+  }
+}
 function modeBanner(){
   const f=view?.freshness,mode=view?.mode||view?.radar?.mode||'UNKNOWN';
   let status=f?.status||'unknown';
@@ -387,9 +406,7 @@ function modeBanner(){
     const banner=note('Off-device fixture · physical handset outcomes unverified');
     banner.id='mode-banner';banner.dataset.mode=mode;banner.dataset.freshness='unknown';return banner;
   }
-  if(f&&!['replay','failed','unknown'].includes(status)&&f.event_ns){
-    if(Date.now()*1e6-Number(f.event_ns)>Number(f.stale_after_ns))status='stale';
-  }
+  if(evidenceIsStale(f))status='stale';
   if(status==='replay' && mode==='HISTORICAL_REPLAY'){
     const banner=note('Verified historical replay · current protection unknown');
     banner.id='mode-banner';banner.dataset.mode=mode;banner.dataset.freshness=status;return banner;
@@ -500,9 +517,7 @@ function radarPanel(){
   const verification=verificationEvent?.facts;
   const stopped=verification?.stopped,sibling=verification?.sibling_container_after;
   const verified=verificationEvent?.outcome==='verified';
-  const freshness=view?.freshness;
-  const liveStale=!!(freshness&&!['replay','failed','unknown'].includes(freshness.status)
-    &&freshness.event_ns&&Date.now()*1e6-Number(freshness.event_ns)>Number(freshness.stale_after_ns));
+  const liveStale=evidenceIsStale(view?.freshness);
   p.append(dataList({
     'Decision source':policyEvent?(accepted(policyEvent)?'Deterministic policy · '+policy.policy.policy:'Unknown trigger provenance'):accepted(analysisEvent)?'DRONA recommendation':'Not recorded',
     'Attack setup':footholdEvent?'Controlled declared foothold (not a detected exploit)':'Not recorded',

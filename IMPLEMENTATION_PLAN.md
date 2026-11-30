@@ -1,6 +1,7 @@
 > **ChakraView operator reliability, 30 November 2026.** Browser checks cover
 > changed broker decisions, recovery from an unavailable evidence source, approval
-> submission during a poll, withdrawn requests, and late replies after disconnect.
+> submission during a poll, withdrawn requests, late replies after disconnect,
+> and expiry of a live freshness label while the next poll is stalled.
 > The UI checks use synthetic API responses. Signed system and Juice Shop replays
 > exercise the existing read paths separately. See `tests/test_dashboard_refresh.py`.
 
