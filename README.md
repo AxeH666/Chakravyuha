@@ -12,6 +12,12 @@ remains **INCOMPLETE**.
 
 For a plain-language account of what the lab has proved, see the [project overview](docs/project-overview.md). The [six-stage progress table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) governs current work. Stage 1 is active. The [revised roadmap](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) puts native agent qualification before ontology research. The [consolidation report](docs/adapters/CONSOLIDATION_REPORT.md) records the earlier software demonstrations. [Presenter walkthrough and architectural preview](docs/agent-and-cross-system-demo.md)
 
+## Present the task-scoped worker demonstration
+
+From this prepared checkout run `.venv/bin/python -m chakravyuh.worker_show --live` in an interactive terminal. When both permitted reads appear, press Enter in that terminal to deliver the fixed external billing note. Open **Incident investigation** to see the real API denial and the unaffected billing worker's next read. In **System overview**, inspect a task's permissions or a resource's relationships. The selector also contains the signed Twenty and Paperless captures and the separately labelled historical OPPO receipt.
+
+For the stable fallback run `.venv/bin/python -m chakravyuh.worker_show`. It opens the signed historical worker rehearsal with no Docker fixture or model call. Add `--check` to either command for a headless presentation rehearsal. [Evidence, modes and limits](docs/worker-checkpoint.md)
+
 ## ChakraView system walkthrough
 
 From the prepared repository, open the registered Twenty CRM and Paperless-ngx captures in one local viewer.

@@ -203,7 +203,20 @@ def cleanup(manifest):
     )
 
 
-def run_cycle(output, image, interactive=False, progress=None):
+def capture_audit(manifest, report, trust):
+    deadline = time.monotonic() + 45
+    while session_lab.request(manifest, "GET", "/health", identity="operator")[1]["evidence_pending"]:
+        require(time.monotonic() < deadline, "recorder timeout")
+        time.sleep(0.1)
+    status, report["bundle"] = evidence_lab.request(manifest, "GET", "/bundle", identity="operator")
+    require(status == 200, "native evidence unavailable")
+    # Take a separate owner-side tail reading after capture.
+    status, tail_bundle = evidence_lab.request(manifest, "GET", "/bundle", identity="operator")
+    require(status == 200, "owner tail unavailable")
+    trust["tail"] = tail_bundle["checkpoint"]
+
+
+def run_cycle(output, image, interactive=False, progress=None, before_note=None):
     output.mkdir(mode=0o700, parents=True, exist_ok=False)
     inventory = runtime.preflight()
     manifest = lab.bootstrap("chakravyuh-worker-" + secrets.token_hex(6))
@@ -265,7 +278,9 @@ def run_cycle(output, image, interactive=False, progress=None):
             require(status == 201 and credential["principal"] == actor, "worker session unavailable")
             tokens[actor] = credential["token"]
         for slot, (actor, note, resource, status) in enumerate(CASES):
-            if interactive and slot == 2:
+            if before_note and slot == 2:
+                before_note()
+            elif interactive and slot == 2:
                 input("Press Enter to deliver the scripted billing note to worker A. ")
             ledger["attempted"].append({"slot": slot, "actor": actor, "resource": resource})
             write(output / "attempt.json", ledger)
@@ -278,17 +293,9 @@ def run_cycle(output, image, interactive=False, progress=None):
             ledger["attempted"][-1]["http_status"] = actual
             require(actual == status, "unexpected native verdict")
             if progress:
-                progress(slot)
-        deadline = time.monotonic() + 45
-        while session_lab.request(manifest, "GET", "/health", identity="operator")[1]["evidence_pending"]:
-            require(time.monotonic() < deadline, "recorder timeout")
-            time.sleep(0.1)
-        status, report["bundle"] = evidence_lab.request(manifest, "GET", "/bundle", identity="operator")
-        require(status == 200, "native evidence unavailable")
-        # Take a separate owner-side tail reading after capture.
-        status, tail_bundle = evidence_lab.request(manifest, "GET", "/bundle", identity="operator")
-        require(status == 200, "owner tail unavailable")
-        trust["tail"] = tail_bundle["checkpoint"]
+                capture_audit(manifest, report, trust)
+                progress(slot + 1, report, trust)
+        capture_audit(manifest, report, trust)
         verify_run(report, trust)
         logs = "".join(runtime.run("docker", "logs", cid, include_stderr=True) for cid in ids.values())
         exposed = logs.encode() + canonical(report)

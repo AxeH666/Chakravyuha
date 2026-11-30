@@ -70,6 +70,16 @@ def verify_wire(status, headers, body, correlation, expected, protected_markers)
 
 
 def verify_run(report, trust):
+    return _verify_observations(report, trust, len(CASES))
+
+
+def verify_live_progress(report, trust, observed_slots):
+    """The producer supplies the completed slot count. Never qualifies a full run."""
+    require(type(observed_slots) is int and 1 <= observed_slots <= len(CASES), "invalid progress slot")
+    return _verify_observations(report, trust, observed_slots)
+
+
+def _verify_observations(report, trust, observed_slots):
     manifest = authentic(report["manifest"], public(trust["owner"]))
     require(
         digest(manifest) == trust["manifest"] and manifest["schema"] == "worker-api-demo-v1", "manifest pin"
@@ -79,7 +89,7 @@ def verify_run(report, trust):
     require(checked["sequence_rejections"] == 0, "source sequence gap")
     require(report["bundle"]["checkpoint"]["value"]["stream"] == manifest["stream"], "source stream")
     audit = {row["value"]["correlation_id"]: row["value"] for row in report["bundle"]["entries"]}
-    require(len(report["observations"]) == len(CASES), "incomplete scenario")
+    require(len(report["observations"]) == observed_slots, "incomplete scenario")
     nonces, correlations, observations = set(), set(), []
     require(set(manifest["tasks"]) == set(TASKS), "task inventory")
     bindings = list(manifest["tasks"].values())
