@@ -1,5 +1,6 @@
 """Admission and upload authority for the one-phone Android lab."""
 
+import base64
 from contextlib import contextmanager
 from datetime import datetime, UTC
 from hashlib import sha256
@@ -64,6 +65,15 @@ def require_signature(key, domain, body, signature):
         key.verify(signature, domain + canonical(body), ec.ECDSA(hashes.SHA256()))
     except (InvalidSignature, ValueError) as error:
         raise BrokerDenied('Android proof of key possession failed') from error
+
+
+def verify_app_key(data, nonce, package, signer, verifier, now_ns, version):
+    chain = data["chain"]
+    if not isinstance(chain, list) or not 2 <= len(chain) <= 8:
+        raise ValueError("Invalid proof chain")
+    chain = [base64.b64decode(cert, validate=True) for cert in chain]
+    binding = {"package": package, "signer_sha256": signer, "minimum_app_version": version}
+    return verifier.verify(chain, nonce, binding, now_ns)
 
 
 class GoogleAttestation:

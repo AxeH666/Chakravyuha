@@ -9,6 +9,11 @@ final class InstallationProof {
     private static final String ALIAS = "oppo-resource-installation-v1";
     private static final String DOMAIN = "CHAKRAVYUH-ANDROID-FILE-PREPARATION-v1\0";
 
+    static String keyDigest(KeyStore keys) throws Exception {
+        return Probe.hex(java.security.MessageDigest.getInstance("SHA-256").digest(
+                keys.getCertificate(ALIAS).getPublicKey().getEncoded()));
+    }
+
     static synchronized String create(KeyStore keys, Path directory, String nonce, String pin,
                                       String expectedDigest) throws Exception {
         String digest = FixtureFile.commitment(directory);

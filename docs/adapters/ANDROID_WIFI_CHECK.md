@@ -79,3 +79,37 @@ Version 1.3 (4) uses the existing personal-profile package, signer, Wi-Fi listen
 For this mode, the main laptop verifier accepts `--prepare-file` in addition to the hardware-check arguments above. After checking the approved OPPO TLS pin, it sends a fresh challenge with the private on-screen code. The app consumes the one permitted proof request. It rereads the file and signs its length, digest, TLS pin, creation challenge and fresh request challenge with the persistent Android Keystore installation key. The main laptop verifies the hardware attestation, app identity and signature. A reused installation key retains its original attestation challenge and must prove possession for each fresh request. Record whether this particular run created the key. Compare the file digest on the main laptop with the local OPPO display before using it as the expected content.
 
 Only the commitment and proof cross the network. The endpoint has no file download operation in this version. The subsequent owner-signed registration, file-read authority and broker do not accept a preparation receipt as a grant. Long-press **Chakra Wi-Fi Check → Uninstall** to remove the app and its local data. Unenrollment from a later registered system also requires registry retirement. Verify removal separately.
+
+## Owner registration on the main laptop
+
+The local registration ceremony uses the 1.3 preparation mode and existing pinned wireless path. Use the witnessed SHA-256, verified installation-key SHA-256, APK signer and approved TLS certificate from the physical preparation. Create the fixture in a new private directory with a dedicated registry owner key. The key signs only this lab registry. No registry writer or owner key is sent to a phone or exposed over HTTP.
+
+```sh
+.venv/bin/python -m tools.android_file_enroll "$FIXTURE" prepare \
+  --file-sha256 "$WITNESSED_FILE_HASH" --key-sha256 "$INSTALLATION_KEY_HASH" \
+  --apk-signer "$VERIFIED_APK_SIGNER" --tls-pin "$VERIFIED_PHONE_PIN"
+.venv/bin/python -m tools.android_file_enroll "$FIXTURE" enroll \
+  --address "$PHONE_IP" --windows-python "$NATIVE_WINDOWS_PYTHON" --verifier "$ATTESTATION_VERIFIER"
+.venv/bin/python -m tools.android_file_enroll "$FIXTURE" status
+```
+
+After the owner approves the exact installation and file, the main laptop issues a fresh in-process invitation. The OPPO must answer it with the previously witnessed key and file. The main laptop rechecks hardware attestation and proof of possession and checks the 120-second deadline inside the existing registry transaction. A process restart discards the pending challenge. Readback verifies the owner's signature on the committed registration. A retry after an uncertain result starts with **status**. The revision-one enrollment can succeed only once for this system ID. Separate client grants and an on-phone enforcement path are still required.
+
+The **retire** subcommand requires explicit confirmation for the current signed registration and preserves its history. Retirement of a registry record alone cannot establish phone-side removal or invalidate an unverified external handle.
+
+## Live private-file baseline with no typed pairing code
+
+Version 1.4 adds a foreground **Start file demo · allow main laptop only** button. The owner-signed APK contains a public fixture binding, the main laptop reader certificate and the public key of the scoped read authority. The private credentials stay on the main laptop. The package, installation key, app-private file, Wi-Fi certificate and two ordinary permissions carry forward from 1.3. Removal is **long-press Chakra Wi-Fi Check → Uninstall**. Retire the separate registration as part of final cleanup.
+
+The button approves registration and temporary baseline reads for that exact laptop and file. It arms a five-minute listener. The OPPO authenticates the laptop using its pinned client certificate before answering a fresh enrollment challenge. The main laptop independently verifies the previous hardware-backed installation key and file digest through the existing registration ceremony. For every file read the OPPO issues a new challenge on the reader's TLS connection. The main laptop verifies the current owner-signed registration under its lifecycle lock and signs the exact binding, registration digest, operation path and challenge with the separate read-authority key. Android checks the signature, foreground session and active network, limits challenge age to 300 ms, and checks the digest of the actual private bytes immediately before release. A missing credential, absent authority, expired proof or changed file cannot yield a successful protected read. Keep uncertain delivery and bytes already in flight explicit.
+
+On this mode only, **GET /probe/{fresh nonce}** is the registered private-file read handler for all clients. The public lookup remains a separate diagnostic. Both clients use the same file handler. The existing iPhone script measures the public lookup and three anonymous file refusals without receiving any new credential. This case demonstrates anonymous access. A separately registered iPhone with an explicit grant, subsequent broker revocation/recovery, background availability and native Android management remain separate gates.
+
+Using an already prepared local file-enrollment fixture, run `python -m tools.android_live_file "$FIXTURE" prepare` once with the repo Python to provision the distinct demo keys and two-day reader certificate. Build the compatibility app with `CHAKRA_ANDROID_DEMO_CONFIG="$FIXTURE/file-demo/demo.properties"`. Package only that public config file. Set JAVA_HOME to the attestation JDK and run:
+
+```sh
+.venv/bin/python -m tools.android_live_file "$FIXTURE" run --address "$PHONE_IP" \
+  --verifier "$ATTESTATION_VERIFIER" --windows-python "$NATIVE_WINDOWS_PYTHON"
+```
+
+The runner waits for the owner’s tap. It checks a complete authorized file download against the original witnessed digest. When the OPPO reports delivery, run the existing `python3 chakra.pyz` on the iPhone. The runner checks the OPPO's anonymous refusal counter and verifies another independent laptop read. Preserve the external iPhone measurement as well as the laptop's private JSONL journal. A timeout or an uncollected iPhone result leaves the respective outcome incomplete. **Stop check** closes this session. No private pairing code is typed.

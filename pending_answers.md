@@ -1166,3 +1166,9 @@ The owner approved the six-stage order, Stage 1 technical direction and proposed
 30 November — Version 1.3 prepares a private synthetic file and persistent installation key. Present the exact signed APK, permissions and removal procedure before the owner chooses Update. The expected file digest needs an owner comparison against the local OPPO display. A preparation proof alone issues no client grant or enrollment.
 
 30 November — The owner completed the 1.3 update and confirmed the two complete file fingerprints match. The saved main laptop comparison agrees. Persistent enrollment and client grants still require their own scoped records.
+
+30 November — The owner declined manual entry of the private pairing code. The earlier registration prompt was dismissed and issued no grant. The 1.4 baseline uses cryptographic laptop authentication with the owner approving the exact-file demo on the OPPO. Present the signed update before owner installation and activation.
+
+30 November — Owner activation of the 1.4 foreground file demo was observed over the pinned connection. The registry readback and both authorized file downloads succeeded. External iPhone byte evidence from this run is outstanding.
+
+30 November — The owner supplied the iPhone screenshot for the 1.4 physical file run. All three protected requests were refused with zero body bytes at the external client.

@@ -31,7 +31,7 @@ class WirelessCompatibilityTest(unittest.TestCase):
         cls.work, cls.jbin = work, jbin
         source = ROOT / "runtime/android/compat/src/org/chakravyuh/compat"
         subprocess.run([jbin / "javac", "-d", work, ROOT / "tests/android/WifiProbeFixture.java",
-                        source / "Probe.java", source / "ListenerKey.java", source / "FixtureFile.java", source / "InstallationChallenge.java",
+                        source / "Probe.java", source / "ListenerKey.java", source / "FixtureFile.java", source / "InstallationChallenge.java", source / "FileDemo.java", source / "FileDemoTrust.java",
                         ROOT / "tests/android/FixtureFileTest.java"], check=True)
         cls.launch = [jbin / "java", "-cp", work, "org.chakravyuh.compat.WifiProbeFixture", key]
         process = subprocess.Popen(cls.launch,
@@ -169,3 +169,63 @@ class WirelessCompatibilityTest(unittest.TestCase):
                 self.assertEqual((409, b""), self.exchange("GET", path, auth(token), port=int(port)))
             finally:
                 armed.kill()
+
+    def test_actual_file_read_and_empty_denial_on_same_route(self):
+        import base64
+        import hashlib
+        import socket
+        import ssl
+        import time
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from tools.android_live_file import DOMAIN, material
+        from tools.android_file_wire import request, response
+        from chakravyuh.evidence import digest
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = os.urandom(4096)
+            (root / 'synthetic-resource.bin').write_bytes(data)
+            binding = dict(file_sha256=hashlib.sha256(data).hexdigest(), installation_key_sha256='a'*64,
+                           tls_sha256=self.pin)
+            cfg = root / 'public-config'
+            material(cfg, binding)
+            authority = serialization.load_pem_private_key((cfg/'policy/key.pem').read_bytes(), None)
+            ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+            ctx.check_hostname = False
+            ctx.verify_mode = ssl.CERT_NONE
+            ctx.load_cert_chain(cfg/'reader/cert.pem', cfg/'reader/key.pem')
+            route = '/probe/' + '1' * 32
+            revision = '2' * 64
+            with subprocess.Popen(self.launch + ['demo', cfg/'demo.properties', root], stdout=subprocess.PIPE,
+                                  text=True) as fixture:
+                try:
+                    port, pin, _ = fixture.stdout.readline().split()
+                    observed = []
+                    for mode in ('authorized', 'anonymous', 'replay', 'expired', 'modified', 'authorized'):
+                        if mode == 'anonymous':
+                            observed.append(self.exchange('GET', route, port=int(port)))
+                            continue
+                        with socket.create_connection(('127.0.0.1', int(port)), timeout=4) as raw, ctx.wrap_socket(
+                                raw, server_hostname='localhost') as peer:
+                            self.assertEqual(pin, check.fingerprint(peer))
+                            request(peer, 'localhost', route)
+                            status, challenge = response(peer, 64)
+                            self.assertEqual(401, status)
+                            message = '|'.join([digest(binding), revision, route, challenge.decode()]).encode()
+                            sig = authority.sign(DOMAIN + message, ec.ECDSA(hashes.SHA256()))
+                            if mode == 'replay':
+                                sig = previous
+                            previous = sig
+                            if mode == 'expired':
+                                time.sleep(.35)
+                            if mode == 'modified':
+                                (root/'synthetic-resource.bin').write_bytes(data[::-1])
+                            request(peer, 'localhost', route, revision + '.' + base64.b64encode(sig).decode())
+                            observed.append(response(peer, 4096, terminal=True))
+                            self.assertEqual(b'', peer.recv(1))
+                            if mode == 'modified':
+                                (root/'synthetic-resource.bin').write_bytes(data)
+                    self.assertEqual([(200, data), (403, b''), (403, b''), (403, b''), (403, b''), (200, data)], observed)
+                finally:
+                    fixture.kill()

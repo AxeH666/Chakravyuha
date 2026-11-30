@@ -94,6 +94,12 @@ def verified(envelope, public):
 
 
 class Registry:
+    verify = staticmethod(verified)
+
+    @staticmethod
+    def native_keys(value):
+        return [(value['engine']['id'], row['kind'], row['native_id']) for row in value['components']]
+
     def __init__(self, path, owner_public):
         self.path, self.owner_public = Path(path).absolute(), owner_public
         _private(self.path.parent, directory=True)
@@ -135,24 +141,33 @@ class Registry:
             db.close()
 
     def enroll(self, envelope):
-        value = verified(envelope, self.owner_public)
+        return self._enroll(envelope, None)
+
+    def _enroll(self, envelope, before_commit):
+        value = self.verify(envelope, self.owner_public)
         system, revision = value['system_id'], value['revision']
         with lifecycle(self.path), self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             try:
-                previous = db.execute('SELECT MAX(revision) FROM revisions WHERE system=?', (system,)).fetchone()[0]
-                if revision != (previous or 0) + 1:
+                previous = db.execute('SELECT revision,envelope FROM revisions WHERE system=? '
+                                      'ORDER BY revision DESC LIMIT 1', (system,)).fetchone()
+                if revision != (previous[0] if previous else 0) + 1:
                     raise RegistrationDenied('revision must advance once')
-                for row in value['components']:
+                if previous:
+                    self.verify(json.loads(previous[1]), self.owner_public)
+                native_keys = self.native_keys(value)
+                for native_key in native_keys:
                     holder = db.execute('SELECT system FROM natives WHERE engine=? AND kind=? AND native=?',
-                        (value['engine']['id'], row['kind'], row['native_id'])).fetchone()
+                                        native_key).fetchone()
                     if holder and holder[0] != system:
                         raise RegistrationDenied('native ownership conflict')
                 db.execute('INSERT INTO revisions VALUES (?,?,?)', (system, revision, canonical(envelope).decode()))
                 db.execute('DELETE FROM natives WHERE system=?', (system,))
                 db.executemany('INSERT INTO natives VALUES (?,?,?,?)',
-                    [(value['engine']['id'], row['kind'], row['native_id'], system) for row in value['components']])
+                    [(*native_key, system) for native_key in native_keys])
                 db.execute('INSERT OR REPLACE INTO active VALUES (?,?)', (system, revision))
+                if before_commit is not None:
+                    before_commit()
                 db.execute('COMMIT')
             except Exception:
                 db.execute('ROLLBACK')
@@ -160,12 +175,13 @@ class Registry:
         return digest(envelope)
 
     def current(self, system):
-        return read_current(self.path, self.owner_public, system)
+        return read_current(self.path, self.owner_public, system, verify=self.verify)
 
     def retire(self, system, expected_revision):
         with lifecycle(self.path), self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             try:
+                _active(db, self.owner_public, system, self.verify)
                 changed = db.execute('DELETE FROM active WHERE system=? AND revision=?', (system, expected_revision)).rowcount
                 if changed != 1:
                     raise RegistrationDenied('registration moved')
@@ -176,7 +192,19 @@ class Registry:
                 raise
 
 
-def read_current(path, owner_public, system):
+def _active(db, owner_public, system, verify):
+    row = db.execute('SELECT revision,envelope FROM revisions JOIN active USING(system,revision) WHERE system=?',
+                     (system,)).fetchone()
+    if row is None:
+        raise RegistrationDenied('system inactive')
+    envelope = json.loads(row[1])
+    value = verify(envelope, owner_public)
+    if value['system_id'] != system or value['revision'] != row[0]:
+        raise RegistrationDenied('registration index differs from signed record')
+    return envelope
+
+
+def read_current(path, owner_public, system, *, verify=verified):
     """Read-only helper view. Retirement/revision changes are checked each call."""
     path = Path(path).absolute()
     _private(path)
@@ -184,14 +212,9 @@ def read_current(path, owner_public, system):
         raise RegistrationDenied('system identity')
     db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=2)
     try:
-        row = db.execute('SELECT envelope FROM revisions JOIN active USING(system,revision) WHERE system=?', (system,)).fetchone()
+        return _active(db, owner_public, system, verify)
     finally:
         db.close()
-    if row is None:
-        raise RegistrationDenied('system inactive')
-    envelope = json.loads(row[0])
-    verified(envelope, owner_public)
-    return envelope
 
 
 @contextmanager
