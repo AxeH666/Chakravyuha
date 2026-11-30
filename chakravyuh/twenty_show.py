@@ -176,7 +176,7 @@ def show(directory, *, check=False, rehearse=False):
                     )
                     if windows_desktop:
                         # The operator just focused the terminal to deliver the note.
-                        attempt.update(verified_result_bounds=place((crm, page)))
+                        attempt.update(verified_result_bounds=place((crm, page), monitor=bounds[0]['monitor']))
                     if check or rehearse:
                         page.locator('a[data-screen="overview"]').click()
                         page.get_by_label('Relationship query').select_option('permissions')

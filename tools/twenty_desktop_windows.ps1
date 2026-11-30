@@ -39,7 +39,15 @@ public class TwentyDesktop {
 }
 "@
 if ([TwentyDesktop]::SetThreadDpiAwarenessContext([IntPtr](-4)) -eq [IntPtr]::Zero) { throw 'Desktop DPI unavailable' }
-$area = [Windows.Forms.Screen]::FromPoint([Windows.Forms.Cursor]::Position).WorkingArea
+if ($monitorBase64) {
+  $device = [Text.Encoding]::UTF8.GetString([Convert]::FromBase64String($monitorBase64))
+  $screens = @([Windows.Forms.Screen]::AllScreens | Where-Object { $_.DeviceName -ceq $device })
+  if ($screens.Count -ne 1) { throw 'The original presentation monitor is unavailable' }
+  $screen = $screens[0]
+} else {
+  $screen = [Windows.Forms.Screen]::FromPoint([Windows.Forms.Cursor]::Position)
+}
+$area = $screen.WorkingArea
 $half = [int][Math]::Floor($area.Width / 2)
 $handles = @()
 for ($i=0; $i -lt 2; $i++) {
@@ -81,6 +89,6 @@ $bounds = for ($i=0; $i -lt 2; $i++) {
       [Math]::Abs($r.top-$area.Top) -gt 12 -or [Math]::Abs(($r.bottom-$r.top)-$area.Height) -gt 12) {
     throw "Unexpected desktop placement for pane $i, area=$area, half=$half, l=$($r.left), r=$($r.right), t=$($r.top), b=$($r.bottom)"
   }
-  [PSCustomObject]@{left=$r.left;top=$r.top;width=$r.right-$r.left;height=$r.bottom-$r.top;visible=$true}
+  [PSCustomObject]@{monitor=$screen.DeviceName;left=$r.left;top=$r.top;width=$r.right-$r.left;height=$r.bottom-$r.top;visible=$true}
 }
 ConvertTo-Json -InputObject @($bounds) -Compress

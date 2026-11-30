@@ -53,7 +53,7 @@ foreach ($file in @(@('C:\Program Files\nodejs\node.exe','OpenJS Foundation'),
             os.environ['PLAYWRIGHT_NODEJS_PATH'] = previous
 
 
-def place(pages):
+def place(pages, monitor=None):
     browser = pages[0].context.browser
     session = browser.new_browser_cdp_session()
     try:
@@ -68,7 +68,9 @@ def place(pages):
         for i, page in enumerate(pages):
             page.evaluate('value => document.title = value', f'{marker}-{i}')
         script = (HERE / 'twenty_desktop_windows.ps1').read_text()
-        result = json.loads(powershell(f"$browserPid={pid}\n$marker='{marker}'\n" + script))
+        monitor_data = base64.b64encode((monitor or '').encode()).decode('ascii')
+        parameters = f"$browserPid={pid}\n$marker='{marker}'\n$monitorBase64='{monitor_data}'\n"
+        result = json.loads(powershell(parameters + script))
         require(len(result) == 2 and all(r['visible'] for r in result), 'Windows presentation unavailable')
     finally:
         for page, title in zip(pages, titles):
