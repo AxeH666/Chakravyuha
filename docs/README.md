@@ -1,11 +1,6 @@
 # Documentation map
 
-Current navigation reconciled on 28 November 2026. Start with the [project overview](project-overview.md),
-[presentation instructions](../README.md#start-here), [consolidation report](adapters/CONSOLIDATION_REPORT.md)
-and [current consistency report](project-consistency-sweep.md#software-and-physical-system-protection).
-Chakravyuh aims to protect software and physical devices. The software results cover
-scoped lab tests in Twenty and Paperless. The first physical test, on the OPPO,
-is still open. Dated evidence and reviews retain their original revisions and verdicts.
+Start with the [project overview](project-overview.md), the [six-stage progress table](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) and the [30 November reconciliation](project-consistency-sweep.md#reconciliation-on-30-november-2026). The [roadmap](../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_v1.0.md) governs order, the [endpoint plan](../CHAKRAVYUH_ENDPOINT_AND_UNIFIED_PLATFORM_PLAN_v0.1.md) governs Stage 1 and the [organizational intelligence requirements](../CHAKRAVYUH_ORGANIZATIONAL_SECURITY_INTELLIGENCE_REQUIREMENTS_v0.1.md) govern the later registry, investigation and agent work. See the [physical file receipt](evidence/android-live-file-baseline.json) for the OPPO and the [consolidation report](adapters/CONSOLIDATION_REPORT.md) for software results.
 
 > Dated reports and plans preserve their original scope and conclusions. Later
 > component results may supersede a historical status without completing the
@@ -237,11 +232,11 @@ integration merged as PR52 (`dd5062d`). LP-07 ran and G16 remains **FAIL**.
 
 | Document | Responsibility and status |
 |---|---|
-| [Adapter requirements v0.2](../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) | Original post-MVP scope draft and design baseline. The current phone pilot is described in the Stage 5 scope below. The v0.1 predecessor named in the brief is absent from this checkout/history. |
+| [Adapter requirements v0.2](../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) | Original post-MVP scope draft and design baseline. The active phone pilot is the Stage 1 endpoint checkpoint. The v0.1 predecessor named in the brief is absent from this checkout/history. |
 | [Adapter architecture](adapters/ARCHITECTURE.md) | Owner-approved working contracts, reuse, core changes, permission boundaries and per-family applicability. |
 | [Adapter implementation plan](adapters/IMPLEMENTATION_PLAN.md) | Approved six-package Docker direction; scoped two-app native and performance results, review/merge links and explicit remaining qualification. |
 | [Consolidation report](adapters/CONSOLIDATION_REPORT.md) | ChakraView walkthrough, Twenty origin reconciliation, measured coverage, onboarding scope and outstanding stages. |
-| [Android inbound network protection](adapters/ANDROID_INBOUND_PROTECTION.md) | Current Stage 5 scope, private Wi-Fi, exact firewall authority, positive controls and independent evidence. The live test is unqualified. |
+| [Android inbound network protection](adapters/ANDROID_INBOUND_PROTECTION.md) | Historical gateway proposal and retained network failures. The [current phone plan](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) uses the app file handler. |
 | [Twenty system protection assessment](adapters/TWENTY_SYSTEM_PROTECTION_ASSESSMENT.md) | Approved post-D6 system inventory, threat model, seven-layer coverage matrix and sequential implementation plan. |
 | [UI/UX requirements](../CHAKRAVYUH_UI_UX_REQUIREMENTS.md) | Approved reference direction. Visual concept selection precedes implementation. |
 | [Demonstration requirements v1.0](../CHAKRAVYUH_Demonstration_Release_Requirements_v1.0.md) | Retained historical proposal preceding v1.1. |

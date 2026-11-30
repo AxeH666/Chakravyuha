@@ -17,6 +17,8 @@ closed JSON bodies and duplicate-header rejection protect browser use. The
 shared TLS transport bounds workers, headers and connection deadlines. An HTTP
 timeout means unknown; it does not prove an authorized native action was canceled.
 
+Mutation admission rechecks account expiry after the audit-lock wait and immediately before native dispatch. If the account expires after durable reservation, the journal records the denial for retries. [Dispatch change and reviewed tests](https://github.com/AxeH666/Chakravyuha/pull/177)
+
 Routes:
 
 - `GET /api/incidents`: granted IDs only.

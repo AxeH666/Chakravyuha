@@ -22,10 +22,7 @@
 > independent Vault. Headless Chromium exercised all nine screens at four sizes
 > and verified both pinned system captures. [Dashboard and replay checks](docs/dashboard.md).
 
-> **Status navigation, 28 November 2026.** See the [current overview](docs/project-overview.md)
-> and [consolidation status](docs/adapters/CONSOLIDATION_REPORT.md) for the merged
-> demonstrations, onboarding evidence and remaining inbound phone qualification.
-> Dated entries below retain their original revisions, results and limitations.
+> **Current status, 30 November 2026.** The [six-stage table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) tracks active Stage 1 work. The OPPO foreground file baseline passed. Named-client grant, broker revocation, recovery and the native management checks remain open. Dated results below apply to their original scope.
 
 > **Reading this historical record:** Dated status, prerequisites and results below
 > describe their original scope and point in time. Later evidence includes a

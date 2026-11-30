@@ -1,7 +1,4 @@
-> **Status navigation, 28 November 2026.** See the [current overview](docs/project-overview.md)
-> and [consolidation status](docs/adapters/CONSOLIDATION_REPORT.md) for the merged
-> demonstrations, measured onboarding and open inbound phone test. Dated entries
-> below retain their original revisions, results and limitations.
+> **Current status, 30 November 2026.** The [six-stage table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) tracks active Stage 1 work. The OPPO foreground file baseline passed. Named-client grant, broker revocation, recovery and the native management checks remain open. Dated results below apply to their original scope.
 
 > **Reading this historical record:** Dated status, prerequisites and results below
 > describe their original scope and point in time. Later evidence includes a
@@ -2962,10 +2959,12 @@ authority interfaces, exclusive or atomic permission updates for the intended
 deployment and positive/negative controls for each additional route.
 [Scoped successor](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery)
 
+**Android registered-file lifecycle and native management — NOT TESTED in full.** The PR #173 foreground baseline established anonymous denial. A named iPhone grant, broker revocation, independent byte checks and sibling continuity are prerequisites for a verified access-change claim. Complete recovery, unenrollment, authority-failure checks and ChakraView evidence. PHY-03/04, Q-06 and D-OI-06 also require supported native restriction, independent app/OS readback, a working sibling and rollback on an eligible setup. [Protocol and native obligations](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md)
+
 **Inbound phone network protection — NOT TESTED.** The owner identified the
 OPPO and selected a separate source initiating an incoming connection on
 private test Wi-Fi. Affected: consolidation Stage 5 and adapter NET-01–04.
-As of 29 November the available equipment is the main laptop, iPhone and Android. A real LocalSend message reached the phone on private Wi-Fi. The test is paused while a place to enforce the rule on that connection remains unverified.
+As of 29 November the available equipment is the main laptop, iPhone and Android. A real LocalSend message reached the phone on private Wi-Fi. Gateway enforcement remains unverified. The active Stage 1 checkpoint uses the on-device handler.
 
 Prerequisites: an approved dedicated gateway and protected segment, one safe
 reachable test service, independent observations, exact rule authority, and
@@ -2994,13 +2993,7 @@ integration. Prerequisites: a new owner decision defining the scenario and
 approving its data and authority boundaries.
 [Current owner decision](pending_answers.md#28-november-2026--one-phone-final-stage-scope)
 
-**Fleet monitoring and cross-system ontology — DEFERRED.** The owner prioritized
-the original one-phone consolidation scope. Fleet enrollment, continuous
-cross-system telemetry and evidence-backed incident correlation would require a
-later approved scope and measured integrations. Affected: post-consolidation
-fleet work and ADP-04 relationship coverage. Prerequisites: a separately
-approved pilot, enrolled sources with verified authority and native evidence for
-supported relationships. [Current owner decision](pending_answers.md#28-november-2026--inbound-phone-protection)
+**Organizational registry, lightweight ontology and continuous monitoring — DEFERRED to Stage 3.** Stage 3 requires comparative research, attributable enrolled sources, scoped relationships under ADP-04 and feed-health evidence. Stage 4 then qualifies a genuine software-to-physical investigation. Fleet-wide management would require separate scope. [Requirements and prerequisites](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
 
 **Twenty record-level policy — BLOCKED.** The stock owner path returns a native
 feature-disabled refusal even for an empty rule list on an unassigned role.

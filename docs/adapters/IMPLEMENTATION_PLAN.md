@@ -4,12 +4,7 @@
 
 This plan targets the [v0.2 brief](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) on CHAKRAVYUH `f2e03769bcc890628aaff5d8297b9b15aa662ce4`. The [architecture](ARCHITECTURE.md) defines authority, interfaces, layer applicability and residual risks. The [root implementation ledger](../../IMPLEMENTATION_PLAN.md), [limitations](../../LIMITATIONS.md) and [locked scorecard](../../contracts/acceptance-v1.json) remain the records for the existing product. The proposed pilot does not earn G01–G20 credit.
 
-The [consolidation report](CONSOLIDATION_REPORT.md) tracks the later work after
-D1–D6, including the guarded Twenty demonstration, measured onboarding,
-Paperless broker integration and the separate inbound network test for one
-Android phone. Both use Chakravyuh to enforce the owner’s access decisions.
-Software results are recorded. The physical test still needs a working path
-through a gateway and a check on the phone. [Stage 5 scope](ANDROID_INBOUND_PROTECTION.md)
+The [consolidation report](CONSOLIDATION_REPORT.md) records the guarded Twenty demonstration, onboarding and Paperless broker integration after D1–D6. The [six-stage table](ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) tracks subsequent execution. The Android checkpoint uses on-device file enforcement. The earlier [gateway experiment](ANDROID_INBOUND_PROTECTION.md) remains a separate record.
 
 ## Approved execution boundary
 

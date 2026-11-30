@@ -4,19 +4,9 @@
 
 The design baseline is repository commit `f2e03769bcc890628aaff5d8297b9b15aa662ce4` and the supplied v0.2 brief, SHA-256 `14a671698fb447a8dcb228270f60634b37f57ff1db01fc973cb48a93c3f3230d`. The brief proposes post-MVP capabilities. The locked PoC, seven layers, independent Vault, two containment outcomes and original acceptance denominators retain their own contract. [Adapter requirements](../../CHAKRAVYUH_ADAPTER_REQUIREMENTS_v0.2.md) · [Locked specification §§4, 9, 22–25](../../CHAKRAVYUH_Final_Product_Spec_v1.0.md) · [Decision register](../../CHAKRAVYUH_Spec_Lock_and_Decision_Log_v1.0.md) · [Docker implementation plan](IMPLEMENTATION_PLAN.md)
 
-The same Chakravyuh core serves software and connected physical systems. The
-owner sets the access rule. An adapter observes access or carries out an
-approved action where it can take effect. A separate check verifies the
-result before ChakraView shows a verified block. For software that point can
-be an application permission. For the physical pilot it is the network path
-to one service on the OPPO. Each additional device needs its own evidence.
+The owner defines access policy. Adapters enforce it at the boundary they control, and separate observations verify the effect. For software that boundary can be a native application permission. For the foreground OPPO file test it was the Android app’s file handler. [Physical receipt](../evidence/android-live-file-baseline.json)
 
-The [consolidation report](CONSOLIDATION_REPORT.md) tracks the later guarded
-Twenty and Paperless broker integrations. The current Stage 5 phone
-demonstration uses the network adapter boundary below. The phone is the
-destination for an inbound connection from a separate test source. Gateway
-enforcement and independent observation remain unqualified.
-[Stage 5 scope](ANDROID_INBOUND_PROTECTION.md)
+The [consolidation report](CONSOLIDATION_REPORT.md) tracks the guarded Twenty and Paperless integrations. The [current Stage 1 plan](ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) defines the remaining phone protocol. The network adapter below describes the earlier gateway design. [Gateway experiment](ANDROID_INBOUND_PROTECTION.md)
 
 ## Owner decision on 25 November 2026
 
