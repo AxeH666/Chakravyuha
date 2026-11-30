@@ -38,7 +38,7 @@ Omit `--live` to open the signed historical fallback. [Accepted worker demonstra
 
 ## Prepare another isolated workspace
 
-Only use a fresh owner-private output directory and an unused loopback port. Preparation verifies the existing Twenty v2.63.0 Compose recipe against its pinned SHA-256, starts the scoped Docker project, provisions synthetic principals and seeds both Companies. The native enrollment expires. A subsequent presentation uses a fresh installation when credentials have expired.
+Use a fresh owner-private output directory beneath this checkout’s `.local/` directory and an unused loopback port. Preparation verifies the existing Twenty v2.63.0 Compose recipe against its pinned SHA-256, starts the scoped Docker project, provisions synthetic principals and seeds both Companies. The native enrollment expires. A subsequent presentation uses a fresh installation when credentials have expired.
 
 ```sh
 .venv/bin/python -m chakravyuh.twenty_show --directory "$demo_directory" --prepare "$pinned_compose" --port 23942

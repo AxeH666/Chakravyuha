@@ -197,6 +197,9 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     directory = args.directory.absolute()
+    base = ROOT / '.local'
+    require(directory == directory.resolve() and directory != base and directory.is_relative_to(base),
+            'choose a show directory below this checkout’s .local directory')
     if args.prepare:
         prepare(directory, args.prepare, args.port)
         return
