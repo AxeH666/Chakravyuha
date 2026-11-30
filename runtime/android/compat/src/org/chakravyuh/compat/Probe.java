@@ -21,6 +21,7 @@ final class Probe {
         String prove(String nonce) throws Exception;
     }
 
+    private final boolean fileMode;
     private IdentityCheck identityCheck;
     private int lookups;
 
@@ -29,6 +30,11 @@ final class Probe {
     }
 
     Probe(String fingerprint, IdentityCheck identityCheck) {
+        this(fingerprint, identityCheck, false);
+    }
+
+    Probe(String fingerprint, IdentityCheck identityCheck, boolean fileMode) {
+        this.fileMode = fileMode;
         this.fingerprint = fingerprint;
         this.identityCheck = identityCheck;
     }
@@ -79,7 +85,8 @@ final class Probe {
             return;
         }
         boolean identity = path.matches("/identity/[0-9a-f]{64}");
-        if (!identity && !path.matches("/probe/[0-9a-f]{32}")) {
+        boolean preparation = path.matches("/prepare/[0-9a-f]{64}");
+        if (!identity && !preparation && !path.matches("/probe/[0-9a-f]{32}")) {
             reply(out, "404 Not Found", "");
             return;
         }
@@ -95,16 +102,16 @@ final class Probe {
             reply(out, "403 Forbidden", "");
             return;
         }
-        if (identity) {
+        if (identity || preparation) {
             IdentityCheck check = identityCheck;
-            if (check == null) {
+            if (check == null || preparation != fileMode) {
                 reply(out, "409 Conflict", "");
                 return;
             }
             identityCheck = null;
             String proof;
             try {
-                proof = check.prove(path.substring("/identity/".length()));
+                proof = check.prove(path.substring(path.lastIndexOf('/') + 1));
             } catch (Exception unavailable) {
                 reply(out, "503 Service Unavailable", "");
                 observed.accept("Hardware check unavailable. No admission issued.");

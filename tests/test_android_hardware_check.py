@@ -9,7 +9,7 @@ from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import ec
 from chakravyuh.evidence import canonical
 from chakravyuh.response_broker import BrokerDenied
-from tools.android_hardware_check import DOMAIN, validate
+from tools.android_hardware_check import DOMAIN, validate, validate_preparation
 
 
 class HardwareCheckTest(unittest.TestCase):
@@ -37,3 +37,24 @@ class HardwareCheckTest(unittest.TestCase):
         self.verifier.verify.side_effect = BrokerDenied("untrusted")
         with self.assertRaises(BrokerDenied):
             validate(self.body, self.nonce, self.pin, self.signer, self.verifier, 12)
+
+    def test_file_proof_binds_current_request_and_prior_key_creation(self):
+        key = ec.generate_private_key(ec.SECP256R1())
+        self.verifier.verify.return_value = key.public_key()
+        claim = {"file_bytes": 4096, "file_sha256": "5" * 64, "key_challenge": "6" * 64,
+                 "nonce": self.nonce, "tls_sha256": self.pin}
+        signature = key.sign(b"CHAKRAVYUH-ANDROID-FILE-PREPARATION-v1\0" + canonical(claim),
+                             ec.ECDSA(hashes.SHA256()))
+        proof = {"chain": ["YQ==", "Yg=="], "signature": base64.b64encode(signature).decode(), "commitment": claim}
+        def verify():
+            return validate_preparation(json.dumps(proof), self.nonce, self.pin, self.signer, self.verifier, 12)
+        result = verify()
+        self.assertEqual((4096, "5" * 64, False),
+                         (result["file_bytes"], result["file_sha256"], result["created_for_this_challenge"]))
+        self.assertEqual("6" * 64, self.verifier.verify.call_args.args[1])
+        self.assertEqual(4, self.verifier.verify.call_args.args[2]["minimum_app_version"])
+        for field, value in (("file_bytes", 15), ("nonce", "7" * 64), ("file_sha256", "8" * 64),
+                             ("tls_sha256", "9" * 64), ("key_challenge", "f" * 64)):
+            with self.subTest(field=field), self.assertRaises((ValueError, BrokerDenied)):
+                proof["commitment"] = {**claim, field: value}
+                verify()

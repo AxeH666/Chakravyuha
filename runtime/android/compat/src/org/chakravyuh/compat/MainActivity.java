@@ -30,12 +30,16 @@ import java.security.MessageDigest;
 import java.security.spec.ECGenParameterSpec;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
-import javax.net.ssl.KeyManagerFactory;
+import javax.net.ssl.KeyManager;
+import java.security.PrivateKey;
+import java.security.cert.X509Certificate;
+import java.nio.file.Path;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 
 public final class MainActivity extends Activity {
+    private enum Mode { WIFI, HARDWARE, FILE }
     private static final String KEY = "compat-tls-p256-v1";
     private static final long WINDOW_MS = 300_000;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -59,8 +63,9 @@ public final class MainActivity extends Activity {
         scroll.addView(layout);
         setContentView(scroll);
         details = label(layout, "Connect to your private Wi-Fi. Start a five-minute foreground check.");
-        button(layout, "Start check", () -> startCheck(false));
-        button(layout, "Check hardware identity once", () -> startCheck(true));
+        button(layout, "Start check", () -> startCheck(Mode.WIFI));
+        button(layout, "Check hardware identity once", () -> startCheck(Mode.HARDWARE));
+        button(layout, "Prepare private test file", () -> startCheck(Mode.FILE));
         reveal = button(layout, "Show private laptop code", () -> {
             if (pairingCode != null) reveal.setText("Enter on laptop only: " + pairingCode);
         });
@@ -87,7 +92,7 @@ public final class MainActivity extends Activity {
         return view;
     }
 
-    private void startCheck(boolean identity) {
+    private void startCheck(Mode mode) {
         stopCheck("Opening the private Wi-Fi listener…");
         int run = generation;
         Network network = networkManager.getActiveNetwork();
@@ -104,7 +109,7 @@ public final class MainActivity extends Activity {
             if (address instanceof Inet4Address && address.isSiteLocalAddress()) {
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 long expires = SystemClock.elapsedRealtime() + WINDOW_MS;
-                worker.execute(() -> serve(run, network, address, expires, identity));
+                worker.execute(() -> serve(run, network, address, expires, mode));
                 watch(run, network, expires);
                 return;
             }
@@ -121,7 +126,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void serve(int run, Network network, InetAddress address, long expires, boolean identity) {
+    private void serve(int run, Network network, InetAddress address, long expires, Mode mode) {
         try {
             KeyStore keys = KeyStore.getInstance("AndroidKeyStore");
             keys.load(null);
@@ -137,16 +142,25 @@ public final class MainActivity extends Activity {
             // A killed process may have left the temporary proof key. Only our
             // diagnostic alias is eligible for removal, never the TLS key.
             if (keys.containsAlias(HardwareProof.ALIAS)) keys.deleteEntry(HardwareProof.ALIAS);
-            Probe probe = new Probe(pin, identity ? nonce -> {
-                requireLive(run, network, expires);
-                String proof = HardwareProof.create(keys, nonce, pin);
-                requireLive(run, network, expires);
-                return proof;
-            } : null);
-            KeyManagerFactory managers = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
-            managers.init(keys, null);
+            requireLive(run, network, expires);
+            Path directory = getNoBackupFilesDir().toPath();
+            String commitment = mode == Mode.FILE ? FixtureFile.prepare(directory) : null;
+            Probe.IdentityCheck action = null;
+            if (mode != Mode.WIFI) {
+                action = nonce -> {
+                    requireLive(run, network, expires);
+                    String proof = mode == Mode.FILE
+                            ? InstallationProof.create(keys, directory, nonce, pin, commitment)
+                            : HardwareProof.create(keys, nonce, pin);
+                    requireLive(run, network, expires);
+                    return proof;
+                };
+            }
+            Probe probe = new Probe(pin, action, mode == Mode.FILE);
+            ListenerKey listenerKey = new ListenerKey((PrivateKey) keys.getKey(KEY, null),
+                    (X509Certificate) keys.getCertificate(KEY));
             SSLContext tls = SSLContext.getInstance("TLS");
-            tls.init(managers.getKeyManagers(), null, null);
+            tls.init(new KeyManager[]{listenerKey}, null, null);
             try (SSLServerSocket listener = (SSLServerSocket) tls.getServerSocketFactory().createServerSocket()) {
                 listener.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
                 listener.setReuseAddress(true);
@@ -157,7 +171,8 @@ public final class MainActivity extends Activity {
                 }
                 post(run, () -> {
                     details.setText("Private Wi-Fi address: " + address.getHostAddress()
-                            + "\nPort: 45443\nTLS certificate SHA-256:\n" + pin);
+                            + "\nPort: 45443\nTLS certificate SHA-256:\n" + pin
+                            + (commitment == null ? "" : "\nPrivate file: 4096 bytes\nSHA-256: " + commitment));
                     pairingCode = probe.token;
                     reveal.setEnabled(true);
                 });

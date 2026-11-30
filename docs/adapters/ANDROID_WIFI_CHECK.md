@@ -71,3 +71,11 @@ The main laptop prepares a standard-library Python archive from reviewed source 
 ```
 
 Transfer the archive locally to the iPhone. In Files save it in **On My iPhone → a-Shell mini**. Enter `python3 ~/Documents/chakra.pyz` in a-Shell mini while the OPPO is showing its active Wi-Fi address. Allow local network access if prompted. The client saves a new receipt in its working directory and reports its filename. Preserve that receipt for the main laptop. No private pairing code is used. A successful run for this client qualifies the actual iPhone TLS path and measurement of the public response and empty denial. Earlier LocalSend failures and the owner-matched lookup retain their own results.
+
+## Private file and installation key
+
+Version 1.3 (4) uses the existing personal-profile package, signer, Wi-Fi listener and two network permissions. **Prepare private test file** creates one 4,096-byte random fixture in the app's private no-backup directory. The screen displays its local length and SHA-256 after rereading it. Subsequent preparations reuse the file. The app rejects a damaged file and a missing file with an existing key record.
+
+For this mode, the main laptop verifier accepts `--prepare-file` in addition to the hardware-check arguments above. After checking the approved OPPO TLS pin, it sends a fresh challenge with the private on-screen code. The app consumes the one permitted proof request. It rereads the file and signs its length, digest, TLS pin, creation challenge and fresh request challenge with the persistent Android Keystore installation key. The main laptop verifies the hardware attestation, app identity and signature. A reused installation key retains its original attestation challenge and must prove possession for each fresh request. Record whether this particular run created the key. Compare the file digest on the main laptop with the local OPPO display before using it as the expected content.
+
+Only the commitment and proof cross the network. The endpoint has no file download operation in this version. The subsequent owner-signed registration, file-read authority and broker do not accept a preparation receipt as a grant. Long-press **Chakra Wi-Fi Check → Uninstall** to remove the app and its local data. Unenrollment from a later registered system also requires registry retirement. Verify removal separately.

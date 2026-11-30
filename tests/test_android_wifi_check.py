@@ -28,8 +28,11 @@ class WirelessCompatibilityTest(unittest.TestCase):
         subprocess.run([jbin / "keytool", "-genkeypair", "-storetype", "PKCS12", "-alias", "test",
                         "-keystore", key, "-storepass", "fixture-only", "-keyalg", "EC", "-groupname", "secp256r1",
                         "-dname", "CN=Loopback test", "-validity", "1"], check=True, capture_output=True)
+        cls.work, cls.jbin = work, jbin
+        source = ROOT / "runtime/android/compat/src/org/chakravyuh/compat"
         subprocess.run([jbin / "javac", "-d", work, ROOT / "tests/android/WifiProbeFixture.java",
-                        ROOT / "runtime/android/compat/src/org/chakravyuh/compat/Probe.java"], check=True)
+                        source / "Probe.java", source / "ListenerKey.java", source / "FixtureFile.java",
+                        ROOT / "tests/android/FixtureFileTest.java"], check=True)
         cls.launch = [jbin / "java", "-cp", work, "org.chakravyuh.compat.WifiProbeFixture", key]
         process = subprocess.Popen(cls.launch,
                                    stdout=subprocess.PIPE, text=True)
@@ -38,6 +41,28 @@ class WirelessCompatibilityTest(unittest.TestCase):
         cls.addClassCleanup(process.kill)
         port, cls.pin, cls.token = process.stdout.readline().split()
         cls.port = int(port)
+
+    def test_private_file_commitment_and_missing_or_damaged_state(self):
+        with tempfile.TemporaryDirectory() as directory:
+            subprocess.run([self.jbin / "java", "-cp", self.work, "org.chakravyuh.compat.FixtureFileTest", directory],
+                           check=True)
+
+    def test_preparation_route_requires_distinct_one_time_mode(self):
+        path = "/prepare/" + "e" * 64
+        def auth(token):
+            return f"Authorization: Bearer {token}\r\n".encode()
+        self.assertEqual((409, b""), self.exchange("GET", path, auth(self.token)))
+        with subprocess.Popen(self.launch + ["file"], stdout=subprocess.PIPE, text=True) as fixture:
+            try:
+                port, _, token = fixture.stdout.readline().split()
+                def get(route, credential):
+                    return self.exchange("GET", route, auth(credential), port=int(port))
+                self.assertEqual((403, b""), get(path, "0" * 32))
+                self.assertEqual((409, b""), get("/identity/" + "a" * 64, token))
+                self.assertEqual(200, get(path, token)[0])
+                self.assertEqual((409, b""), get(path, token))
+            finally:
+                fixture.kill()
 
     def test_automated_laptop_slots(self):
         with patch("builtins.print") as output:
