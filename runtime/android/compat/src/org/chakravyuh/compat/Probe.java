@@ -17,10 +17,20 @@ final class Probe {
     final String token = randomHex(16);
     private final String fingerprint;
     private final Set<String> challenges = new HashSet<>();
+    interface IdentityCheck {
+        String prove(String nonce) throws Exception;
+    }
+
+    private IdentityCheck identityCheck;
     private int lookups;
 
     Probe(String fingerprint) {
+        this(fingerprint, null);
+    }
+
+    Probe(String fingerprint, IdentityCheck identityCheck) {
         this.fingerprint = fingerprint;
+        this.identityCheck = identityCheck;
     }
 
     static String hex(byte[] bytes) {
@@ -68,7 +78,8 @@ final class Probe {
             observed.accept("Lookup " + ++lookups + " answered. Match this label on the iPhone: " + alias);
             return;
         }
-        if (!path.matches("/probe/[0-9a-f]{32}")) {
+        boolean identity = path.matches("/identity/[0-9a-f]{64}");
+        if (!identity && !path.matches("/probe/[0-9a-f]{32}")) {
             reply(out, "404 Not Found", "");
             return;
         }
@@ -82,6 +93,25 @@ final class Probe {
         if (auth == null || !MessageDigest.isEqual(("Bearer " + token).getBytes(StandardCharsets.US_ASCII),
                 auth.getBytes(StandardCharsets.US_ASCII))) {
             reply(out, "403 Forbidden", "");
+            return;
+        }
+        if (identity) {
+            IdentityCheck check = identityCheck;
+            if (check == null) {
+                reply(out, "409 Conflict", "");
+                return;
+            }
+            identityCheck = null;
+            String proof;
+            try {
+                proof = check.prove(path.substring("/identity/".length()));
+            } catch (Exception unavailable) {
+                reply(out, "503 Service Unavailable", "");
+                observed.accept("Hardware check unavailable. No admission issued.");
+                return;
+            }
+            reply(out, "200 OK", proof);
+            observed.accept("Proof returned. The main laptop must verify it.");
             return;
         }
         String nonce = path.substring(7);

@@ -59,7 +59,8 @@ public final class MainActivity extends Activity {
         scroll.addView(layout);
         setContentView(scroll);
         details = label(layout, "Connect to your private Wi-Fi. Start a five-minute foreground check.");
-        button(layout, "Start check", () -> startCheck());
+        button(layout, "Start check", () -> startCheck(false));
+        button(layout, "Check hardware identity once", () -> startCheck(true));
         reveal = button(layout, "Show private laptop code", () -> {
             if (pairingCode != null) reveal.setText("Enter on laptop only: " + pairingCode);
         });
@@ -86,7 +87,7 @@ public final class MainActivity extends Activity {
         return view;
     }
 
-    private void startCheck() {
+    private void startCheck(boolean identity) {
         stopCheck("Opening the private Wi-Fi listener…");
         int run = generation;
         Network network = networkManager.getActiveNetwork();
@@ -103,7 +104,7 @@ public final class MainActivity extends Activity {
             if (address instanceof Inet4Address && address.isSiteLocalAddress()) {
                 getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
                 long expires = SystemClock.elapsedRealtime() + WINDOW_MS;
-                worker.execute(() -> serve(run, network, address, expires));
+                worker.execute(() -> serve(run, network, address, expires, identity));
                 watch(run, network, expires);
                 return;
             }
@@ -120,7 +121,7 @@ public final class MainActivity extends Activity {
         }
     }
 
-    private void serve(int run, Network network, InetAddress address, long expires) {
+    private void serve(int run, Network network, InetAddress address, long expires, boolean identity) {
         try {
             KeyStore keys = KeyStore.getInstance("AndroidKeyStore");
             keys.load(null);
@@ -133,7 +134,15 @@ public final class MainActivity extends Activity {
                 generator.generateKeyPair();
             }
             String pin = Probe.hex(MessageDigest.getInstance("SHA-256").digest(keys.getCertificate(KEY).getEncoded()));
-            Probe probe = new Probe(pin);
+            // A killed process may have left the temporary proof key. Only our
+            // diagnostic alias is eligible for removal, never the TLS key.
+            if (keys.containsAlias(HardwareProof.ALIAS)) keys.deleteEntry(HardwareProof.ALIAS);
+            Probe probe = new Probe(pin, identity ? nonce -> {
+                requireLive(run, network, expires);
+                String proof = HardwareProof.create(keys, nonce, pin);
+                requireLive(run, network, expires);
+                return proof;
+            } : null);
             KeyManagerFactory managers = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm());
             managers.init(keys, null);
             SSLContext tls = SSLContext.getInstance("TLS");
@@ -174,6 +183,13 @@ public final class MainActivity extends Activity {
             String reason = failure instanceof java.net.BindException ? "Port 45443 is already in use. Stop the check and report this result."
                     : "Could not start: " + failure.getClass().getSimpleName();
             post(run, () -> stopCheck(reason));
+        }
+    }
+
+    private void requireLive(int run, Network network, long expires) throws IOException {
+        if (generation != run || !network.equals(networkManager.getActiveNetwork())
+                || SystemClock.elapsedRealtime() >= expires) {
+            throw new IOException("Identity check is no longer active");
         }
     }
 

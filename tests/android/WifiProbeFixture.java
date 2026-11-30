@@ -21,7 +21,7 @@ public final class WifiProbeFixture {
         SSLContext tls = SSLContext.getInstance("TLS");
         tls.init(managers.getKeyManagers(), null, null);
         String pin = Probe.hex(MessageDigest.getInstance("SHA-256").digest(keys.getCertificate("test").getEncoded()));
-        Probe probe = new Probe(pin);
+        Probe probe = new Probe(pin, args.length > 1 ? nonce -> "{\"fixture_nonce\":\"" + nonce + "\"}" : null);
         try (SSLServerSocket listener = (SSLServerSocket) tls.getServerSocketFactory()
                 .createServerSocket(0, 2, InetAddress.getByName("127.0.0.1"))) {
             System.out.println(listener.getLocalPort() + " " + pin + " " + probe.token);

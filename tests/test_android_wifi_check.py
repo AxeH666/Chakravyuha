@@ -28,7 +28,8 @@ class WirelessCompatibilityTest(unittest.TestCase):
                         "-dname", "CN=Loopback test", "-validity", "1"], check=True, capture_output=True)
         subprocess.run([jbin / "javac", "-d", work, ROOT / "tests/android/WifiProbeFixture.java",
                         ROOT / "runtime/android/compat/src/org/chakravyuh/compat/Probe.java"], check=True)
-        process = subprocess.Popen([jbin / "java", "-cp", work, "org.chakravyuh.compat.WifiProbeFixture", key],
+        cls.launch = [jbin / "java", "-cp", work, "org.chakravyuh.compat.WifiProbeFixture", key]
+        process = subprocess.Popen(cls.launch,
                                    stdout=subprocess.PIPE, text=True)
         cls.addClassCleanup(process.stdout.close)
         cls.addClassCleanup(process.wait, 5)
@@ -46,8 +47,8 @@ class WirelessCompatibilityTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "No request sent"):
             check.request("127.0.0.1", self.port, "0" * 64, self.token, "a" * 32)
 
-    def exchange(self, method, path, headers=b"", body=b""):
-        with check.connect("127.0.0.1", self.port) as peer:
+    def exchange(self, method, path, headers=b"", body=b"", *, port=None):
+        with check.connect("127.0.0.1", port or self.port) as peer:
             self.assertEqual(check.fingerprint(peer), self.pin)
             peer.sendall(f"{method} {path} HTTP/1.1\r\nHost: localhost\r\n".encode() + headers + b"\r\n" + body)
             response = http.client.HTTPResponse(peer)
@@ -96,3 +97,21 @@ class WirelessCompatibilityTest(unittest.TestCase):
         for unsupported in ("127.0.0.1", "0.0.0.0", "198.51.100.1", "::1"):
             with self.assertRaises(ValueError):
                 check.private_address(unsupported)
+
+
+    def test_hardware_probe_needs_explicit_mode_correct_code_and_single_use(self):
+        path = "/identity/" + "a" * 64
+        def auth(token):
+            return f"Authorization: Bearer {token}\r\n".encode()
+        self.assertEqual((409, b""), self.exchange("GET", path, auth(self.token)))
+        with subprocess.Popen(self.launch + ["armed"], stdout=subprocess.PIPE, text=True) as armed:
+            try:
+                port, pin, token = armed.stdout.readline().split()
+                self.assertEqual(self.pin, pin)
+                self.assertEqual((403, b""), self.exchange("GET", path, auth(self.token), port=int(port)))
+                status, body = self.exchange("GET", path, auth(token), port=int(port))
+                self.assertEqual(200, status)
+                self.assertEqual({"fixture_nonce": "a" * 64}, json.loads(body))
+                self.assertEqual((409, b""), self.exchange("GET", path, auth(token), port=int(port)))
+            finally:
+                armed.kill()
