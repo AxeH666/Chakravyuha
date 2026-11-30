@@ -1,3 +1,9 @@
+> **Operator API dispatch, 30 November 2026.** Mutation admission rechecks
+> account expiry after waiting for the audit lock and immediately before the
+> native callback. Expiry after durable reservation records a denied result for
+> retries. Account validation also covers single-pass configuration iterators.
+> Dispatch regression tests use a local SQLite journal and an inert reset callback.
+
 > **ChakraView operator reliability, 30 November 2026.** Browser checks cover
 > changed broker decisions, recovery from an unavailable evidence source, approval
 > submission during a poll, withdrawn requests, late replies after disconnect,
