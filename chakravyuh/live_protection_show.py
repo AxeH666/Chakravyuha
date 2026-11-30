@@ -8,7 +8,7 @@ import secrets
 import tempfile
 import threading
 import time
-from urllib.parse import urlsplit
+from urllib.parse import urljoin, urlsplit
 
 from playwright.sync_api import expect
 
@@ -55,7 +55,10 @@ def sign_in(crm, dashboard, directory, origin, prepared, automatic, rehearse):
     for company in prepared['companies'].values():
         link = crm.get_by_role('link', name=company['name'], exact=True)
         expect(link).to_be_visible(timeout=25000)
-        require(link.get_attribute('href') == '/object/company/' + company['id'],
+        target = urlsplit(urljoin(origin + '/', link.get_attribute('href') or ''))
+        expected = urlsplit(origin)
+        require((target.scheme, target.netloc) == (expected.scheme, expected.netloc)
+                and target.path == '/object/company/' + company['id'],
                 'Company shown in the stock CRM differs from the enrolled record')
     return True
 
