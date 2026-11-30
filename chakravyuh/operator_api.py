@@ -92,7 +92,7 @@ class OperatorAPI:
                 if len(raw) > 262144: raise ValueError("dashboard asset bound")
                 self.assets[route] = (raw,mime)
         seen = set()
-        for a in accounts:
+        for a in self.accounts:
             if (not re.fullmatch('[a-zA-Z0-9_.-]{1,64}', a.name) or not identifier(a.token_sha256,64)
                     or a.token_sha256 in seen or a.role not in {'viewer','operator'}
                     or not isinstance(a.incidents,frozenset) or not a.incidents <= self.incidents.keys()
@@ -270,6 +270,7 @@ class OperatorAPI:
         if not self.mutation.acquire(blocking=False): raise APIError(409,'operator mutation in progress')
         try:
             with self.lock:
+                if account.expires_ns <= time.time_ns(): raise APIError(401,'authentication required')
                 row=self.db.execute('SELECT * FROM mutations WHERE id=?',(body['operation_id'],)).fetchone()
                 if row:
                     if (row['incident'],row['actor'],row['operation'],row['body_hash'])!=(incident_id,account.name,operation,digest(body)):
@@ -284,8 +285,12 @@ class OperatorAPI:
                     self._audit(account.name,incident_id,operation,'requested',body['operation_id']);self.db.execute('COMMIT')
                 except Exception:
                     self.db.execute('ROLLBACK');raise
+            # Archiving and durable audit writes can outlast the authenticated account.
+            # Keep the claim and journal the denial so a retry cannot dispatch it.
+            expired = account.expires_ns <= time.time_ns()
             try:
-                if operation=='run':result=incident.runner.start(body['scenario'],body['operation_id'])
+                if expired: result={'state':'denied','reason':'account expired before dispatch'}
+                elif operation=='run':result=incident.runner.start(body['scenario'],body['operation_id'])
                 elif operation=='reset': result=incident.reset(body['expected_instance'])
                 elif operation=='approve': result=incident.broker.approve(body['request_id'],body['approval'])
                 elif operation=='execute': result=incident.broker.execute(body['request_id'])
@@ -302,5 +307,6 @@ class OperatorAPI:
                     self._audit(account.name,incident_id,operation,'returned',digest(result));self.db.execute('COMMIT')
                 except Exception:
                     self.db.execute('ROLLBACK');raise
+            if expired: raise APIError(401,'authentication required')
             return 200,result,'application/json'
         finally: self.mutation.release()

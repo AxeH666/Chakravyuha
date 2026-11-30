@@ -1,7 +1,10 @@
 import copy
+from dataclasses import replace
+from pathlib import Path
+import tempfile
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import incident_report as reports
@@ -164,6 +167,54 @@ class SystemInventoryTests(unittest.TestCase):
         self.assertEqual(value, {'systems': {system_id: ids[:2]}})
         _, legacy, _ = api.dispatch(account, 'GET', '/api/incidents', None)
         self.assertIn(ids[4], legacy['incidents'])
+
+
+class OperatorDispatchTests(unittest.TestCase):
+    def setUp(self):
+        from chakravyuh import runtime
+        from chakravyuh.dashboard_lab import browser_pki
+        from chakravyuh.operator_api import Account, Incident
+        self.directory = Path(self.enterContext(tempfile.TemporaryDirectory(dir=runtime.ROOT / '.local')))
+        self.pki = browser_pki(self.directory)
+        self.incident_id = 'a' * 32
+        self.account = Account('owner', '0' * 64, 'operator', frozenset({self.incident_id}), 20)
+        self.reset = Mock(return_value={'state': 'complete'})
+        self.incident = Incident(self.incident_id, lambda: {'value': {'incident_id': self.incident_id}}, reset=self.reset)
+
+    def api(self, accounts):
+        from chakravyuh.operator_api import OperatorAPI
+        api = OperatorAPI(self.directory, accounts=accounts, incidents=[self.incident],
+                          audit_key=Ed25519PrivateKey.generate(), certificate=self.pki / 'server.crt',
+                          private_key=self.pki / 'server.key')
+        self.addCleanup(api.close)
+        return api
+
+    def test_single_pass_account_configuration_is_validated(self):
+        with self.assertRaisesRegex(ValueError, 'account registry'):
+            self.api(iter([self.account, self.account]))
+
+    def test_expiry_while_recording_claim_denies_callback_and_persists_on_retry(self):
+        from chakravyuh.operator_api import APIError
+        api = self.api(iter([self.account]))
+        path = f'/api/incidents/{self.incident_id}/reset'
+        body = {'operation_id': 'b' * 32, 'expected_instance': 'c' * 32}
+        audit = api._audit
+        with patch('chakravyuh.operator_api.time.time_ns', return_value=10) as clock:
+            def record(*args):
+                audit(*args)
+                clock.return_value = self.account.expires_ns
+            with patch.object(api, '_audit', side_effect=record):
+                with self.assertRaises(APIError) as refused:
+                    api.dispatch(self.account, 'POST', path, body)
+            self.assertEqual(refused.exception.status, 401)
+            self.reset.assert_not_called()
+            self.assertEqual([r['value']['state'] for r in api.journal()], ['requested', 'returned'])
+            renewed = replace(self.account, expires_ns=30)
+            self.assertEqual(api.dispatch(renewed, 'POST', path, body)[1]['state'], 'denied')
+            self.reset.assert_not_called()
+            status, result, _ = api.dispatch(renewed, 'POST', path, dict(body, operation_id='d' * 32))
+            self.assertEqual((status, result), (200, {'state': 'complete'}))
+            self.assertEqual(self.reset.call_count, 1)
 
 
 class AuditIsolationTests(unittest.TestCase):
