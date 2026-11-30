@@ -1170,3 +1170,5 @@ The owner approved the six-stage order, Stage 1 technical direction and proposed
 30 November — The owner declined manual entry of the private pairing code. The earlier registration prompt was dismissed and issued no grant. The 1.4 baseline uses cryptographic laptop authentication with the owner approving the exact-file demo on the OPPO. Present the signed update before owner installation and activation.
 
 30 November — Owner activation of the 1.4 foreground file demo was observed over the pinned connection. The registry readback and both authorized file downloads succeeded. External iPhone byte evidence from this run is outstanding.
+
+30 November — The owner supplied the iPhone screenshot for the 1.4 physical file run. All three protected requests were refused with zero body bytes at the external client.

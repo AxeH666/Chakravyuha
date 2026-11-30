@@ -39,7 +39,46 @@
     "initial_anonymous_denials": 0,
     "observed_anonymous_denials": 3
   },
-  "iphone_received_bytes": null,
-  "iphone_evidence": "External measurement for this 1.4 file run pending. The earlier diagnostic screenshot is separate.",
-  "scope": "Foreground, one private synthetic file. Broker-controlled grant, revocation, recovery, background behavior and native management remain open."
+  "iphone_received_bytes": [
+    0,
+    0,
+    0
+  ],
+  "iphone_evidence": "Owner-supplied iPhone screenshot of the latest completed chakra.pyz run, below the earlier diagnostic run. Six successful slots. This is a screen observation; the raw iPhone JSONL was not exported.",
+  "scope": "Foreground, one private synthetic file. Broker-controlled grant, revocation, recovery, background behavior and native management remain open.",
+  "iphone_pairs": [
+    {
+      "pair": 1,
+      "public_lookup": {
+        "http": 200,
+        "response_bytes": 225
+      },
+      "anonymous_file_read": {
+        "http": 403,
+        "response_bytes": 0
+      }
+    },
+    {
+      "pair": 2,
+      "public_lookup": {
+        "http": 200,
+        "response_bytes": 225
+      },
+      "anonymous_file_read": {
+        "http": 403,
+        "response_bytes": 0
+      }
+    },
+    {
+      "pair": 3,
+      "public_lookup": {
+        "http": 200,
+        "response_bytes": 225
+      },
+      "anonymous_file_read": {
+        "http": 403,
+        "response_bytes": 0
+      }
+    }
+  ]
 }
