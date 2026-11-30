@@ -79,3 +79,20 @@ Version 1.3 (4) uses the existing personal-profile package, signer, Wi-Fi listen
 For this mode, the main laptop verifier accepts `--prepare-file` in addition to the hardware-check arguments above. After checking the approved OPPO TLS pin, it sends a fresh challenge with the private on-screen code. The app consumes the one permitted proof request. It rereads the file and signs its length, digest, TLS pin, creation challenge and fresh request challenge with the persistent Android Keystore installation key. The main laptop verifies the hardware attestation, app identity and signature. A reused installation key retains its original attestation challenge and must prove possession for each fresh request. Record whether this particular run created the key. Compare the file digest on the main laptop with the local OPPO display before using it as the expected content.
 
 Only the commitment and proof cross the network. The endpoint has no file download operation in this version. The subsequent owner-signed registration, file-read authority and broker do not accept a preparation receipt as a grant. Long-press **Chakra Wi-Fi Check → Uninstall** to remove the app and its local data. Unenrollment from a later registered system also requires registry retirement. Verify removal separately.
+
+## Owner registration on the main laptop
+
+The local registration ceremony uses the 1.3 preparation mode and existing pinned wireless path. Use the witnessed SHA-256, verified installation-key SHA-256, APK signer and approved TLS certificate from the physical preparation. Create the fixture in a new private directory with a dedicated registry owner key. The key signs only this lab registry. No registry writer or owner key is sent to a phone or exposed over HTTP.
+
+```sh
+.venv/bin/python -m tools.android_file_enroll "$FIXTURE" prepare \
+  --file-sha256 "$WITNESSED_FILE_HASH" --key-sha256 "$INSTALLATION_KEY_HASH" \
+  --apk-signer "$VERIFIED_APK_SIGNER" --tls-pin "$VERIFIED_PHONE_PIN"
+.venv/bin/python -m tools.android_file_enroll "$FIXTURE" enroll \
+  --address "$PHONE_IP" --windows-python "$NATIVE_WINDOWS_PYTHON" --verifier "$ATTESTATION_VERIFIER"
+.venv/bin/python -m tools.android_file_enroll "$FIXTURE" status
+```
+
+After the owner approves the exact installation and file, the main laptop issues a fresh in-process invitation. The OPPO must answer it with the previously witnessed key and file. The main laptop rechecks hardware attestation and proof of possession and checks the 120-second deadline inside the existing registry transaction. A process restart discards the pending challenge. Readback verifies the owner's signature on the committed registration. A retry after an uncertain result starts with **status**. The revision-one enrollment can succeed only once for this system ID. Separate client grants and an on-phone enforcement path are still required.
+
+The **retire** subcommand requires explicit confirmation for the current signed registration and preserves its history. Retirement of a registry record alone cannot establish phone-side removal or invalidate an unverified external handle.

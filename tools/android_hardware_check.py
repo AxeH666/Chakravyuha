@@ -62,48 +62,22 @@ def windows_fetch(python, address, pin, token, nonce, operation="identity"):
     return result.stdout
 
 
-def verify_key(data, nonce, signer, verifier, now_ns, version):
-    chain = data["chain"]
-    if not isinstance(chain, list) or not 2 <= len(chain) <= 8:
-        raise ValueError("Invalid proof chain")
-    chain = [base64.b64decode(cert, validate=True) for cert in chain]
-    binding = {"package": PACKAGE, "signer_sha256": signer, "minimum_app_version": version}
-    return verifier.verify(chain, nonce, binding, now_ns)
-
-
 def validate(proof, nonce, pin, signer, verifier, now_ns):
-    from chakravyuh.adapters.android_admission import key_bytes, require_signature
+    from chakravyuh.adapters.android_admission import key_bytes, require_signature, verify_app_key
     from hashlib import sha256
 
     data = json.loads(proof)
     if not isinstance(data, dict) or set(data) != {"chain", "signature"}:
         raise ValueError("Invalid proof envelope")
-    key = verify_key(data, nonce, signer, verifier, now_ns, MINIMUM_VERSION)
+    key = verify_app_key(data, nonce, PACKAGE, signer, verifier, now_ns, MINIMUM_VERSION)
     require_signature(key, DOMAIN, {"nonce": nonce, "tls_sha256": pin},
                       base64.b64decode(data["signature"], validate=True))
     return sha256(key_bytes(key)).hexdigest()
 
 
 def validate_preparation(proof, nonce, pin, signer, verifier, now_ns):
-    from chakravyuh.adapters.android_admission import key_bytes, require_signature
-    from hashlib import sha256
-
-    data = json.loads(proof)
-    if not isinstance(data, dict) or set(data) != {"chain", "signature", "commitment"}:
-        raise ValueError("Invalid file proof envelope")
-    claim = data["commitment"]
-    if (not isinstance(claim, dict) or set(claim) != {"nonce", "tls_sha256", "key_challenge", "file_bytes", "file_sha256"}
-            or claim["nonce"] != nonce or claim["tls_sha256"] != pin
-            or type(claim["file_bytes"]) is not int or claim["file_bytes"] != 4096
-            or not re.fullmatch("[0-9a-f]{64}", claim["file_sha256"])
-            or not re.fullmatch("[0-9a-f]{64}", claim["key_challenge"])):
-        raise ValueError("Invalid file proof binding")
-    key = verify_key(data, claim["key_challenge"], signer, verifier, now_ns, 4)
-    require_signature(key, b"CHAKRAVYUH-ANDROID-FILE-PREPARATION-v1\0", claim,
-                      base64.b64decode(data["signature"], validate=True))
-    return {"file_bytes": 4096, "file_sha256": claim["file_sha256"],
-            "installation_key_sha256": sha256(key_bytes(key)).hexdigest(),
-            "created_for_this_challenge": claim["key_challenge"] == nonce}
+    from chakravyuh.adapters.android_file_registration import validate_preparation as validate_file
+    return validate_file(proof, nonce, pin, signer, verifier, now_ns)
 
 
 def main():
