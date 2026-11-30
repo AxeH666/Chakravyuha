@@ -275,7 +275,7 @@ checks ran. The locked specification and performance deferral are unchanged.
 
 ## Software and physical system protection
 
-Historical reconciliation on 29 November 2026, before the foreground OPPO file qualification.
+This historical reconciliation predates the foreground OPPO file qualification.
 
 28 November 2026, starting from merged commit `168fab0`. The owner confirmed
 that Chakravyuh should protect both software and connected physical systems.
