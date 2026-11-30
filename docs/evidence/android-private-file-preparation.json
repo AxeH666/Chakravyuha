@@ -1,0 +1,23 @@
+{
+  "tested_commit": "d6338d6d2c424ca8b26ea854773710b752d86e09",
+  "apk_sha256": "acadb7f5273165b51338b28623f830faca6fc59811eeb47edc9a3ccb4fff6fe8",
+  "version": "1.3 (4)",
+  "attempts": 1,
+  "verifier": {
+    "utc": "2026-11-30T06:11:40.093636+00:00",
+    "hardware_proof": "verified",
+    "file_bytes": 4096,
+    "file_sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36",
+    "created_for_this_challenge": true,
+    "minimum_version": 4,
+    "package": "org.chakravyuh.compat",
+    "signer_sha256": "7a25ee9964a022e1ce91328d62e96dc8b97d0132d85365a800f982ef53982eee",
+    "enrollment_issued": false
+  },
+  "owner_comparison": {
+    "utc": "2026-11-30T06:12:20.368271+00:00",
+    "event": "owner_digest_comparison",
+    "matched": true
+  },
+  "limits": "One signed local file commitment. No client requested the file contents. Enrollment, policy enforcement, recovery and post-restart key possession remain untested."
+}
