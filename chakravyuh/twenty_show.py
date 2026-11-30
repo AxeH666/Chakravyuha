@@ -105,6 +105,12 @@ def show(directory, *, check=False, rehearse=False):
     cached = Path.home() / '.cache/ms-playwright/chromium-1228/chrome-linux64/chrome'
     if cached.is_file():
         os.environ.setdefault('CHAKRA_PRESENTATION_CHROMIUM', str(cached))
+    windows_desktop = not check and 'microsoft' in Path('/proc/sys/kernel/osrelease').read_text().lower()
+    if windows_desktop:
+        print(
+            'Opening Twenty CRM and ChakraView on the Windows desktop. Checking the isolated workspace…',
+            flush=True,
+        )
     incident = secrets.token_hex(16)
     evidence = directory / ('run-' + incident)
     attempt = attempt_for('twenty_task_presentation', directory / 'attempts')
@@ -117,9 +123,19 @@ def show(directory, *, check=False, rehearse=False):
         with browser_page(
             page.context.browser, enrollment['deployment']['origin'], no_viewport=not check
         ) as crm:
-            windows = nullcontext(None) if check else alongside((crm, page))
+            if windows_desktop:
+                from tools.twenty_windows_desktop import place
+
+                windows = nullcontext(place((crm, page)))
+            else:
+                windows = nullcontext(None) if check else alongside((crm, page))
             with windows as bounds:
-                attempt.update(window_bounds=bounds)
+                attempt.update(window_bounds=bounds, windows_desktop_verified=windows_desktop)
+                if windows_desktop:
+                    print(
+                        'Both windows are visible on Windows. Signing in to the synthetic CRM and starting the workers…',
+                        flush=True,
+                    )
                 browser_receipt = open_companies(crm, directory)
                 attempt.update(browser_receipt=browser_receipt)
 
@@ -158,6 +174,9 @@ def show(directory, *, check=False, rehearse=False):
                     expect(page.locator('[data-slot="2"] pre')).to_contain_text(
                         '"protected_bytes_in_denial": 0'
                     )
+                    if windows_desktop:
+                        # The operator just focused the terminal to deliver the note.
+                        attempt.update(verified_result_bounds=place((crm, page)))
                     if check or rehearse:
                         page.locator('a[data-screen="overview"]').click()
                         page.get_by_label('Relationship query').select_option('permissions')
@@ -194,7 +213,12 @@ def show(directory, *, check=False, rehearse=False):
         incidents = [system_replay.Incident(record.id, record, view=record.view), *catalogue()]
         with tempfile.TemporaryDirectory(dir=directory) as temp:
             system_replay.present(
-                Path(temp), incidents, check=check, walkthrough=walkthrough, fullscreen=False
+                Path(temp),
+                incidents,
+                check=check,
+                walkthrough=walkthrough,
+                fullscreen=False,
+                windows_desktop=windows_desktop,
             )
         attempt.update(exercise=evidence.name, rehearsal=bool(check or rehearse), headless=check)
         attempt.finish('PASS')
