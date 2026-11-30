@@ -77,7 +77,55 @@ def run(address, pin, token, port=45443):
     return passed
 
 
+def iphone_preflight(address, pin, port=45443):
+    """Measure the public OPPO lookup and paired empty refusal using fresh TLS connections."""
+    if not re.fullmatch("[0-9a-f]{64}", pin):
+        raise ValueError("Expected the full independently verified OPPO certificate SHA-256.")
+    aliases = set()
+    passed = True
+    for slot in range(1, 4):
+        for lookup in (True, False):
+            path = ("/api/localsend/v2/info?fingerprint=" if lookup else "/probe/") + secrets.token_hex(16)
+            result = {"slot": slot, "case": "public lookup" if lookup else "unauthenticated probe"}
+            try:
+                with connect(address, port) as peer:
+                    if not hmac.compare_digest(fingerprint(peer), pin):
+                        raise ValueError("Certificate mismatch")
+                    peer.sendall(f"GET {path} HTTP/1.1\r\nHost: {address}\r\nConnection: close\r\n\r\n".encode("ascii"))
+                    response = http.client.HTTPResponse(peer)
+                    response.begin()
+                    # The fixed app replies once and closes. Measure through EOF,
+                    # even if the declared content length is zero or incorrect.
+                    length = response.headers.get_all("Content-Length", [])
+                    if (len(length) != 1 or not re.fullmatch(r"[0-9]{1,4}", length[0])
+                            or response.headers.get("Transfer-Encoding") is not None):
+                        raise ValueError("Unexpected response framing")
+                    body = response.fp.read(4097)
+                    result.update(status=response.status, response_bytes=len(body),
+                                  sha256=hashlib.sha256(body).hexdigest())
+                    if len(body) > 4096 or int(length[0]) != len(body):
+                        raise ValueError("Response length mismatch")
+                    if lookup:
+                        data = json.loads(body)
+                        alias = data["alias"]
+                        if (response.status != 200 or data["fingerprint"] != pin
+                                or not re.fullmatch("Chakra-[0-9a-f]{10}", alias) or alias in aliases):
+                            raise ValueError("Unexpected public lookup result")
+                        aliases.add(alias)
+                        result["alias"] = alias
+                    elif response.status != 403 or body:
+                        raise ValueError("Expected an empty refusal")
+                result["passed"] = True
+            except (KeyError, TypeError, ValueError, OSError, http.client.HTTPException) as error:
+                result.update(passed=False, error=type(error).__name__)
+                passed = False
+            print(json.dumps(result), flush=True)
+    return passed
+
+
 def main():
+    if len(sys.argv) == 4 and sys.argv[1] == "--iphone":
+        return 0 if iphone_preflight(private_address(sys.argv[2]), sys.argv[3]) else 1
     address = private_address(input("Private Wi-Fi address shown on Android: ").strip())
     with connect(address) as peer:
         pin = fingerprint(peer)
