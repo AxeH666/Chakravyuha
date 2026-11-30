@@ -1,0 +1,90 @@
+{
+  "date": "2026-11-30",
+  "client_source": "05af5ad2a8f25d6e0286b9c6c094629abc3397e0",
+  "client_archive_sha256": "ac565631bff1d95e8ced0912dd92f242c57ac4b344b53215cdf3f4a52039bd1b",
+  "oppo_apk_version": "1.2 (3)",
+  "iphone_evidence_source": "Owner-supplied screenshots. Individual phone JSONL receipts remain on the iPhone.",
+  "iphone_attempts": [
+    {
+      "run": 1,
+      "outcome": "INCOMPLETE",
+      "slots": 6,
+      "passed": 0,
+      "all_slots": "OSError; HTTP status and body bytes unknown",
+      "cause": "unknown"
+    },
+    {
+      "run": 2,
+      "outcome": "PASS",
+      "slots": 6,
+      "passed": 6,
+      "pairs": [
+        {
+          "lookup": {
+            "http": 200,
+            "bytes": 225
+          },
+          "unauthenticated_probe": {
+            "http": 403,
+            "bytes": 0
+          }
+        },
+        {
+          "lookup": {
+            "http": 200,
+            "bytes": 225
+          },
+          "unauthenticated_probe": {
+            "http": 403,
+            "bytes": 0
+          }
+        },
+        {
+          "lookup": {
+            "http": 200,
+            "bytes": 225
+          },
+          "unauthenticated_probe": {
+            "http": 403,
+            "bytes": 0
+          }
+        }
+      ]
+    }
+  ],
+  "oppo_screenshot": {
+    "lookup_count": 3,
+    "final_public_alias": "Chakra-14ac322631",
+    "correlation": "The iPhone screenshot displays result rows without aliases. No independent final-alias comparison was made from these screenshots."
+  },
+  "separate_windows_control": {
+    "utc": "2026-11-30T05:57:54.307928+00:00",
+    "outcomes": [
+      [
+        200,
+        225
+      ],
+      [
+        403,
+        0
+      ],
+      [
+        200,
+        225
+      ],
+      [
+        403,
+        0
+      ],
+      [
+        200,
+        225
+      ],
+      [
+        403,
+        0
+      ]
+    ]
+  },
+  "scope": "Public diagnostic lookups and unauthenticated probe refusals in foreground. Persistent enrollment, authenticated policy exchange and protected-file operations pending."
+}
