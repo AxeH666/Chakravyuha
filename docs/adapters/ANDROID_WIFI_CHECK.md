@@ -41,3 +41,21 @@ On 1.0 (`f7b71cb`), Windows verified the OPPO certificate over TLS 1.3. All five
 This establishes a working direct wireless route for a controlled external request and a separately verified laptop connection. The evidence for the iPhone consists of its displayed reply and the owner's comparison. The LocalSend operation has no protected-file permission or independent file-content measurement. Remaining repetitions and the production-path enrollment, access, revocation, continuity, recovery and native management requirements retain their own gates.
 
 The 1.1 successor passed all five main laptop controls. The first connection after the laptop stop prompt still matched the OPPO certificate. After the operator tapped **Stop check**, two fresh Windows connections to the same address and port were refused. The compatibility listener is down. Package uninstall and key deletion have separate evidence requirements. [Redacted physical results](../evidence/android-wireless-compatibility.json)
+
+## One-time hardware identity check
+
+Version **1.2 (3)** adds **Check hardware identity once**. It uses the same personal-profile package, signer, two permissions and removal procedure described above. Use an in-place update so the main laptop can verify the previously observed OPPO TLS certificate. To remove it, long-press **Chakra Wi-Fi Check**, select **Uninstall** and confirm. The iPhone is idle during this check.
+
+After reviewing and consenting to this APK, open it from **Files → Downloads**, tap **Update → Open**, then **Check hardware identity once → Show private laptop code**. Enter the fresh code only in the main laptop's local hidden prompt. Leave the app visible until the laptop reports the result. Tap **Stop check** to close the listener.
+
+The main laptop authenticates the phone's pinned TLS certificate before sending the code and a fresh challenge. Android Keystore creates a temporary signing key. The OPPO returns its certificate chain and a signature binding the challenge to that TLS certificate. The app requests deletion of the temporary key before returning the proof. After an interrupted run it checks for a leftover key at the next start. Native deletion after a crash still requires observation. The existing off-device verifier checks Google's trust anchors and public revocation list, verified locked boot, hardware security levels, app package, signer, minimum version, challenge and key possession. Certificates are processed locally. The verifier fetches the public status list without uploading the chain. Keep codes and raw chains out of logs.
+
+Use the repo Python environment with the existing attestation verifier built using its pinned source and JDK. On WSL set JAVA_HOME to that JDK. Pass the previously verified certificate pin and signer separately. The optional Windows Python executable runs only the Wi-Fi transport on the main laptop. Manual invocation prompts locally for the code.
+
+```sh
+.venv/bin/python -m tools.android_hardware_check --address "$PHONE_IP" \
+  --tls-pin "$VERIFIED_PHONE_PIN" --apk-signer "$VERIFIED_APK_SIGNER" \
+  --verifier "$ATTESTATION_VERIFIER" --windows-python "$NATIVE_WINDOWS_PYTHON"
+```
+
+A successful result qualifies a temporary key for this installed build and this challenge. Enrollment requires a separate persistent installation key, owner binding and registration. A refusal or an unavailable verifier leaves hardware identity unverified and grants no access.
