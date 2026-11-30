@@ -35,7 +35,7 @@ final class Probe {
         return hex(value);
     }
 
-    // Called serially. Read only a bounded ASCII header from this TLS connection.
+    // Called serially. Each connection handles one bounded request and then closes.
     void handle(InputStream input, OutputStream out, Consumer<String> observed) throws IOException {
         ByteArrayOutputStream header = new ByteArrayOutputStream();
         int end = 0;
@@ -49,12 +49,17 @@ final class Probe {
         if (end != 0x0d0a0d0a) return;
         String[] lines = header.toString("US-ASCII").split("\\r\\n");
         String[] request = lines[0].split(" ", -1);
-        if (request.length != 3 || !"GET".equals(request[0]) || !"HTTP/1.1".equals(request[2])) {
+        if (request.length != 3 || !"HTTP/1.1".equals(request[2])) {
             reply(out, "400 Bad Request", "");
             return;
         }
         String path = request[1];
-        if (path.matches("/api/localsend/v[12]/info(\\?fingerprint=[A-Za-z0-9:_%-]{1,192})?")) {
+        boolean registration = "POST".equals(request[0]) && "/api/localsend/v2/register".equals(path);
+        if (registration ? !discardRegisterMetadata(lines, input) : !"GET".equals(request[0])) {
+            reply(out, "400 Bad Request", "");
+            return;
+        }
+        if (registration || path.matches("/api/localsend/v[12]/info(\\?fingerprint=[A-Za-z0-9:_%-]{1,192})?")) {
             String alias = "Chakra-" + randomHex(5);
             String body = "{\"alias\":\"" + alias + "\",\"version\":\"2.1\",\"deviceModel\":\"Wi-Fi check\","
                     + "\"deviceType\":\"mobile\",\"fingerprint\":\"" + fingerprint
@@ -86,6 +91,33 @@ final class Probe {
         }
         reply(out, "200 OK", "{\"challenge\":\"" + nonce + "\"}");
         observed.accept("Authenticated laptop challenges answered: " + challenges.size());
+    }
+
+    // LocalSend 1.19 posts a fixed-length JSON descriptor. Its fields are untrusted
+    // and unnecessary for this public lookup. Never store or reflect sender metadata.
+    private static boolean discardRegisterMetadata(String[] lines, InputStream input) throws IOException {
+        int length = -1;
+        boolean json = false;
+        for (int i = 1; i < lines.length; i++) {
+            int colon = lines[i].indexOf(':');
+            if (colon <= 0) return false;
+            String name = lines[i].substring(0, colon);
+            String value = lines[i].substring(colon + 1).trim();
+            if ("Content-Length".equalsIgnoreCase(name)) {
+                if (length != -1 || !value.matches("[1-9][0-9]{0,3}")) return false;
+                length = Integer.parseInt(value);
+            } else if ("Content-Type".equalsIgnoreCase(name)) {
+                if (json || !"application/json".equalsIgnoreCase(value)) return false;
+                json = true;
+            } else if ("Transfer-Encoding".equalsIgnoreCase(name)) {
+                return false;
+            }
+        }
+        if (!json || length < 1 || length > 4096) return false;
+        for (int i = 0; i < length; i++) {
+            if (input.read() == -1) return false;
+        }
+        return true;
     }
 
     private static void reply(OutputStream out, String status, String body) throws IOException {

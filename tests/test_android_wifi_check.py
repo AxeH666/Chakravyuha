@@ -46,10 +46,10 @@ class WirelessCompatibilityTest(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "No request sent"):
             check.request("127.0.0.1", self.port, "0" * 64, self.token, "a" * 32)
 
-    def exchange(self, method, path):
+    def exchange(self, method, path, headers=b"", body=b""):
         with check.connect("127.0.0.1", self.port) as peer:
             self.assertEqual(check.fingerprint(peer), self.pin)
-            peer.sendall(f"{method} {path} HTTP/1.1\r\nHost: localhost\r\n\r\n".encode())
+            peer.sendall(f"{method} {path} HTTP/1.1\r\nHost: localhost\r\n".encode() + headers + b"\r\n" + body)
             response = http.client.HTTPResponse(peer)
             response.begin()
             return response.status, response.read()
@@ -69,6 +69,27 @@ class WirelessCompatibilityTest(unittest.TestCase):
     def test_no_file_or_upload_api(self):
         self.assertEqual((404, b""), self.exchange("GET", "/file"))
         self.assertEqual((400, b""), self.exchange("POST", "/api/localsend/v2/prepare-upload"))
+
+    def test_current_favorite_registration_only_returns_public_lookup(self):
+        payload = json.dumps({"alias": "fixture sender", "version": "2.2", "deviceType": "mobile",
+                              "fingerprint": "A" * 64, "protocol": "https", "port": 53317}).encode()
+        headers = f"content-type: application/json\r\ncontent-length: {len(payload)}\r\n".encode()
+        status, body = self.exchange("POST", "/api/localsend/v2/register", headers, payload)
+        self.assertEqual(200, status)
+        info = json.loads(body)
+        self.assertRegex(info["alias"], r"^Chakra-[0-9a-f]{10}$")
+        self.assertEqual(self.pin, info["fingerprint"])
+        self.assertFalse(info["download"])
+        self.assertNotIn(b"fixture sender", body)
+        self.assertNotIn(self.token.encode(), body)
+
+    def test_registration_requires_one_bounded_body(self):
+        for framing in (b"", b"Content-Length: 0\r\n", b"Content-Length: 4097\r\n",
+                        b"Content-Length: 2\r\nContent-Length: 2\r\n",
+                        b"Content-Length: 2\r\nTransfer-Encoding: chunked\r\n"):
+            with self.subTest(framing=framing):
+                self.assertEqual((400, b""), self.exchange("POST", "/api/localsend/v2/register",
+                                                           b"Content-Type: application/json\r\n" + framing))
 
     def test_only_private_target_accepted(self):
         self.assertEqual("192.168.1.2", check.private_address("192.168.1.2"))
