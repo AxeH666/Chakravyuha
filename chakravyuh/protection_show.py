@@ -21,14 +21,14 @@ MEDIA_SHA256 = '034e2fbc7e7f0d9e95000131d2a101243ce8bd685148f4f01c0a805339c632cb
 VIEW = """<!doctype html><html lang="en"><meta charset=utf-8>
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; media-src data:; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
-<title>ChakraView · Recorded protection walkthrough</title>
+<title>ChakraView</title>
 <style>*{box-sizing:border-box}body{margin:0;background:#0a1620;color:#eef6f5;font:22px system-ui}
 main{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,40px)}small{color:#8bd8cf}
 h1{font-size:clamp(28px,5vw,54px);line-height:1.05;margin:24px 0}p{line-height:1.45}
 video{width:100%;background:#0a1620}video[hidden]{display:none}#waiting{margin-top:18vh}
-</style><main><small>CHAKRAVYUH · RECORDED SECURITY EVIDENCE</small>
-<section id="waiting"><h1>Sign in to Twenty CRM</h1><p>The verified workspace sign-in starts the replay here.</p></section>
-<section id="playback" hidden><h1 id="heading">Two workers, two assigned tasks</h1>
+</style><main>
+<section id="waiting"><h1>Sign in to Twenty CRM</h1></section>
+<section id="playback" hidden><small>CHAKRAVYUH · RECORDED SECURITY EVIDENCE</small><h1 id="heading">Two workers, two assigned tasks</h1>
 <video controls playsinline></video><p id="caption"></p></section></main></html>"""
 
 # Start times within the independently produced right-pane video, in seconds.
