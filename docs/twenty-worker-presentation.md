@@ -46,3 +46,7 @@ Use a fresh owner-private output directory beneath this checkout’s `.local/` d
 ```
 
 After the audience presentation, retire this specific workspace with `--directory "$demo_directory" --retire`. Its private evidence remains on disk.
+
+## Live sign-in with recorded evidence
+
+On the prepared Windows demonstration host, run `.venv/bin/python -m chakravyuh.protection_show`. Enter the synthetic presenter credentials in the Twenty window on the left. A successful native GetCurrentUser response for the enrolled workspace starts the narrated replay on the right. Closing either window exits the presentation. The replay first shows the signed Twenty worker exercise, then the separate Juice Shop seven-layer containment capture. The underlying incidents are historical. The live activity in this mode is the CRM sign-in. The host-local MP4 is checked against its expected digest before opening a browser. Use `--rehearse` for automated synthetic sign-in and full playback verification.
