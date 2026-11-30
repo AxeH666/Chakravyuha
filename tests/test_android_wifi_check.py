@@ -31,7 +31,7 @@ class WirelessCompatibilityTest(unittest.TestCase):
         cls.work, cls.jbin = work, jbin
         source = ROOT / "runtime/android/compat/src/org/chakravyuh/compat"
         subprocess.run([jbin / "javac", "-d", work, ROOT / "tests/android/WifiProbeFixture.java",
-                        source / "Probe.java", source / "ListenerKey.java", source / "FixtureFile.java",
+                        source / "Probe.java", source / "ListenerKey.java", source / "FixtureFile.java", source / "InstallationChallenge.java",
                         ROOT / "tests/android/FixtureFileTest.java"], check=True)
         cls.launch = [jbin / "java", "-cp", work, "org.chakravyuh.compat.WifiProbeFixture", key]
         process = subprocess.Popen(cls.launch,
