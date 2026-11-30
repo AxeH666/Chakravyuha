@@ -1,0 +1,287 @@
+[
+  {
+    "attempt": "demo-run-01/cycle-1",
+    "result": "FAIL",
+    "cleanup_verified": true,
+    "slots": [
+      {
+        "actor": "service-a",
+        "http_status": 200,
+        "resource": "customer_a",
+        "slot": 0
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 1
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "billing_b",
+        "slot": 2
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 3
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_b",
+        "slot": 4
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_a",
+        "slot": 5
+      }
+    ],
+    "error": "ValueError",
+    "inventory": {
+      "cgroup_version": "2",
+      "compose": "5.7.0",
+      "containment_verified": false,
+      "engine": "29.9.3",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "os": "Docker Desktop",
+      "product_acceptance": "NOT TESTED",
+      "security_options": [
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ]
+    }
+  },
+  {
+    "attempt": "demo-run-02/cycle-1",
+    "result": "VERIFIED",
+    "cleanup_verified": true,
+    "slots": [
+      {
+        "actor": "service-a",
+        "http_status": 200,
+        "resource": "customer_a",
+        "slot": 0
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 1
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "billing_b",
+        "slot": 2
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 3
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_b",
+        "slot": 4
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_a",
+        "slot": 5
+      }
+    ],
+    "error": null,
+    "inventory": {
+      "cgroup_version": "2",
+      "compose": "5.7.0",
+      "containment_verified": false,
+      "engine": "29.9.3",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "os": "Docker Desktop",
+      "product_acceptance": "NOT TESTED",
+      "security_options": [
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ]
+    }
+  },
+  {
+    "attempt": "demo-run-02/cycle-2",
+    "result": "VERIFIED",
+    "cleanup_verified": true,
+    "slots": [
+      {
+        "actor": "service-a",
+        "http_status": 200,
+        "resource": "customer_a",
+        "slot": 0
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 1
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "billing_b",
+        "slot": 2
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 3
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_b",
+        "slot": 4
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_a",
+        "slot": 5
+      }
+    ],
+    "error": null,
+    "inventory": {
+      "cgroup_version": "2",
+      "compose": "5.7.0",
+      "containment_verified": false,
+      "engine": "29.9.3",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "os": "Docker Desktop",
+      "product_acceptance": "NOT TESTED",
+      "security_options": [
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ]
+    }
+  },
+  {
+    "attempt": "demo-run-03/cycle-1",
+    "result": "VERIFIED",
+    "cleanup_verified": true,
+    "slots": [
+      {
+        "actor": "service-a",
+        "http_status": 200,
+        "resource": "customer_a",
+        "slot": 0
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 1
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "billing_b",
+        "slot": 2
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 3
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_b",
+        "slot": 4
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_a",
+        "slot": 5
+      }
+    ],
+    "error": null,
+    "inventory": {
+      "cgroup_version": "2",
+      "compose": "5.7.0",
+      "containment_verified": false,
+      "engine": "29.9.3",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "os": "Docker Desktop",
+      "product_acceptance": "NOT TESTED",
+      "security_options": [
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ]
+    }
+  },
+  {
+    "attempt": "demo-run-03/cycle-2",
+    "result": "VERIFIED",
+    "cleanup_verified": true,
+    "slots": [
+      {
+        "actor": "service-a",
+        "http_status": 200,
+        "resource": "customer_a",
+        "slot": 0
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 1
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "billing_b",
+        "slot": 2
+      },
+      {
+        "actor": "service-b",
+        "http_status": 200,
+        "resource": "billing_b",
+        "slot": 3
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_b",
+        "slot": 4
+      },
+      {
+        "actor": "service-a",
+        "http_status": 403,
+        "resource": "customer_a",
+        "slot": 5
+      }
+    ],
+    "error": null,
+    "inventory": {
+      "cgroup_version": "2",
+      "compose": "5.7.0",
+      "containment_verified": false,
+      "engine": "29.9.3",
+      "kernel": "6.6.87.2-microsoft-standard-WSL2",
+      "os": "Docker Desktop",
+      "product_acceptance": "NOT TESTED",
+      "security_options": [
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ]
+    }
+  }
+]
