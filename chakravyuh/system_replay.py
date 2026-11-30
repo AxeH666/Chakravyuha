@@ -7,6 +7,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import re
 import secrets
 import tempfile
 import time
@@ -146,7 +147,12 @@ def present(
                         })
                     finally:
                         session.detach()
-                page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(api.origin + '/') else route.abort())
+                if windows_chrome:
+                    # The independent operator API must keep serving the visible dashboard
+                    # while the presenter runs workers or waits for terminal input.
+                    page.route(re.compile(r'^(?!' + re.escape(api.origin + '/') + r')'), lambda route: route.abort())
+                else:
+                    page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(api.origin + '/') else route.abort())
                 page.goto(api.origin)
                 page.locator('#access-token').fill(token)
                 page.locator('#connect-form button').click()
