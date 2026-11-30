@@ -1,0 +1,45 @@
+{
+  "tested_commit": "62f3372a4199b55d8e390916d1459e54332ef15c",
+  "apk_version": "1.4 (5)",
+  "apk_sha256": "299698f49662fdd55ee7f5239b0f0d7ea0a752c28010ff19fc78996cd63fdfd9",
+  "private_journal_sha256": "5c58a305fe04a2f793b7cc49f089c4528c37076f69cf7a2d63ebc4180ce7a180",
+  "waiting_polls": {
+    "count": 19,
+    "first": "2026-11-30T06:32:36.167489+00:00",
+    "last": "2026-11-30T06:33:52.743881+00:00",
+    "outcomes": {
+      "Native TLS transport: TimeoutError": 19
+    }
+  },
+  "owner_armed_utc": "2026-11-30T06:33:56.377072+00:00",
+  "registered": {
+    "utc": "2026-11-30T06:33:58.040286+00:00",
+    "event": "registered",
+    "registration_sha256": "aaf94f3d171b014c9541b928d21f59d4ba2096c0553437e8dc2d68dd145d6010"
+  },
+  "main_laptop_file_reads": [
+    {
+      "utc": "2026-11-30T06:33:58.730626+00:00",
+      "event": "main_laptop_file_read",
+      "status": 200,
+      "response_bytes": 4096,
+      "sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36"
+    },
+    {
+      "utc": "2026-11-30T06:34:12.467035+00:00",
+      "event": "main_laptop_file_read",
+      "status": 200,
+      "response_bytes": 4096,
+      "sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36"
+    }
+  ],
+  "oppo_file_handler": {
+    "observed_utc": "2026-11-30T06:34:11.930524+00:00",
+    "same_session": true,
+    "initial_anonymous_denials": 0,
+    "observed_anonymous_denials": 3
+  },
+  "iphone_received_bytes": null,
+  "iphone_evidence": "External measurement for this 1.4 file run pending. The earlier diagnostic screenshot is separate.",
+  "scope": "Foreground, one private synthetic file. Broker-controlled grant, revocation, recovery, background behavior and native management remain open."
+}
