@@ -81,6 +81,7 @@ def load_incidents():
 
 def check_screen_layouts(page):
     # An unchanged signed replay should keep a keyboard reader's place across a poll.
+    expect(page.locator('main h1')).to_have_text('System overview')
     summary = page.locator('main details.action summary').first
     with page.expect_response(lambda r: r.url.endswith('/actions')):
         summary.focus()

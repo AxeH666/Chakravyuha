@@ -42,7 +42,16 @@ function safeState(s) { return ['observed','allowed','verified','blocked','denie
 function empty(text) { return el('div','empty',text); }
 function note(text) { return el('div','note',text); }
 function panel(title, subtitle='') { const n=el('section','panel');const h=el('div','panel-head');h.append(el('h2','',title));if(subtitle)h.append(el('small','',subtitle));n.append(h);return n; }
-function button(text,fn,cls='quiet') { const n=el('button',cls,text);n.type='button';n.disabled=busy;n.addEventListener('click',fn);return n; }
+function historicalViewer(snapshot) {
+  return role==='viewer' && snapshot?.adapter && snapshot.mode==='HISTORICAL_REPLAY' && snapshot.freshness?.status==='replay';
+}
+function button(text,fn,cls='quiet') {
+  const n=el('button',cls,text);
+  n.type='button';
+  n.disabled=busy && !historicalViewer(view);
+  n.addEventListener('click',fn);
+  return n;
+}
 function short(text,length=12) { return typeof text==='string'?text.slice(0,length):'Unknown'; }
 function timestamp(ns) { return ns ? new Date(Number(ns)/1e6).toLocaleString() : 'Timestamp not captured'; }
 function notice(text='') { $('#notice').textContent=text; }
@@ -115,7 +124,6 @@ async function refresh(automatic=false) {
   if(!token)return;
   let viewerActionsChanged=false, inventoryLoaded=false, stableReplay=false;
   const previousRole=role, previousLabel=systemLabels[$('#system').value];
-  const initialHeading=$('#main').firstElementChild;
   const epoch=++refreshEpoch;busy=true;setConnected(Boolean(view));
   try {
     const [inventory, registrations] = await Promise.all([request('/api/incidents'), request('/api/systems')]);
@@ -144,9 +152,8 @@ async function refresh(automatic=false) {
       viewerActionsChanged=!view||JSON.stringify(actions)!==JSON.stringify(result.actions);
     }
     // Revalidate each poll. Preserve the DOM only for an identical historical viewer snapshot.
-    stableReplay=automatic && role==='viewer' && previousRole===role && next.adapter && next.mode==='HISTORICAL_REPLAY'
-      && next.freshness?.status==='replay' && previousLabel===systemLabels[selectedSystem]
-      && initialHeading===$('#main').firstElementChild && JSON.stringify(view)===JSON.stringify(next)
+    stableReplay=automatic && historicalViewer(next) && previousRole===role
+      && previousLabel===systemLabels[selectedSystem] && JSON.stringify(view)===JSON.stringify(next)
       && JSON.stringify(actions)===JSON.stringify(result.actions);
     if(!view)notice();
     previousRoutes=routes;view=next;actions=result.actions;
