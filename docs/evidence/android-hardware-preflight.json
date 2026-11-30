@@ -1,0 +1,23 @@
+{
+  "tested_commit": "15cc9891db57797f70c081543b8fceeeb7d68897",
+  "apk_sha256": "416e1d54324490d9dafbd18cda90cb5f03b7bf3e9feba98e4f64e828928b206b",
+  "apk_version": "1.2 (3)",
+  "hardware_checks_attempted": 1,
+  "hardware_checks_verified": 1,
+  "host": "main laptop, native Windows pinned TLS and WSL verifier",
+  "profile": "owner-selected OPPO personal profile",
+  "receipt": {
+    "utc": "2026-11-30T05:41:59.393694+00:00",
+    "hardware_proof": "verified",
+    "package": "org.chakravyuh.compat",
+    "minimum_version": 3,
+    "signer_sha256": "7a25ee9964a022e1ce91328d62e96dc8b97d0132d85365a800f982ef53982eee",
+    "enrollment_issued": false
+  },
+  "subsequent_tcp_observation": {
+    "utc": "2026-11-30T05:42:44.293160+00:00",
+    "result": "TimeoutError",
+    "winerror": null
+  },
+  "limits": "A connection timeout cannot identify listener state. Persistent enrollment, native key deletion, resource reads and policy enforcement remain unverified."
+}
