@@ -1,3 +1,8 @@
+> **ChakraView fullscreen, 30 November 2026.** The authenticated viewer filled the
+> main laptop display at 1920×1080. The prior emulated page stayed at 1280×720.
+> The historical viewer now keeps keyboard focus on the same component across an
+> unchanged evidence poll. [Reproduce the display checks](docs/dashboard.md).
+
 > **ChakraView presentation, 30 November 2026.** The operator UI uses the
 > owner-selected Android briefing style across its nine screens. Historical
 > system and incident views retain their source labels, ring observations and

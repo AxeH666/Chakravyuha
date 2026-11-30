@@ -5,7 +5,9 @@ overview shows the selected system, evidence mode, layer map, coverage and
 recorded outcomes. Expand a component in the inventory for its registration
 and observations. The Security layers screen pairs the map with textual
 evidence for each ring. The same shell serves the authenticated operator and
-read-only viewers.
+read-only viewers. The system replay opens in native fullscreen. Press F11 to toggle window mode.
+Run `.venv/bin/python -m chakravyuh.system_replay --check-fullscreen` on the attached display
+to verify that the authenticated page fills the monitor.
 
 Run `.venv/bin/python -m chakravyuh.system_replay --check` to open the two
 pinned system captures in headless Chromium and check navigation and layout at

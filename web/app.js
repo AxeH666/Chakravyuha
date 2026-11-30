@@ -46,7 +46,7 @@ function button(text,fn,cls='quiet') { const n=el('button',cls,text);n.type='but
 function short(text,length=12) { return typeof text==='string'?text.slice(0,length):'Unknown'; }
 function timestamp(ns) { return ns ? new Date(Number(ns)/1e6).toLocaleString() : 'Timestamp not captured'; }
 function notice(text='') { $('#notice').textContent=text; }
-function evidenceLink(id) { const a=el('a','evidence-link',short(id)+' ↗');a.href='#incident-reports?evidence='+encodeURIComponent(id);a.title='Inspect signed evidence '+id;return a; }
+function evidenceLink(id, label=short(id)) { const a=el('a','evidence-link',label+' ↗');a.href='#incident-reports?evidence='+encodeURIComponent(id);a.title='Inspect signed evidence '+id;return a; }
 function dataList(data) { const n=el('dl','data-list');for(const [k,v] of Object.entries(data)){n.append(el('dt','',k),el('dd','',v??'Unknown'));}return n; }
 async function request(path,method='GET',body=null,raw=false) {
   if(!token)throw new Error('Authentication required');
@@ -113,7 +113,9 @@ function clearSession(message) {
 }
 async function refresh(automatic=false) {
   if(!token)return;
-  let viewerActionsChanged=false, inventoryLoaded=false;
+  let viewerActionsChanged=false, inventoryLoaded=false, stableReplay=false;
+  const previousRole=role, previousLabel=systemLabels[$('#system').value];
+  const initialHeading=$('#main').firstElementChild;
   const epoch=++refreshEpoch;busy=true;setConnected(Boolean(view));
   try {
     const [inventory, registrations] = await Promise.all([request('/api/incidents'), request('/api/systems')]);
@@ -141,6 +143,11 @@ async function refresh(automatic=false) {
     if(role==='viewer'&&location.hash.split('?')[0]==='#drona'){
       viewerActionsChanged=!view||JSON.stringify(actions)!==JSON.stringify(result.actions);
     }
+    // Revalidate each poll. Preserve the DOM only for an identical historical viewer snapshot.
+    stableReplay=automatic && role==='viewer' && previousRole===role && next.adapter && next.mode==='HISTORICAL_REPLAY'
+      && next.freshness?.status==='replay' && previousLabel===systemLabels[selectedSystem]
+      && initialHeading===$('#main').firstElementChild && JSON.stringify(view)===JSON.stringify(next)
+      && JSON.stringify(actions)===JSON.stringify(result.actions);
     if(!view)notice();
     previousRoutes=routes;view=next;actions=result.actions;
     $('#snapshot-label').textContent=(view.mode==='HISTORICAL_REPLAY'?'Latest recorded evidence · ':'Snapshot · ')+timestamp(view.observed_at_ns);
@@ -151,7 +158,13 @@ async function refresh(automatic=false) {
     resetIncidentState();$('#snapshot-label').textContent='Source unavailable — no current claim';
     notice(error.name==='AbortError'?'Request timed out. Authorized work may still be running; reconcile before retrying.':error.message);
     setConnected(false);
-  } finally {if(epoch===refreshEpoch){busy=false;$('#refresh').disabled=!token;if(!automatic||!view||view?.radar||view?.adapter||viewerActionsChanged)render();}}
+  } finally {
+    if(epoch===refreshEpoch){
+      busy=false;
+      $('#refresh').disabled=!token;
+      if(!view || (!stableReplay && (!automatic || view.radar || view.adapter || viewerActionsChanged))) render();
+    }
+  }
 }
 function svgNode(tag,attrs={}) { const n=document.createElementNS('http://www.w3.org/2000/svg',tag);for(const [k,v] of Object.entries(attrs))n.setAttribute(k,String(v));return n; }
 function chakra() {
@@ -205,9 +218,13 @@ function chakra() {
 function layerList() {
   const list=el('ol','layer-list');
   for(let number=7;number>=1;number--){const layer=view?.layers.find(l=>l.number===number),row=el('li'),body=el('div');
-    body.append(el('strong','',layerNames[number-1]),el('small','',layer?`${layer.records} signed records · ${layer.records?'recorded observations':'not sampled'}`:'Source unavailable'));
+    body.append(el('strong','',layerNames[number-1]));
+    if(layer?.records || !layer?.scope){
+      const count=layer ? layer.records+' signed record'+(layer.records===1?'':'s') : 'Source unavailable';
+      body.append(el('small','',count));
+    }
     if(layer?.scope)body.append(el('small','',layer.scope));
-    if(layer?.evidence_ids.length)body.append(evidenceLink(layer.evidence_ids.at(-1)));
+    if(layer?.evidence_ids.length)body.append(evidenceLink(layer.evidence_ids.at(-1),'Inspect evidence'));
     row.append(el('span','layer-number',number),body,pill(layer?.state||'UNKNOWN',layer?.state||'unknown'));list.append(row);}
   return list;
 }
