@@ -7,9 +7,11 @@ from pathlib import Path
 import subprocess
 import tempfile
 import unittest
+import zipfile
 from unittest.mock import patch
 
 from tools import android_wifi_check as check
+from tools.prepare_iphone_wifi_check import prepare
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -42,6 +44,33 @@ class WirelessCompatibilityTest(unittest.TestCase):
             self.assertTrue(check.run("127.0.0.1", self.pin, self.token, self.port))
         results = [json.loads(call.args[0]) for call in output.call_args_list]
         self.assertEqual([403, 200, 200, 200, 409], [row["status"] for row in results])
+
+    def test_iphone_measures_three_lookups_and_paired_empty_refusals(self):
+        with patch("builtins.print") as output:
+            self.assertTrue(check.iphone_preflight("127.0.0.1", self.pin, self.port))
+        rows = [json.loads(call.args[0]) for call in output.call_args_list]
+        self.assertEqual([200, 403] * 3, [row["status"] for row in rows])
+        self.assertEqual(3, len({row["alias"] for row in rows[::2]}))
+        self.assertTrue(all(row["response_bytes"] == 0 for row in rows[1::2]))
+
+    def test_iphone_keeps_pin_failures_without_reporting_denials(self):
+        with patch("builtins.print") as output:
+            self.assertFalse(check.iphone_preflight("127.0.0.1", "0" * 64, self.port))
+        rows = [json.loads(call.args[0]) for call in output.call_args_list]
+        self.assertEqual(6, len(rows))
+        self.assertTrue(all(not row["passed"] and "status" not in row for row in rows))
+
+    def test_prepared_archive_uses_only_reviewed_client_and_public_config(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            package = Path(tmp) / "chakra.pyz"
+            prepare(package, "192.168.1.7", self.pin)
+            with zipfile.ZipFile(package) as bundle:
+                self.assertEqual({"__main__.py", "oppo.json", "android_wifi_check.py"}, set(bundle.namelist()))
+                self.assertEqual({"address": "192.168.1.7", "pin": self.pin}, json.loads(bundle.read("oppo.json")))
+                self.assertEqual((ROOT / "tools/android_wifi_check.py").read_bytes(), bundle.read("android_wifi_check.py"))
+                self.assertEqual((ROOT / "tools/iphone_wifi_entry.py").read_bytes(), bundle.read("__main__.py"))
+            with self.assertRaises(FileExistsError):
+                prepare(package, "192.168.1.7", self.pin)
 
     def test_pin_substitution(self):
         with self.assertRaisesRegex(ValueError, "No request sent"):

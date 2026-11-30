@@ -59,3 +59,15 @@ Use the repo Python environment with the existing attestation verifier built usi
 ```
 
 A successful result qualifies a temporary key for this installed build and this challenge. Enrollment requires a separate persistent installation key, owner binding and registration. A refusal or an unavailable verifier leaves hardware identity unverified and grants no access.
+
+## Measured iPhone wireless check
+
+With the OPPO running the existing foreground **Start check**, the iPhone makes three public lookup requests and three paired unauthenticated probe requests. It authenticates the previously checked OPPO leaf certificate on each connection, then records the HTTP result, actual body length and digest. Three distinct response labels corroborate fresh lookups. A connection failure has no HTTP denial status. Only the public diagnostic protocol is exercised. A known 4,096-byte protected-file read, client identity, signed read request and grant lifecycle still require the resource package.
+
+The main laptop prepares a standard-library Python archive from reviewed source and the verified OPPO address and pin:
+
+```sh
+.venv/bin/python -m tools.prepare_iphone_wifi_check chakra.pyz --address "$PHONE_IP" --tls-pin "$VERIFIED_PHONE_PIN"
+```
+
+Transfer the archive locally to the iPhone. In Files save it in **On My iPhone → a-Shell mini**. Enter `python3 ~/Documents/chakra.pyz` in a-Shell mini while the OPPO is showing its active Wi-Fi address. Allow local network access if prompted. The client saves a new receipt in its working directory and reports its filename. Preserve that receipt for the main laptop. No private pairing code is used. A successful run for this client qualifies the actual iPhone TLS path and measurement of the public response and empty denial. Earlier LocalSend failures and the owner-matched lookup retain their own results.
