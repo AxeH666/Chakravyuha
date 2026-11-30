@@ -1,4 +1,4 @@
-> **Current direction, 30 November 2026.** The [wireless compatibility decision](#29-november-2026--wireless-compatibility-first) governs the ordinary-profile OPPO test. The [six-stage progress record](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) carries qualification status. Earlier approvals below identify the scenario and equipment for which they were given.
+> **Current direction, 30 November 2026.** The [agent-first amendment](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs stage order. The [wireless compatibility decision](#29-november-2026--wireless-compatibility-first) governs the ordinary-profile OPPO test. The [six-stage progress record](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) carries qualification status. Earlier approvals below identify the scenario and equipment for which they were given.
 
 ## PA-29 — Public MVP presentation format v1, 24 November 2026
 
@@ -1174,3 +1174,9 @@ The owner approved the six-stage order, Stage 1 technical direction and proposed
 30 November — Owner activation of the 1.4 foreground file demo was observed over the pinned connection. The registry readback and both authorized file downloads succeeded. External iPhone byte evidence from this run is outstanding.
 
 30 November — The owner supplied the iPhone screenshot for the 1.4 physical file run. All three protected requests were refused with zero body bytes at the external client.
+
+### 30 November 2026 — Agent qualification before ontology
+
+The owner revised the 29 November order. Complete wireless physical-device qualification and scoped software consolidation, qualify one real multi-agent integration, research and implement the ontology and monitoring, then connect all three domains through DRONA and ChakraView. Final ontology-integrated agent qualification precedes MVP freeze and the shift to deployment, performance and commercial work. The reason is to model real identities, permissions and enforcement capabilities in all three domains. Existing gates and failures stay open until their own evidence or disposition.
+
+For today's presentation the owner requested feasibility assessment, the simplest credible plan and a labelled preview where live evidence is missing. The two existing demonstrations can be presented independently. A new personal-phone installation, named agent grant, restriction or recovery still needs the applicable exact-target consent. No paid provider or budget was selected. [Roadmap amendment](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) · [Demonstration brief](docs/agent-and-cross-system-demo.md)

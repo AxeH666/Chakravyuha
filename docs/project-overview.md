@@ -12,13 +12,15 @@
 | Paperless-ngx | Chakravyuh removed one user's access to one test document. A separate check confirmed the user could neither read its details nor download it, another reader kept access, and the first user could read the original file again after restoration. | Access through groups, search and other ways to read a document, and revoking a user's login token, remain unverified. [Document tests](adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) |
 | Physical OPPO | On private Wi-Fi, the main laptop read the same 4,096-byte file twice and verified its digest. Between reads, the iPhone reached the foreground app three times without a grant. Each request returned HTTP 403 and zero body bytes. | A named iPhone grant, broker revocation, recovery, background behavior and native app restriction remain open. The iPhone byte counts come from the owner’s screen capture. [File test receipt](evidence/android-live-file-baseline.json) · [Earlier network attempts](adapters/ANDROID_INBOUND_PROTECTION.md) |
 
+**Today's agent example is an architectural preview.** A CRM agent receives a note asking for a file on the OPPO. The intended result is that its request is denied while the agent assigned to that file keeps reading it. The phone currently proves anonymous denial and authorized laptop reads. Producing an agent result requires a distinct authenticated caller and independent readback for each task. [Presenter walkthrough](agent-and-cross-system-demo.md)
+
 Full V1 acceptance is incomplete. Production use, standard Linux validation and independent evidence custody remain open. The app’s file handler is the enforcement boundary demonstrated on the OPPO. [Release limits](../LIMITATIONS.md)
 
 The [current reconciliation](project-consistency-sweep.md#reconciliation-on-30-november-2026) links the evidence and the decisions that govern the work.
 
 ## The idea in one minute
 
-CHAKRAVYUH aims to understand how an organization’s software, devices, identities, networks, AI agents and resources depend on one another. That context should help it identify the exact access to restrict and verify that other people can keep working. The planned shared registry, lightweight ontology and continuous monitoring belong to Stage 3.
+CHAKRAVYUH aims to understand how an organization’s software, devices, identities, networks, AI agents and resources depend on one another. That context should help it identify the exact access to restrict and verify that other people can keep working. Stage 3 will qualify two separately identified agents using a real tool boundary. Stage 4 will use evidence from software, devices and agents to design the shared registry, lightweight ontology and continuous monitoring. Stage 5 will test whether that context helps DRONA and ChakraView identify the affected resource, explain the evidence and verify a precise response. [Revised roadmap](../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md)
 
 In the lab this has meant revoking one Twenty key, restricting one Paperless document grant and refusing an anonymous request for one file on the OPPO. Each acts at a different enforcement point. The physical test records the app’s decisions. It provides no per-layer or DRONA execution trace for that request.
 

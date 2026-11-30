@@ -1,6 +1,8 @@
 # CHAKRAVYUH
 ## Six-stage execution, market validation and competitive differentiation roadmap
 
+> **Historical sequence, 29 November 2026.** The [owner’s v1.1 amendment](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs current delivery order and stage exits. The original decision, technical scope, commercial priorities and thresholds are preserved below.
+
 **Version:** 1.0  
 **Date:** 29 November 2026  
 **Status:** Owner-directed development sequence; individual designs, execution permissions and acceptance protocols remain subject to their existing review requirements.  

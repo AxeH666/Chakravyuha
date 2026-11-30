@@ -1,5 +1,7 @@
 # CHAKRAVYUH — Organizational Security Intelligence and Ontology Requirements
 
+> **Execution update, 30 November 2026.** Under the [six-stage amendment](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md), Stage 3 qualifies native agent security first. Section 3 research is the first step of Stage 4 before ontology implementation. Stage 5 requires the final ontology-integrated agent and software/device demonstrations. Section 8 preserves the original R0–R5 proposal. All requirement, demonstration and gate IDs continue to apply.
+
 **Version:** 0.1  
 **Date:** 28 November 2026  
 **Status:** Owner-confirmed product direction; proposed requirements baseline for architecture research and review. Implementation authority and exact acceptance protocol require a separate reviewed plan.  
