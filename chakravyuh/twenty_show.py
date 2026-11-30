@@ -140,7 +140,14 @@ def show(directory, *, check=False, rehearse=False):
                 browser_receipt = open_companies(crm, directory)
                 attempt.update(browser_receipt=browser_receipt)
 
+                def select_investigation():
+                    page.locator('#system').select_option(incident)
+                    page.locator('a[data-screen="investigation"]').click()
+                    page.locator('#refresh').click()
+
                 def before_note():
+                    if windows_desktop:
+                        select_investigation()
                     expect(page.locator('[data-slot]')).to_have_count(2, timeout=15000)
                     print(
                         'Two CRM reads verified. Press Enter in this terminal to deliver the scripted note.',
@@ -165,6 +172,8 @@ def show(directory, *, check=False, rehearse=False):
                         'CRM interface and ingress identify different records',
                     )
                     record.publish('TWENTY_TASK_VERIFIED', graph, report)
+                    if windows_desktop:
+                        select_investigation()
                     expect(page.locator('#mode-banner')).to_have_attribute(
                         'data-mode', 'TWENTY_TASK_VERIFIED', timeout=15000
                     )
