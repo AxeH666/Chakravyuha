@@ -1,7 +1,21 @@
 # Repository consistency sweep
 
-Current reconciliation is the [software and physical system protection sweep](#software-and-physical-system-protection).
-The earlier inventory and findings are retained below.
+The latest reconciliation follows. Earlier inventories and findings are dated below.
+
+## Reconciliation on 30 November 2026
+
+The implementation baseline is merged PR #177, `be8b68f4fb7e53d993a5dcfa252415e973283acc`. This sweep updates current guidance and distinguishes the revision that produced each observation. The [six-stage progress table](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) owns stage status, evidence, remaining requirements and next actions.
+
+| Area | Evidence and disposition |
+|---|---|
+| Product direction | Protect software and physical resources using organizational context, bounded DRONA analysis, independent authorization and verification. The approved sequence puts Android first. The earlier local roadmap proposal paused Android and brought agent work forward. The previous consolidation “Stage 5” was a gateway experiment. The current Stage 5 is multi-agent qualification. The intelligence requirements’ research-first sequence begins at Stage 3 and its linked investigation belongs to Stage 4. [Roadmap and conflicts](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#which-directions-govern) |
+| Physical OPPO | At tested source `62f3372`, APK 1.4 (5) registered the phone and served its 4,096-byte private synthetic file to the main laptop twice. Both digests match the owner-witnessed file. Between reads, the OPPO counted three anonymous denials. The iPhone screen showed three HTTP 403 responses with zero bytes and three reachable public controls. The raw iPhone journal was never exported. The record includes 19 pre-activation timeouts. The earlier iPhone preflight retains its six OS errors. [File preparation](evidence/android-private-file-preparation.json) · [File run](evidence/android-live-file-baseline.json) · [Earlier iPhone run](evidence/android-iphone-preflight.json) |
+| Outstanding Android evidence | The next test must establish that a named iPhone grant works before broker revocation, then check denial, continued main laptop access and authorized recovery. Two full cycles, lifecycle and authority failure cases, unenrollment and end-to-end ChakraView reporting remain open. Native management still requires a supported installation, separate authority, independent OS readback, sibling continuity and rollback for PHY-03/04, Q-06 and D-OI-06. The phone result establishes foreground app-level enforcement. Seven-layer attribution on the handset and whole-device protection have no qualifying trace. [Acceptance protocol](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#proposed-frozen-acceptance-protocol) · [Native gate](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#separate-native-android-gate-and-owner-decisions) |
+| Software | The earlier Twenty exact-key revocation, seven-layer demonstration and Paperless direct-grant restriction/recovery are available as scoped evidence. The Twenty attachment/CSV findings and failed p95 overhead cohorts remain open. The successful two-app Docker workload-stop cohorts measured a different operation. Fresh-host onboarding and independent custody remain open. [Consolidation results](adapters/CONSOLIDATION_REPORT.md) · [Workload measurements](adapters/PAPERLESS_REUSE.md) |
+| ChakraView and the operator backend | PRs #174–176 refreshed nine screens, corrected native fullscreen and fixed stale or cross-incident operator state. PR #177 rechecks expiry before native dispatch and validates single-pass account configuration. Its reviewed head `dd6b141` passed 92 focused backend tests and 34/34 native checks, including 22/22 nested operator/viewer checks. That run verified the target exit, continued sibling access, lost-reply handling and fixture cleanup. The native results apply to the Docker operator path. [Viewer checks](dashboard.md) · [Backend review and native results](https://github.com/AxeH666/Chakravyuha/pull/177#issuecomment-7271726834) |
+| Presentations and release | From this checkout the signed viewer opens the two historical software captures. The host-local PA-29 live launcher checks a different pinned Git tree and falls back to historical replay on refusal. Its earlier rehearsals remain historical. Locked V1 acceptance, standard Linux validation, independent evidence custody and six-stage MVP release/pilot qualification remain open. [Startup instructions](../README.md#start-here) · [Limitations](../LIMITATIONS.md) |
+
+**Verification scope.** The tracked-file inventory covered 1,705 files, including 325 Markdown documents and 593 JSON files. All 593 JSON files parsed. Of 1,281 inline local links, 16 point to private host evidence and every shared target resolved. A separate check resolved 145 local Markdown heading references. The November 22 readiness assessment now pins 24 source-line references to the tree it audited. The checks did not visit external URLs. All 485 Python files compiled, 19 JSONL and 78 compressed JSON/JSONL artifacts parsed, and the shell, JavaScript, TOML, YAML and XML syntax checks passed. YAML used the existing host parser. The 19 focused operator and Android registration tests passed in the repository environment. The semantic review covered the governing documents, current entry points, operations guidance, ledgers and physical and software evidence referenced above. The signed system replay was checked on this checkout. No fresh phone, container-containment, provider or deployment run was used for this reconciliation. [Inventory checker](../tools/project_consistency_sweep.py)
 
 ## Sweep on 10 November 2026
 
@@ -260,6 +274,8 @@ native evidence and failed attempts are retained. No handset or deployment
 checks ran. The locked specification and performance deferral are unchanged.
 
 ## Software and physical system protection
+
+Historical reconciliation on 29 November 2026, before the foreground OPPO file qualification.
 
 28 November 2026, starting from merged commit `168fab0`. The owner confirmed
 that Chakravyuh should protect both software and connected physical systems.

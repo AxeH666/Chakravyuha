@@ -4,32 +4,23 @@
 
 ## What Chakravyuh has proved so far
 
-**29 November 2026.** Chakravyuh stopped specific requests in two real applications running locally with test data. On a real phone, we have confirmed that a request arrives. We have yet to show Chakravyuh stopping it.
+**30 November 2026.** The lab has demonstrated scoped protection in Twenty CRM, Paperless-ngx and a foreground app on the physical OPPO. Each result below identifies what an independent client could still read.
 
 | System | What worked | What failed or is still open |
 | --- | --- | --- |
 | Twenty CRM | Chakravyuh detected a valid key used from the wrong service and denied the request. In two trials it revoked the exact key after approval. A separate check confirmed that key lost access while another user kept working. The integrated demo also exercised all seven layers and restored one test company and its attachment. | A restricted user could still get a file link. A CSV export still included a restricted field. In three revised speed tests, slow requests took 53–57% longer with protection enabled. The limit was 20% at the 95th percentile. [Access tests](adapters/TWENTY_DATA_TRANSFER.md) · [Speed tests](adapters/TWENTY_CREDENTIAL_RESPONSE.md#matched-ingress-performance--fail) · [Seven-layer results](adapters/CONSOLIDATION_REPORT.md#verified-coverage-and-gaps) |
 | Paperless-ngx | Chakravyuh removed one user's access to one test document. A separate check confirmed the user could neither read its details nor download it, another reader kept access, and the first user could read the original file again after restoration. | Access through groups, search and other ways to read a document, and revoking a user's login token, remain unverified. [Document tests](adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) |
-| Physical Android phone | The owner sent a harmless LocalSend message from the iPhone and saw it on the Android. Windows counted traffic for that connection on the private Wi-Fi. | Router login and earlier laptop connection checks failed. No phone rule was applied. Detection by Chakravyuh, blocking the request, keeping an allowed connection working and restoring access are all unverified on the phones. [Phone test and failed attempts](adapters/ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november) |
+| Physical OPPO | On private Wi-Fi, the main laptop read the same 4,096-byte file twice and verified its digest. Between reads, the iPhone reached the foreground app three times without a grant. Each request returned HTTP 403 and zero body bytes. | A named iPhone grant, broker revocation, recovery, background behavior and native app restriction remain open. The iPhone byte counts come from the owner’s screen capture. [File test receipt](evidence/android-live-file-baseline.json) · [Earlier network attempts](adapters/ANDROID_INBOUND_PROTECTION.md) |
 
-Full V1 acceptance is incomplete. These are local lab results. Production use, an independent Linux host and keeping a separate copy of the evidence outside this host still need verification. The phone test is paused. The missing piece is a place on the Wi-Fi where Chakravyuh can reliably stop a request before it reaches the phone. [Release limits](../LIMITATIONS.md)
+Full V1 acceptance is incomplete. Production use, standard Linux validation and independent evidence custody remain open. The app’s file handler is the enforcement boundary demonstrated on the OPPO. [Release limits](../LIMITATIONS.md)
 
-The [documentation sweep](project-consistency-sweep.md#software-and-physical-system-protection) links earlier audits and decisions.
+The [current reconciliation](project-consistency-sweep.md#reconciliation-on-30-november-2026) links the evidence and the decisions that govern the work.
 
 ## The idea in one minute
 
-The goal is for Chakravyuh to protect both software systems and connected
-physical devices. You tell it who should have access. When someone tries to
-use a protected service without permission, Chakravyuh should detect the
-attempt, stop it and show you what happened. Someone you allowed should still
-be able to use the service.
+CHAKRAVYUH aims to understand how an organization’s software, devices, identities, networks, AI agents and resources depend on one another. That context should help it identify the exact access to restrict and verify that other people can keep working. The planned shared registry, lightweight ontology and continuous monitoring belong to Stage 3.
 
-In software, this can mean cutting off a stolen login or key. In lab tests,
-Chakravyuh revoked specific keys in Twenty CRM and restricted access to one
-Paperless document. For a physical device, the first test is a connection from
-another device to the owner’s OPPO. Nobody has verified a block on the phone
-yet. Each new device needs a way for Chakravyuh to see the attempt and enforce
-the owner’s decision.
+In the lab this has meant revoking one Twenty key, restricting one Paperless document grant and refusing an anonymous request for one file on the OPPO. Each acts at a different enforcement point. The physical test records the app’s decisions. It provides no per-layer or DRONA execution trace for that request.
 
 The current project is a **working local demonstration using fictional company
 data**. It combines seven defensive functions, a protected secrets service, an
@@ -257,12 +248,4 @@ independently verified key revocation in 304.472 seconds on the prepared Docker
 host. Paperless independently verified one broker-authorized document grant
 restriction and recovery while sibling access continued.
 
-The last stage uses the owner's Android phone. It joins a private test Wi-Fi
-network, and a different machine tries to connect to it. Chakravyuh should detect that attempt and use the test gateway to
-block it while approved access keeps working. ChakraView will show
-the block and recovery only after a separate check verifies them. The phone
-owner takes no action during the attempt. The gateway and test path still
-need qualification, so physical protection remains unverified. Whole-phone
-malware assessment, fleet monitoring, cross-system ontology and performance
-optimization remain deferred. [Demonstration instructions and coverage](adapters/CONSOLIDATION_REPORT.md) ·
-[Stage 5 scope](adapters/ANDROID_INBOUND_PROTECTION.md)
+The six-stage roadmap puts wireless Android protection first. The next physical checkpoint gives the iPhone access to the test file, verifies the bytes, revokes that access through the broker, and checks both the iPhone denial and continued laptop access. Recovery, authority failure tests and the separate Android management obligations remain open. [Six-stage progress and acceptance protocol](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)

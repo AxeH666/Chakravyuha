@@ -1,5 +1,7 @@
 # Stage 5 — Block an incoming connection to one Android phone
 
+**Historical gateway experiment.** “Stage 5” on this page refers to the earlier consolidation proposal. The [current six-stage roadmap](ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) puts the Android resource checkpoint in Stage 1. Its on-device result is recorded in the [file receipt](../evidence/android-live-file-baseline.json).
+
 **Scope accepted on 28 November 2026. A real message reached the Android on the private Wi-Fi by 29 November. The physical block remains NOT TESTED.**
 
 [Owner decision](../../pending_answers.md#28-november-2026--inbound-phone-protection)

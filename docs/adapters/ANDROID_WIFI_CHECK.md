@@ -2,7 +2,11 @@
 
 The owner approved the ordinary Android personal profile for this experiment, subject to explicit consent for the presented APK. Their About device screens show OPPO F21 Pro CPH2363, Android 14, ColorOS 14.0, build `CPH2363_14.0.0.3100(EX01C10P02)`. The retained API level is 34. Use the existing private Wi-Fi for the laptop, OPPO and iPhone. Keep the home router and host firewall settings intact.
 
+Builds below are chronological. The physical file baseline used version **1.4 (5)**. Its APK digest, tested revision and measured responses are in the [baseline receipt](../evidence/android-live-file-baseline.json). Follow the [Stage 1 table](ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) for qualification status.
+
 ## Package and removal
+
+This package description and the steps immediately below apply to the initial 1.1 compatibility check.
 
 - App label **Chakra Wi-Fi Check**, package `org.chakravyuh.compat`, version 1.1 (2), min API 30 and target 35.
 - The owner-local APK is v3 signed. Signer **CN=Owned Android Lab Build**. SHA-256 of the signer certificate is `7a25ee9964a022e1ce91328d62e96dc8b97d0132d85365a800f982ef53982eee`. Verify the separately presented SHA-256 of the actual APK. Re-signing can change its digest.

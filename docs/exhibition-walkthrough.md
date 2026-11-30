@@ -1,6 +1,6 @@
 # Exhibition walkthrough
 
-> For the current owner-selected PA-29 presentation, start with
+> For the source-pinned PA-29 presentation and the current checkout walkthrough, see
 > [README](../README.md#start-here). The instructions and evidence below
 > describe their named component flow. The frozen Juice Shop acceptance and
 > the operator presentation retain separate qualification records.

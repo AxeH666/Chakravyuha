@@ -1,3 +1,5 @@
+> **Current direction, 30 November 2026.** The [wireless compatibility decision](#29-november-2026--wireless-compatibility-first) governs the ordinary-profile OPPO test. The [six-stage progress record](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) carries qualification status. Earlier approvals below identify the scenario and equipment for which they were given.
+
 ## PA-29 — Public MVP presentation format v1, 24 November 2026
 
 The owner selected “Live operator containment plus labeled seven-layer Juice Shop

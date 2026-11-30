@@ -1,22 +1,16 @@
 # CHAKRAVYUH
 
-CHAKRAVYUH’s goal is to protect **software systems and connected physical
-devices**. The owner decides who may access a system. Chakravyuh watches the
-access it can see, enforces that decision and shows what happened in ChakraView.
-Approved users should be able to keep working.
+CHAKRAVYUH aims to protect an organization’s software and physical devices by understanding how its identities, applications, networks, AI agents and resources connect. The owner sets the access rules. ChakraView shows the evidence, DRONA helps interpret it, and the broker and native controls authorize and enforce scoped responses. An independent check establishes what happened and whether other authorized users kept access.
 
 - **Software tested in the lab.** Chakravyuh revoked specific keys in Twenty CRM and restricted and restored access to a document in Paperless while other approved access continued.
-- **First physical device planned.** A separate device will try to reach one harmless service on the owner’s OPPO. The test must show Chakravyuh detecting the attempt and blocking an unapproved source while an approved source can still reach the same service. **Physical result: NOT TESTED.**
+- **Physical OPPO tested over Wi-Fi.** With the app open, the main laptop read a 4,096-byte private test file twice and verified its contents. Between those reads, the iPhone reached the app three times without a grant and received HTTP 403 with zero file bytes each time. The next test grants the iPhone access and then revokes it through the broker. [Physical receipt](docs/evidence/android-live-file-baseline.json)
 
 The original local Linux/web/API proof of concept uses seven defensive layers,
 isolated deception and an independent Vault. DRONA analyzes evidence. A separate
 broker checks approval before disruptive actions. Full locked V1 acceptance
 remains **INCOMPLETE**.
 
-For an accessible introduction to the project, its evidence and commercial
-unknowns, read the [plain-language project overview](docs/project-overview.md).
-The [consolidation report](docs/adapters/CONSOLIDATION_REPORT.md) tracks the four
-merged stages, their demonstration commands and the remaining inbound phone test.
+For a plain-language account of what the lab has proved, see the [project overview](docs/project-overview.md). The [six-stage progress table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) governs current work. Stage 1 is active. The [consolidation report](docs/adapters/CONSOLIDATION_REPORT.md) records the earlier software demonstrations.
 
 ## ChakraView system walkthrough
 
@@ -30,8 +24,9 @@ The viewer opens full screen on the current display. Press **F11** to switch bet
 
 ## Start here
 
-Start the owner-approved **public MVP presentation** from the repository on
-the prepared WSL2 demonstration host.
+For a walkthrough from the current checkout, use the signed [ChakraView system replay](#chakraview-system-walkthrough) above. For the Stage 1 OPPO result, use the [physical file receipt](docs/evidence/android-live-file-baseline.json).
+
+The owner-selected PA-29 public presentation has its own frozen source tree and prepared WSL2 host. From that qualified checkout, its local command is
 
 ```sh
 ./.local/public-demo/present
@@ -44,12 +39,7 @@ DRONA is offline and the operator signs with a fixture key. The second segment
 opens a labeled **verified historical replay** of the Juice Shop incident with
 seven layer cards sourced from recorded runs. Close the replay window to finish.
 
-The local launcher uses the host's pinned images, browser and private evidence.
-`./.local/public-demo/present --check` rehearses both segments and closes both
-windows after verification. A live failure is announced and retained before the
-launcher opens the historical fallback. The
-[operator walkthrough](docs/ceo-demo.md) and the checkout instructions below
-are available on other machines.
+The local launcher uses the host's pinned images, browser and private evidence. It checks the Git tree before starting the live exercise. The recorded host binding is commit `f2e0376`. The PR #177 tree differs. On a mismatch the launcher records the refusal and attempts the labeled historical fallback. In the qualified environment, `./.local/public-demo/present --check` rehearses both segments. [Operator walkthrough](docs/ceo-demo.md)
 
 ### Fresh guarded Twenty setup
 
@@ -65,7 +55,7 @@ This installs the locked Python dependencies, verifies the pinned upstream Compo
 
 The [Paperless demonstration](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) runs on an owned D6 fixture and verifies broker-authorized document restriction, sibling access and restoration.
 
-The iPhone reached LocalSend on the Android over private Wi-Fi. No phone blocking rule was applied. The wireless test is paused. [Software and physical protection status](docs/project-overview.md#what-chakravyuh-has-proved-so-far) · [Phone test and failed attempts](docs/adapters/ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november)
+The OPPO app enforces the read decision on the phone. Its foreground file test used the ordinary personal profile and the existing Wi-Fi. Named-client revocation, recovery, background behavior and native Android management still need qualification. [Stage 1 protocol](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) · [Earlier gateway attempts](docs/adapters/ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november)
 
 ### Exhibition from a checkout
 

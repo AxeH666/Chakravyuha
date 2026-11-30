@@ -1,7 +1,7 @@
 # Android lab admission and upload
 
 > **Historical work-profile approach.** Retained for reproduction and evidence.
-> The current Stage 5 demo is [inbound network protection](../../ANDROID_INBOUND_PROTECTION.md).
+> The [Stage 1 phone plan](../../ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) tracks current work. The [inbound gateway experiment](../../ANDROID_INBOUND_PROTECTION.md) is also historical.
 > This document records the earlier app-based scope and does not direct the current phone setup.
 
 Stage 5 component A builds the opt-in Android onboarding client, the off-device
