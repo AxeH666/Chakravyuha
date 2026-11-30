@@ -33,9 +33,10 @@ def driver():
     powershell(
         r"""
 $ErrorActionPreference='Stop'
-foreach ($file in @(@('C:\Program Files\nodejs\node.exe','OpenJS Foundation'),
-                     @('C:\Program Files\Google\Chrome\Application\chrome.exe','Google LLC'))) {
+foreach ($file in @(@('C:\Program Files\nodejs\node.exe','OpenJS Foundation','33B1BC1A8ACA11FD5A4F2699E51019C63C0AF30CF437701D07AF69BE7706771B'),
+                     @('C:\Program Files\Google\Chrome\Application\chrome.exe','Google LLC','5C42E0C8ADAE2ED504D99E9F5333F3BECD68186806CFF31016EDF7C03551A2DE'))) {
     $sig=Get-AuthenticodeSignature -LiteralPath $file[0]
+    if ((Get-FileHash -LiteralPath $file[0] -Algorithm SHA256).Hash -ne $file[2]) { throw 'Presenter binary changed' }
     if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.GetNameInfo('SimpleName',$false) -ne $file[1]) {
         throw 'Unexpected presenter executable'
     }
