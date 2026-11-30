@@ -121,7 +121,8 @@ def show(directory, *, check=False, rehearse=False):
         page.locator('a[data-screen="investigation"]').click()
         enrollment = private_json(directory / 'fixture' / 'enrollment.json')
         with browser_page(
-            page.context.browser, enrollment['deployment']['origin'], no_viewport=not check
+            page.context.browser, enrollment['deployment']['origin'],
+            no_viewport=not check, native_assets=windows_desktop,
         ) as crm:
             if windows_desktop:
                 from tools.twenty_windows_desktop import place

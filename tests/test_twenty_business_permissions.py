@@ -1,11 +1,31 @@
 import unittest
 from unittest.mock import Mock
 
-from tools.qualify_twenty_business_permissions import finish_member_qualification, observe
+from tools.qualify_twenty_business_permissions import browser_page, finish_member_qualification, observe
 from tools.qualify_twenty_principals import NativeRefusal
 
 
 class TwentyBusinessQualificationTests(unittest.TestCase):
+    def test_windows_asset_filter_only_skips_the_prepared_origin_asset_directory(self):
+        browser = Mock()
+        origin = 'http://127.0.0.1:23944'
+        with browser_page(browser, origin, native_assets=True):
+            pattern, handler = browser.new_context.return_value.route.call_args.args
+            self.assertIsNone(pattern.search(origin + '/assets/app.js'))
+            for path, allowed in (
+                (origin + '/graphql', True),
+                (origin + '/assets-extra/app.js', True),
+                ('http://127.0.0.1:23945/assets/app.js', False),
+                ('https://127.0.0.1:23944/assets/app.js', False),
+                ('http://localhost:23944/assets/app.js', False),
+            ):
+                with self.subTest(path=path):
+                    self.assertIsNotNone(pattern.search(path))
+                    route = Mock()
+                    route.request.url = path
+                    handler(route)
+                    (route.continue_ if allowed else route.abort).assert_called_once_with()
+
     def test_rest_concealment_requires_reachable_selective_read(self):
         lab = Mock()
         company = {'id': 'company-id', 'name': 'Synthetic company'}
