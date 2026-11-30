@@ -33,6 +33,23 @@ def verify_wire(status, headers, body, correlation, expected, protected_markers)
     header_bytes = canonical(headers)
     require(not any(marker in header_bytes for marker in protected_markers), "protected response header")
     if status == 403:
+        # Envoy generates these five fields on an ext_authz refusal. Accept only
+        # this closed envelope, including duplicate-field and framing checks.
+        fields = {name.lower(): value for name, value in headers}
+        expected_fields = {"content-length", "x-chakra-correlation", "content-type", "date", "server"}
+        require(
+            len(headers) == len(fields)
+            and set(fields) == expected_fields
+            and fields["content-length"] == str(len(body))
+            and fields["server"] == "envoy"
+            and fields["content-type"] == "text/plain"
+            and fields["x-chakra-correlation"] == correlation
+            and re.fullmatch(
+                r"(Mon|Tue|Wed|Thu|Fri|Sat|Sun), [0-9]{2} (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) [0-9]{4} [0-9]{2}:[0-9]{2}:[0-9]{2} GMT",
+                fields["date"],
+            ),
+            "unexpected denial headers",
+        )
         require(
             body == canonical({"error": "policy denied", "evidence_correlation_id": correlation}),
             "unexpected denial bytes",
