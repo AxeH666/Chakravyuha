@@ -80,6 +80,13 @@ def load_incidents():
 
 
 def check_screen_layouts(page):
+    # An unchanged signed replay should keep a keyboard reader's place across a poll.
+    expect(page.locator('main h1')).to_have_text('System overview')
+    summary = page.locator('main details.action summary').first
+    with page.expect_response(lambda r: r.url.endswith('/actions')):
+        summary.focus()
+    expect(page.locator('#refresh')).to_be_enabled()
+    expect(summary).to_be_focused()
     links = page.get_by_role('navigation', name='Main navigation').get_by_role('link')
     for width, height in ((1920, 1080), (1440, 900), (1280, 720), (393, 851)):
         page.set_viewport_size({'width': width, 'height': height})
@@ -92,7 +99,7 @@ def check_screen_layouts(page):
                 raise ValueError(f'{link.inner_text()} overflows the {width}px viewport')
 
 
-def present(directory, incidents, *, check):
+def present(directory, incidents, *, check, check_fullscreen=False):
     token = secrets.token_hex(32)
     account = Account('historical-viewer', hashlib.sha256(token.encode()).hexdigest(), 'viewer',
                       frozenset(item.id for item in incidents), time.time_ns() + 3_600_000_000_000)
@@ -109,7 +116,17 @@ def present(directory, incidents, *, check):
         with sync_playwright() as playwright:
             browser = playwright.chromium.launch(headless=check, args=['--ignore-certificate-errors-spki-list=' + pin])
             try:
-                page = browser.new_page()
+                page = browser.new_page(no_viewport=not check)
+                if not check:
+                    # Address the actual presentation window, including on multi-monitor WSLg.
+                    session = page.context.new_cdp_session(page)
+                    try:
+                        window = session.send('Browser.getWindowForTarget')
+                        session.send('Browser.setWindowBounds', {
+                            'windowId': window['windowId'], 'bounds': {'windowState': 'fullscreen'},
+                        })
+                    finally:
+                        session.detach()
                 page.route('**/*', lambda route: route.continue_() if route.request.url.startswith(api.origin + '/') else route.abort())
                 page.goto(api.origin)
                 page.locator('#access-token').fill(token)
@@ -130,6 +147,10 @@ def present(directory, incidents, *, check):
                 if check:
                     check_screen_layouts(page)
                     print('Verified both signed captures and all ChakraView screens at four viewport sizes.')
+                elif check_fullscreen:
+                    page.wait_for_function('innerWidth === screen.width && innerHeight === screen.height')
+                    width, height = page.evaluate('[innerWidth, innerHeight]')
+                    print(f'Authenticated replay fills the display at {width}×{height}.')
                 else:
                     print('Showing historical system captures. Close the window to finish.', flush=True)
                     page.wait_for_event('close', timeout=0)
@@ -141,14 +162,16 @@ def present(directory, incidents, *, check):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check', action='store_true', help='verify both systems in headless Chromium and exit')
+    checks = parser.add_mutually_exclusive_group()
+    checks.add_argument('--check-fullscreen', action='store_true', help='verify native fullscreen on the attached display and exit')
+    checks.add_argument('--check', action='store_true', help='verify both systems in headless Chromium and exit')
     args = parser.parse_args()
     incidents = load_incidents()
     os.environ.setdefault('PLAYWRIGHT_BROWSERS_PATH', str(runtime.ROOT / '.local/playwright-browsers'))
     base = runtime.ROOT / '.local'
     base.mkdir(mode=0o700, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='system-replay-', dir=base) as directory:
-        present(Path(directory), incidents, check=args.check)
+        present(Path(directory), incidents, check=args.check, check_fullscreen=args.check_fullscreen)
 
 
 if __name__ == '__main__':

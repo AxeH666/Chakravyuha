@@ -17,9 +17,10 @@
     <a href="#vault" data-screen="vault">Vault &amp; Security</a>
     <a href="#incident-reports" data-screen="incident-reports">Incident Reports</a>
   </nav>
+  <small class="window-hint"><kbd>F11</kbd> Toggle full screen</small>
 </aside>
 <div class="workspace">
-  <header class="topbar"><div><span class="eyebrow">Evidence connection</span><span id="connection" class="connection unknown">Disconnected</span></div><div class="toolbar"><label for="system">System</label><select id="system" disabled><option value="">No inventory loaded</option></select><label for="incident">Incident</label><select id="incident" aria-label="Incident"><option value="">No incident selected</option></select><button id="refresh" class="quiet" type="button">↻ Refresh evidence</button><button id="disconnect" class="quiet" type="button">Disconnect</button></div></header>
+  <header class="topbar"><div><span id="connection" class="connection unknown">Disconnected</span></div><div class="toolbar"><label for="system">System</label><select id="system" disabled><option value="">No inventory loaded</option></select><label for="incident">Incident</label><select id="incident" aria-label="Incident"><option value="">No incident selected</option></select><button id="refresh" class="quiet" type="button">↻ Refresh evidence</button><button id="disconnect" class="quiet" type="button">Disconnect</button></div></header>
   <section id="login" class="login"><div><span class="eyebrow">OWNER-AUTHORIZED ACCESS</span><h2>Connect to your evidence.</h2><p>Use the scoped access token from your local owner setup. It stays in memory for this tab.</p></div><form id="connect-form"><label for="access-token">Access token</label><input id="access-token" type="password" autocomplete="off" spellcheck="false" required maxlength="64" placeholder="Scoped viewer or operator token"><button type="submit">Connect</button></form></section>
   <div id="notice" role="status" aria-live="polite"></div>
   <main id="main" tabindex="-1"></main>
