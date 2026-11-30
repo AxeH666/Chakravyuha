@@ -13,6 +13,8 @@ from urllib.parse import urljoin, urlsplit
 from playwright.sync_api import expect
 
 from chakravyuh import exhibition_thirdparty, system_replay
+from chakravyuh.backup_store import replace_private
+from chakravyuh.evidence import canonical
 from chakravyuh.demo_proof import require
 from chakravyuh.operator_api import Incident
 from chakravyuh.protection_show import workspace_response
@@ -118,7 +120,7 @@ def present(directory, rehearse, automatic=False):
             def run():
                 try:
                     result['crm'] = 'RUNNING'
-                    write(output / 'status.json', result)
+                    replace_private(output / 'status.json', canonical(result))
                     graph, report = exercise(directory, output / 'twenty', worker.id, before_note, progress)
                     require(report['manifest']['value']['workspace'] == prepared['workspace'], 'workspace mismatch')
                     worker.publish('TWENTY_TASK_VERIFIED', graph, report)
@@ -128,12 +130,12 @@ def present(directory, rehearse, automatic=False):
                     worker.publish('WORKER_FAILED', *latest)
                     result.update(crm='FAILED', crm_error=type(error).__name__)
                 finally:
-                    write(output / 'status.json', result)
+                    replace_private(output / 'status.json', canonical(result))
                 try:
                     if closing.is_set():
                         return
                     result['radar'] = 'RUNNING'
-                    write(output / 'status.json', result)
+                    replace_private(output / 'status.json', canonical(result))
                     code = exhibition_thirdparty.run(1, observer=observe, trigger='policy', analysis_fixture='review_only')
                     require(code == 0 and radar_view()['outcomes']['local']['state'] == 'verified',
                             'native software containment did not verify')
@@ -142,7 +144,7 @@ def present(directory, rehearse, automatic=False):
                     result.update(radar='FAILED', radar_error=type(error).__name__)
                 finally:
                     radar.live = False
-                    write(output / 'status.json', result)
+                    replace_private(output / 'status.json', canonical(result))
 
             thread = threading.Thread(target=run)
             thread.start()
@@ -154,7 +156,12 @@ def present(directory, rehearse, automatic=False):
                 if rehearse:
                     require(not page.is_closed() and not crm.is_closed(), 'rehearsal closed before the final observation')
                 if not page.is_closed() and not crm.is_closed():
-                    require(result['crm'] == result['radar'] == 'VERIFIED', 'live run incomplete; inspect status.json')
+                    if result['crm'] != 'VERIFIED' or result['radar'] != 'VERIFIED':
+                        print('Live run incomplete; inspect the retained status and native evidence.', flush=True)
+                        if not rehearse:
+                            while not page.is_closed() and not crm.is_closed():
+                                page.wait_for_timeout(200)
+                        raise RuntimeError('live run incomplete; inspect status.json')
                     expect(page.locator('[data-crm-slot]')).to_have_count(4, timeout=15000)
                     expect(page.locator('[data-crm-slot="2"] summary')).to_contain_text('HTTP 403')
                     expect(page.locator('[data-crm-slot="3"] summary')).to_contain_text('HTTP 200')
