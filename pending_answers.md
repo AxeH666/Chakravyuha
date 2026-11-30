@@ -1152,3 +1152,9 @@ The remaining decision is permission for the specific test setup, rule and
 recovery once the route and harmless service are identified. Planning and
 document checks can proceed using the confirmed inventory.
 [Stage 5 plan](docs/adapters/ANDROID_INBOUND_PROTECTION.md)
+
+### 29 November 2026 — Wireless compatibility first
+
+The owner approved the six-stage order, Stage 1 technical direction and proposed file-checkpoint protocol. Use the ordinary personal profile on the OPPO F21 Pro for this checkpoint. ColorOS 14.0 and Android 14 are confirmed from the supplied device screen. The iPhone has Safari, Shortcuts and LocalSend. First present the signed compatibility APK, signer, permissions and removal steps. Explicit installation consent for that artifact and physical results are pending. Off-device build and testing may proceed. Hardware-backed enrollment and native profile restriction remain separate obligations. [Compatibility procedure](docs/adapters/ANDROID_WIFI_CHECK.md)
+
+30 November — The owner explicitly approved installing the presented compatibility app in the ordinary OPPO profile. The owner reported opening it and confirmed that the iPhone lookup label matched the OPPO display following the 1.1 update. This records the physical compatibility result. Hardware-backed enrollment and management authority retain separate requirements.
