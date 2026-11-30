@@ -69,6 +69,57 @@ def play(viewer, media):
     }""", [base64.b64encode(media).decode('ascii'), CUES])
 
 
+def wait_for_video(viewer, *, finished, timeout):
+    deadline = time.monotonic() + timeout
+    while time.monotonic() < deadline:
+        seconds, ended, failed = viewer.evaluate("""() => {
+          const v = document.querySelector('video');
+          return [v.currentTime, v.ended, Boolean(v.error)];
+        }""")
+        require(not failed, 'video decoding failed')
+        if (finished and ended) or (not finished and seconds > 0.15):
+            return
+        viewer.wait_for_timeout(150)
+    raise RuntimeError('recorded playback did not reach the expected point')
+
+
+def show_pair(crm, viewer, directory, origin, workspace, media, rehearse):
+    bounds = place((crm, viewer))
+    authenticated = False
+
+    def observe(reply):
+        nonlocal authenticated
+        if not authenticated and workspace_response(reply, origin, workspace):
+            authenticated = True
+
+    crm.on('response', observe)
+    if rehearse:
+        # Only the explicit rehearsal reads the synthetic sign-in details.
+        browser_login(crm, origin, private_json(directory / 'fixture/accounts.json')['owner'])
+    else:
+        crm.goto(origin, wait_until='domcontentloaded')
+    print('Waiting for Twenty to confirm the enrolled workspace.', flush=True)
+    deadline = time.monotonic() + 300
+    while not authenticated:
+        require(time.monotonic() < deadline, 'no verified workspace sign-in within five minutes')
+        if crm.is_closed() or viewer.is_closed():
+            require(not rehearse, 'rehearsal closed before verified sign-in')
+            return
+        crm.wait_for_timeout(150)
+    crm.remove_listener('response', observe)
+    place((crm, viewer), monitor=bounds[0]['monitor'])
+    play(viewer, media)
+    wait_for_video(viewer, finished=False, timeout=10)
+    print('Twenty confirmed the workspace. Recorded security evidence is playing.', flush=True)
+    if rehearse:
+        wait_for_video(viewer, finished=True, timeout=95)
+        require(viewer.locator('#heading').inner_text() == CUES[-1][1], 'final cue missing')
+        print('Verified sign-in, playback and the final containment cue.', flush=True)
+    else:
+        while not viewer.is_closed() and not crm.is_closed():
+            viewer.wait_for_timeout(200)
+
+
 def present(rehearse=False):
     directory = ROOT / '.local/twenty-show'
     media = MEDIA.read_bytes()
@@ -85,48 +136,16 @@ def present(rehearse=False):
     with driver() as executable, sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=executable, chromium_sandbox=True, headless=False,
                                      args=['--autoplay-policy=no-user-gesture-required'])
-        crm = viewer = None
         try:
             viewer = browser.new_page(no_viewport=True)
             viewer.set_content(VIEW)
             with browser_page(browser, origin, no_viewport=True, native_assets=True) as crm:
-                bounds = place((crm, viewer))
-                authenticated = False
-
-                def observe(reply):
-                    nonlocal authenticated
-                    if not authenticated and workspace_response(reply, origin, prepared['workspace']):
-                        authenticated = True
-
-                crm.on('response', observe)
-                if rehearse:
-                    # Only the explicit rehearsal reads the synthetic sign-in details.
-                    browser_login(crm, origin, private_json(directory / 'fixture/accounts.json')['owner'])
-                else:
-                    crm.goto(origin, wait_until='domcontentloaded')
-                print('Waiting for Twenty to confirm the enrolled workspace.', flush=True)
-                deadline = time.monotonic() + 300
-                while not authenticated:
-                    require(time.monotonic() < deadline, 'no verified workspace sign-in within five minutes')
-                    if crm.is_closed() or viewer.is_closed():
-                        return
-                    crm.wait_for_timeout(150)
-                crm.remove_listener('response', observe)
-                place((crm, viewer), monitor=bounds[0]['monitor'])
-                play(viewer, media)
-                viewer.wait_for_function("document.querySelector('video').currentTime > 0.15", timeout=10000)
-                print('Twenty confirmed the workspace. Recorded security evidence is playing.', flush=True)
-                if rehearse:
-                    viewer.wait_for_function("document.querySelector('video').ended", timeout=95000)
-                    require(viewer.locator('#heading').inner_text() == CUES[-1][1], 'final cue missing')
-                    print('Verified sign-in, playback and the final containment cue.', flush=True)
-                else:
-                    while not viewer.is_closed() and not crm.is_closed():
-                        viewer.wait_for_timeout(200)
-        except Error:
-            closed_by_operator = (viewer is not None and viewer.is_closed()) or (crm is not None and crm.is_closed())
-            if rehearse or not closed_by_operator:
-                raise
+                try:
+                    show_pair(crm, viewer, directory, origin, prepared['workspace'], media, rehearse)
+                except Error:
+                    # Inspect both pages while their contexts are still open.
+                    if rehearse or not (crm.is_closed() or viewer.is_closed()):
+                        raise
         finally:
             browser.close()
 
