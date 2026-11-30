@@ -79,6 +79,19 @@ def load_incidents():
     return incidents
 
 
+def check_screen_layouts(page):
+    links = page.get_by_role('navigation', name='Main navigation').get_by_role('link')
+    for width, height in ((1920, 1080), (1440, 900), (1280, 720), (393, 851)):
+        page.set_viewport_size({'width': width, 'height': height})
+        for link in links.all():
+            link.click()
+            expect(link).to_have_attribute('aria-current', 'page')
+            expect(page.locator('main h1')).to_have_text(link.inner_text())
+            expect(page.locator('#mode-banner')).to_have_attribute('data-mode', 'HISTORICAL_REPLAY')
+            if page.evaluate('document.documentElement.scrollWidth > innerWidth'):
+                raise ValueError(f'{link.inner_text()} overflows the {width}px viewport')
+
+
 def present(directory, incidents, *, check):
     token = secrets.token_hex(32)
     account = Account('historical-viewer', hashlib.sha256(token.encode()).hexdigest(), 'viewer',
@@ -115,7 +128,8 @@ def present(directory, incidents, *, check):
                         expect(page.locator('main')).to_contain_text('Recent signed observations')
                         page.locator('nav a[data-screen="overview"]').click()
                 if check:
-                    print('Verified both signed captures and both ChakraView layouts in Chromium.')
+                    check_screen_layouts(page)
+                    print('Verified both signed captures and all ChakraView screens at four viewport sizes.')
                 else:
                     print('Showing historical system captures. Close the window to finish.', flush=True)
                     page.wait_for_event('close', timeout=0)

@@ -1,3 +1,9 @@
+> **ChakraView presentation, 30 November 2026.** The operator UI uses the
+> owner-selected Android briefing style across its nine screens. Historical
+> system and incident views retain their source labels, ring observations and
+> independent Vault. Headless Chromium exercised all nine screens at four sizes
+> and verified both pinned system captures. [Dashboard and replay checks](docs/dashboard.md).
+
 > **Status navigation, 28 November 2026.** See the [current overview](docs/project-overview.md)
 > and [consolidation status](docs/adapters/CONSOLIDATION_REPORT.md) for the merged
 > demonstrations, onboarding evidence and remaining inbound phone qualification.
