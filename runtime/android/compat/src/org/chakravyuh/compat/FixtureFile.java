@@ -40,10 +40,14 @@ final class FixtureFile {
     }
 
     static String commitment(Path directory) throws Exception {
+        return Probe.hex(MessageDigest.getInstance("SHA-256").digest(read(directory)));
+    }
+
+    static byte[] read(Path directory) throws IOException {
         Path file = directory.resolve("synthetic-resource.bin");
         if (Files.size(file) != SIZE) throw new IOException("Invalid synthetic file length");
         byte[] data = Files.readAllBytes(file);
         if (data.length != SIZE) throw new IOException("Incomplete synthetic file");
-        return Probe.hex(MessageDigest.getInstance("SHA-256").digest(data));
+        return data;
     }
 }

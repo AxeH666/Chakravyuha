@@ -53,17 +53,27 @@ final class Probe {
 
     // Called serially. Each connection handles one bounded request and then closes.
     void handle(InputStream input, OutputStream out, Consumer<String> observed) throws IOException {
+        handle(input, out, observed, null, false);
+    }
+
+    static String[] header(InputStream input) throws IOException {
         ByteArrayOutputStream header = new ByteArrayOutputStream();
         int end = 0;
         while (header.size() < 4096) {
             int b = input.read();
-            if (b < 0 || b > 126 || (b < 32 && b != 13 && b != 10 && b != 9)) return;
+            if (b < 0 || b > 126 || (b < 32 && b != 13 && b != 10 && b != 9)) return null;
             header.write(b);
             end = (end << 8) | b;
             if (end == 0x0d0a0d0a) break;
         }
-        if (end != 0x0d0a0d0a) return;
-        String[] lines = header.toString("US-ASCII").split("\\r\\n");
+        if (end != 0x0d0a0d0a) return null;
+        return header.toString("US-ASCII").split("\\r\\n");
+    }
+
+    void handle(InputStream input, OutputStream out, Consumer<String> observed, FileDemo demo, boolean reader)
+            throws IOException {
+        String[] lines = header(input);
+        if (lines == null) return;
         String[] request = lines[0].split(" ", -1);
         if (request.length != 3 || !"HTTP/1.1".equals(request[2])) {
             reply(out, "400 Bad Request", "");
@@ -82,6 +92,23 @@ final class Probe {
                     + "\",\"port\":45443,\"protocol\":\"https\",\"download\":false}";
             reply(out, "200 OK", body);
             observed.accept("Lookup " + ++lookups + " answered. Match this label on the iPhone: " + alias);
+            return;
+        }
+        if (demo != null) {
+            if (path.matches("/probe/[0-9a-f]{32}")) {
+                demo.read(path, reader, input, out, observed);
+                return;
+            }
+            if (!reader) { reply(out, "403 Forbidden", ""); return; }
+            if ("/demo-status".equals(path)) { reply(out, "200 OK", demo.status()); return; }
+            if (!path.matches("/demo-enrollment/[0-9a-f]{64}")) { reply(out, "404 Not Found", ""); return; }
+            IdentityCheck check = identityCheck;
+            if (check == null) { reply(out, "409 Conflict", ""); return; }
+            identityCheck = null;
+            try {
+                String proof = check.prove(path.substring("/demo-enrollment/".length()));
+                reply(out, "200 OK", proof);
+            } catch (Exception unavailable) { reply(out, "503 Service Unavailable", ""); }
             return;
         }
         boolean identity = path.matches("/identity/[0-9a-f]{64}");
@@ -157,7 +184,7 @@ final class Probe {
         return true;
     }
 
-    private static void reply(OutputStream out, String status, String body) throws IOException {
+    static void reply(OutputStream out, String status, String body) throws IOException {
         byte[] bytes = body.getBytes(StandardCharsets.US_ASCII);
         String header = "HTTP/1.1 " + status + "\r\nContent-Type: application/json\r\nContent-Length: "
                 + bytes.length + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n";

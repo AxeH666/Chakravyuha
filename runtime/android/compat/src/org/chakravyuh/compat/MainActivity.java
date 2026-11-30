@@ -39,7 +39,7 @@ import javax.net.ssl.SSLServerSocket;
 import javax.net.ssl.SSLSocket;
 
 public final class MainActivity extends Activity {
-    private enum Mode { WIFI, HARDWARE, FILE }
+    private enum Mode { WIFI, HARDWARE, FILE, DEMO }
     private static final String KEY = "compat-tls-p256-v1";
     private static final long WINDOW_MS = 300_000;
     private final Handler ui = new Handler(Looper.getMainLooper());
@@ -63,6 +63,7 @@ public final class MainActivity extends Activity {
         scroll.addView(layout);
         setContentView(scroll);
         details = label(layout, "Connect to your private Wi-Fi. Start a five-minute foreground check.");
+        button(layout, "Start file demo · allow main laptop only", () -> startCheck(Mode.DEMO));
         button(layout, "Start check", () -> startCheck(Mode.WIFI));
         button(layout, "Check hardware identity once", () -> startCheck(Mode.HARDWARE));
         button(layout, "Prepare private test file", () -> startCheck(Mode.FILE));
@@ -144,12 +145,24 @@ public final class MainActivity extends Activity {
             if (keys.containsAlias(HardwareProof.ALIAS)) keys.deleteEntry(HardwareProof.ALIAS);
             requireLive(run, network, expires);
             Path directory = getNoBackupFilesDir().toPath();
-            String commitment = mode == Mode.FILE ? FixtureFile.prepare(directory) : null;
+            FileDemoTrust config = null;
+            if (mode == Mode.DEMO) {
+                try (java.io.InputStream in = getAssets().open("demo.properties")) {
+                    config = new FileDemoTrust(in);
+                }
+                if (!config.tls.equals(pin) || !config.installation.equals(InstallationProof.keyDigest(keys))
+                        || !config.file.equals(FixtureFile.commitment(directory))) {
+                    throw new IOException("Installation or file does not match this demo");
+                }
+            }
+            FileDemo demo = config == null ? null : new FileDemo(config, directory,
+                    () -> requireLive(run, network, expires), SystemClock::elapsedRealtime);
+            String commitment = mode == Mode.FILE ? FixtureFile.prepare(directory) : config == null ? null : config.file;
             Probe.IdentityCheck action = null;
             if (mode != Mode.WIFI) {
                 action = nonce -> {
                     requireLive(run, network, expires);
-                    String proof = mode == Mode.FILE
+                    String proof = mode == Mode.FILE || mode == Mode.DEMO
                             ? InstallationProof.create(keys, directory, nonce, pin, commitment)
                             : HardwareProof.create(keys, nonce, pin);
                     requireLive(run, network, expires);
@@ -160,9 +173,10 @@ public final class MainActivity extends Activity {
             ListenerKey listenerKey = new ListenerKey((PrivateKey) keys.getKey(KEY, null),
                     (X509Certificate) keys.getCertificate(KEY));
             SSLContext tls = SSLContext.getInstance("TLS");
-            tls.init(new KeyManager[]{listenerKey}, null, null);
+            tls.init(new KeyManager[]{listenerKey}, config == null ? null : new javax.net.ssl.TrustManager[]{config}, null);
             try (SSLServerSocket listener = (SSLServerSocket) tls.getServerSocketFactory().createServerSocket()) {
                 listener.setEnabledProtocols(new String[]{"TLSv1.3", "TLSv1.2"});
+                if (config != null) listener.setWantClientAuth(true);
                 listener.setReuseAddress(true);
                 synchronized (this) {
                     if (generation != run) return;
@@ -173,8 +187,8 @@ public final class MainActivity extends Activity {
                     details.setText("Private Wi-Fi address: " + address.getHostAddress()
                             + "\nPort: 45443\nTLS certificate SHA-256:\n" + pin
                             + (commitment == null ? "" : "\nPrivate file: 4096 bytes\nSHA-256: " + commitment));
-                    pairingCode = probe.token;
-                    reveal.setEnabled(true);
+                    pairingCode = mode == Mode.DEMO ? null : probe.token;
+                    reveal.setEnabled(pairingCode != null);
                 });
                 while (generation == run && network.equals(networkManager.getActiveNetwork())
                         && SystemClock.elapsedRealtime() < expires) {
@@ -185,8 +199,9 @@ public final class MainActivity extends Activity {
                         }
                         client.setSoTimeout(2500);
                         client.startHandshake();
+                        boolean reader = config != null && config.isReader(client.getSession());
                         probe.handle(new java.io.BufferedInputStream(client.getInputStream()), client.getOutputStream(),
-                                msg -> post(run, () -> (msg.startsWith("Lookup") ? iphone : laptop).setText(msg)));
+                                msg -> post(run, () -> (msg.startsWith("Lookup") ? iphone : laptop).setText(msg)), demo, reader);
                     } catch (IOException failedPeer) {
                         if (listener.isClosed()) break;
                     } finally {

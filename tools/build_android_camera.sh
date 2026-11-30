@@ -30,7 +30,13 @@ mapfile -t packages < <(rg --files "$source_root/src" -g '*.java' | sort)
 "$JAVA_HOME/bin/javac" --release 11 -classpath "$platform" -d "$destination/classes" "${packages[@]}"
 "$JAVA_HOME/bin/jar" --create --file "$destination/classes.jar" -C "$destination/classes" .
 "$build_tools/d8" --lib "$platform" --min-api 30 --output "$destination/dex" "$destination/classes.jar"
-"$build_tools/aapt2" link -I "$platform" --manifest "$source_root/AndroidManifest.xml" \
+assets=()
+if [[ "$component" == compat && -n "${CHAKRA_ANDROID_DEMO_CONFIG:-}" ]]; then
+    mkdir -m 700 "$destination/public-assets"
+    cp -- "$CHAKRA_ANDROID_DEMO_CONFIG" "$destination/public-assets/demo.properties"
+    assets=(-A "$destination/public-assets")
+fi
+"$build_tools/aapt2" link "${assets[@]}" -I "$platform" --manifest "$source_root/AndroidManifest.xml" \
     -o "$destination/camera-unsigned.apk"
 "$JAVA_HOME/bin/jar" --update --file "$destination/camera-unsigned.apk" -C "$destination/dex" classes.dex
 LD_LIBRARY_PATH="$build_tools/lib64" \
