@@ -54,3 +54,5 @@ On the prepared Windows demonstration host, run `.venv/bin/python -m chakravyuh.
 ## Live CRM requests and live seven-layer radar
 
 On the prepared Windows host run `.venv/bin/python -m chakravyuh.live_protection_show`. Sign in to Twenty on the left. ChakraView shows a separately authorized CRM worker incident and the seven-layer Juice Shop radar on the right. Expand the Twenty summary to inspect the current requests. The presenter checks the enrolled workspace and both visible Company links, then performs the two workers’ real requests. Its separate software containment trial uses the existing deterministic policy, simulated operator signature, and native verification. No audio or movie is loaded. Unobserved layers remain unknown. The CRM Companies list is the live presenter surface in this layout. The container stop belongs to the isolated Juice Shop case. Closing during a trial allows its owned fixture cleanup to finish. Use `--rehearse` to perform the same two live tests with automated synthetic sign-in.
+
+Use `--auto-sign-in` to enter the prepared synthetic presenter credentials automatically and leave both windows open after the live results.

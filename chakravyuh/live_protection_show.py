@@ -26,7 +26,7 @@ from tools.twenty_task_lab import exercise, inspected_origin
 from tools.twenty_windows_desktop import place
 
 
-def sign_in(crm, dashboard, directory, origin, prepared, rehearse):
+def sign_in(crm, dashboard, directory, origin, prepared, automatic, rehearse):
     confirmed = False
 
     def observe(reply):
@@ -36,11 +36,12 @@ def sign_in(crm, dashboard, directory, origin, prepared, rehearse):
 
     crm.on('response', observe)
     try:
-        if rehearse:
+        if automatic:
             browser_login(crm, origin, private_json(directory / 'fixture/accounts.json')['owner'])
         else:
             crm.goto(origin, wait_until='domcontentloaded')
-        print('Twenty CRM and the seven-layer dashboard are open. Sign in on the left.', flush=True)
+        print('Waiting for Twenty to confirm the presenter workspace.' if automatic else
+              'Twenty CRM and the seven-layer dashboard are open. Sign in on the left.', flush=True)
         deadline = time.monotonic() + 600
         while not confirmed:
             if dashboard.is_closed() or crm.is_closed():
@@ -59,7 +60,7 @@ def sign_in(crm, dashboard, directory, origin, prepared, rehearse):
     return True
 
 
-def present(directory, rehearse):
+def present(directory, rehearse, automatic=False):
     enrollment = private_json(directory / 'fixture/enrollment.json')
     prepared = private_json(directory / 'prepared.json')
     origin = enrollment['deployment']['origin']
@@ -92,7 +93,7 @@ def present(directory, rehearse):
         expect(page.locator('#crm-requests')).to_be_visible(timeout=15000)
         with browser_page(page.context.browser, origin, no_viewport=True, native_assets=True) as crm:
             place((crm, page))
-            if not sign_in(crm, page, directory, origin, prepared, rehearse):
+            if not sign_in(crm, page, directory, origin, prepared, automatic or rehearse, rehearse):
                 return
             print('Workspace and both Company links verified. Starting real CRM requests.', flush=True)
             closing, delivery = threading.Event(), threading.Event()
@@ -174,13 +175,14 @@ def present(directory, rehearse):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--rehearse', action='store_true', help='use the synthetic owner for a fresh live test')
+    parser.add_argument('--auto-sign-in', action='store_true', help='sign in with the synthetic presenter and keep the live display open')
     args = parser.parse_args()
     os.umask(0o077)
     directory = ROOT / '.local/twenty-show'
     descriptor = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
     try:
         flock(descriptor, LOCK_EX | LOCK_NB)
-        present(directory, args.rehearse)
+        present(directory, args.rehearse, args.auto_sign_in)
     finally:
         os.close(descriptor)
 
