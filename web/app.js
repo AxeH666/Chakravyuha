@@ -146,6 +146,23 @@ async function refresh(automatic=false) {
     inventoryLoaded=true;
     if (!incident) throw new Error('No incident is granted to this account');
     const next=await request(root()+'view');if(epoch!==refreshEpoch)return;const result=await request(root()+'actions');if(epoch!==refreshEpoch)return;
+    // The split presenter grants the radar incident and the CRM worker incident separately.
+    const workers = location.hash.startsWith('#seven-layer?')
+      ? new URLSearchParams(location.hash.split('?')[1]).get('workers') : null;
+    if(next.radar && workers && /^[0-9a-f]{32}$/.test(workers) && grantedIncidents.includes(workers)){
+      try {
+        const other=await request('/api/incidents/'+workers+'/view');
+        if(epoch!==refreshEpoch)return;
+        if(other.presentation_kind==='twenty_live_workers' && other.demo_profile===true
+           && other.incident_id===workers && other.display_system_id===workers
+           && ['TWENTY_TASK_WAITING','TWENTY_TASK_ACTIVITY','TWENTY_TASK_VERIFIED','WORKER_FAILED'].includes(other.mode)){
+          next.twentyActivity=other;
+        }
+      } catch(error) {
+        if(epoch!==refreshEpoch)return;
+        next.twentyActivity={mode:'SOURCE_UNAVAILABLE'};
+      }
+    }
     const selectedSystem = $('#system').value;
     if ((next.adapter?.registration?.system_id || (next.demo_profile ? next.display_system_id : '') || '') !== selectedSystem)
       throw new Error('Evidence does not match the selected registration');
@@ -631,6 +648,10 @@ function radarPanel(){
 function render(){
   const screen=location.hash.slice(1).split('?')[0]||'overview',active=Object.hasOwn(screens,screen)?screen:'overview',main=$('#main');
   const previousChoice=$('#scenario-choice');
+  const previousWorkers=$('#crm-requests');
+  const sameWorkers=previousWorkers && view?.twentyActivity?.incident_id
+    && previousWorkers.dataset.radar===incident && previousWorkers.dataset.worker===view.twentyActivity.incident_id;
+  const openWorkerSlots=sameWorkers ? new Set([...previousWorkers.querySelectorAll('details[open]')].map(row=>row.dataset.crmSlot)) : new Set();
   main.replaceChildren();
   document.querySelectorAll('nav a').forEach(a=>a.toggleAttribute('aria-current',false));$(`nav a[data-screen="${active}"]`).setAttribute('aria-current','page');
   const registration=view?.adapter?.registration;
@@ -675,7 +696,25 @@ function render(){
     const cards=el('div','cards');cards.append(metric('Signed source records',Object.values(view.evidence_counts).reduce((a,b)=>a+b,0),'Historical records in the selected snapshot','observed'),metric('Recorded verifications',view.adapter?view.adapter.verified_outcomes.length:actions.filter(a=>a.state==='verified').length,'Reconcile before relying on current state','observed'),metric('Out-of-scope record bytes',view.exposure.status==='OBSERVED'?view.exposure.out_of_scope_bytes:'Unknown','Parsed record fields only; not whole-response disclosure proof'),metric('Live provider',view.analysis_mode==='LIVE_PROVIDER'?'Recorded live call':view.analysis_mode==='LIVE_UNVERIFIED'?'Live attempt unverified':view.analysis_mode==='OFFLINE_FIXTURE'?'Offline fixture':'Not tested','Full live-model acceptance remains NOT TESTED',view.analysis_mode==='LIVE_PROVIDER'?'observed':'unknown'));main.append(cards);
     const grid=el('div','grid'),a=panel('Layer map','Selected incident'),b=panel('Layer evidence');a.append(chakra());b.append(layerList());grid.append(a,b);main.append(grid);const events=panel('Recent signed observations','LATEST 35 SHOWN');events.append(timeline());main.append(events);if(view.adapter)main.append(adapterPanel(true));
   }else if(active==='seven-layer'){
-    const grid=el('div','grid'),a=panel('Layer map','Selected incident'),b=panel('Layer evidence');a.append(chakra());b.append(layerList(),note('Observed means signed evidence exists. It is not a guarantee that a control is currently enforcing.'));grid.append(a,b);main.append(grid);if(view.radar)main.append(radarPanel());main.append(proofPanel(),outcomesPanel());
+    if(view.twentyActivity){
+      const activity=view.twentyActivity;
+      const box=el('details','action');box.id='crm-requests';
+      box.dataset.radar=incident;box.dataset.worker=activity.incident_id || '';
+      box.open=Boolean(sameWorkers && previousWorkers.open);
+      const rows=activity.relationships?.timeline || [];
+      const states={TWENTY_TASK_WAITING:'Waiting for the first verified CRM read',TWENTY_TASK_ACTIVITY:'Live task observations',TWENTY_TASK_VERIFIED:'Four requests verified',WORKER_FAILED:'CRM exercise failed',SOURCE_UNAVAILABLE:'CRM evidence unavailable'};
+      const result=rows.length ? rows.map(row=>row.status).join(' → ') : (states[activity.mode] || 'Unknown');
+      box.append(el('summary','','Twenty CRM · '+result),note('Worker requests · separate from the Juice Shop radar'));
+      if(activity.mode==='WORKER_FAILED' && rows.length)box.append(note('CRM exercise failed'));
+      for(const row of rows){
+        const label=row.task+' · '+row.resource+' · HTTP '+row.status;
+        const details=el('details','action');details.dataset.crmSlot=row.slot;details.open=openWorkerSlots.has(String(row.slot));
+        details.append(el('summary','',label),el('pre','',JSON.stringify(activity.relationships.receipts[row.correlation],null,2)));
+        box.append(details);
+      }
+      main.append(box);
+    }
+    const grid=el('div','grid'),a=panel(view.twentyActivity?'Juice Shop · seven-layer containment':'Layer map','Selected incident'),b=panel('Layer evidence');a.append(chakra());b.append(layerList(),note('Observed means signed evidence exists. It is not a guarantee that a control is currently enforcing.'));grid.append(a,b);main.append(grid);if(view.radar)main.append(radarPanel());main.append(proofPanel(),outcomesPanel());
   }else if(active==='rotating-world'){
     main.append(note('Route bindings are independently verified and session state is checked separately. Rotation does not move a real shell or change protected business datasets.'));
     const grid=el('div','world-grid');for(const w of view.worlds){const card=panel('World '+(w.sandbox_label||'unavailable'),w.family_alias);card.append(pill(w.state,w.state==='active'?'observed':'unknown'),dataList({'World version':w.world_version,'Credential version':w.credential_version,'Route version':w.route_version,'Seed':w.decoy_seed,'Sandbox':w.sandbox_instance_id,'Session state':w.session_state,'Peer health':w.health,'Observed at':timestamp(w.observed_at_ns)}));grid.append(card);}main.append(grid.childNodes.length?grid:empty('No verified route binding in this incident.'));
