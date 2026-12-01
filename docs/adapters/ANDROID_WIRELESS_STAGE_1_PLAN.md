@@ -4,7 +4,7 @@
 
 ## Six-stage progress
 
-This is the authoritative six-stage progress record. The [v1.1 amendment](../../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs order. The owner approved continuous execution of the [1 December reconciliation](../product-consolidation-execution-plan-2026-12-01.md). Presentation PR #188 merged at `81fa048` after independent review of `313b6cc`; PR #185 remains open on hold with its failed heading rehearsal. Component 1.1 now has an off-device named-client candidate pending independent review, installation consent and physical qualification. The tested phone source is identified separately below. Update each row with its tested source, evidence, remaining requirements, blockers and next action after review.
+This is the authoritative six-stage progress record. The [v1.1 amendment](../../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs order. The owner approved continuous execution of the [1 December reconciliation](../product-consolidation-execution-plan-2026-12-01.md). Presentation PR #188 merged at `81fa048` after independent review of `313b6cc`; PR #185 remains open on hold with its failed heading rehearsal. Component 1.1 has a signed off-device candidate in draft PR #189, with independent source review and 18 JVM TLS/registration tests passed. Installation consent and physical qualification are pending. The PR thread records the final reviewed source. The tested phone source is identified separately below. Update each row with its tested source, evidence, remaining requirements, blockers and next action after review.
 
 | Stage | Status | Tested source and evidence | Remaining requirement, blocker and next action |
 |---|---|---|---|
