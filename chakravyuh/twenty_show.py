@@ -53,17 +53,19 @@ def open_companies(crm, directory):
 
     crm.on('response', current_user)
     browser_login(crm, origin, private_json(fixture / 'accounts.json')['owner'])
-    stage = wait_for_onboarding_page(crm)
+    stage = wait_for_onboarding_page(crm, accept_home=True)
     if stage == '/create/profile':
         complete_profile(crm, 'CRM Presenter')
         crm.wait_for_url(lambda u: urlsplit(u).path != '/create/profile', wait_until='domcontentloaded')
         crm.reload(wait_until='domcontentloaded')
-        stage = wait_for_onboarding_page(crm)
+        stage = wait_for_onboarding_page(crm, accept_home=True)
     if stage == '/invite-team':
         status, errors, body = skip_invites(crm)
         require(
             status == 200 and not errors and data_record(body, 'sendInvitations'), 'presenter onboarding'
         )
+    if stage == '/home':
+        crm.goto(origin + '/objects/companies', wait_until='domcontentloaded')
     for company in prepared['companies'].values():
         link = crm.get_by_role('link', name=company['name'], exact=True)
         target = urlsplit(link.get_attribute('href'))
