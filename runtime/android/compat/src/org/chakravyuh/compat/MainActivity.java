@@ -199,9 +199,9 @@ public final class MainActivity extends Activity {
                         }
                         client.setSoTimeout(2500);
                         client.startHandshake();
-                        boolean reader = config != null && config.isReader(client.getSession());
+                        String caller = config == null ? "anonymous" : config.client(client.getSession());
                         probe.handle(new java.io.BufferedInputStream(client.getInputStream()), client.getOutputStream(),
-                                msg -> post(run, () -> (msg.startsWith("Lookup") ? iphone : laptop).setText(msg)), demo, reader);
+                                msg -> post(run, () -> (msg.startsWith("Lookup") ? iphone : laptop).setText(msg)), demo, caller);
                     } catch (IOException failedPeer) {
                         if (listener.isClosed()) break;
                     } finally {

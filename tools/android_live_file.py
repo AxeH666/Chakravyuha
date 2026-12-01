@@ -30,17 +30,19 @@ from tools.android_wifi_check import private_address
 DOMAIN = b"CHAKRAVYUH-ANDROID-FILE-READ-v1\0"
 
 
-def material(root, binding):
+def material(root, binding, *, named_client=False):
     """Produce separate reader and live-policy keys. Only public material enters the APK."""
     root.mkdir(mode=0o700)
-    for role in ("reader", "policy"):
+    certificates = {}
+    roles = ("reader", "policy", "iphone") if named_client else ("reader", "policy")
+    for role in roles:
         directory = root / role
         directory.mkdir(mode=0o700)
         key = ec.generate_private_key(ec.SECP256R1())
         write_private(directory / "key.pem", key.private_bytes(serialization.Encoding.PEM,
                       serialization.PrivateFormat.PKCS8, serialization.NoEncryption()))
-        if role == "reader":
-            name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "CHAKRAVYUH main laptop file reader")])
+        if role != "policy":
+            name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "CHAKRAVYUH " + role + " file client")])
             now = datetime.now(timezone.utc)
             cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
                     .serial_number(x509.random_serial_number()).not_valid_before(now - timedelta(minutes=5))
@@ -48,12 +50,16 @@ def material(root, binding):
                     .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.CLIENT_AUTH]), critical=True)
                     .sign(key, hashes.SHA256()))
             write_private(directory / "cert.pem", cert.public_bytes(serialization.Encoding.PEM))
+            certificates[role] = base64.b64encode(cert.public_bytes(serialization.Encoding.DER)).decode()
         else:
             authority = key.public_key().public_bytes(serialization.Encoding.DER,
                                                       serialization.PublicFormat.SubjectPublicKeyInfo)
     config = dict(binding=digest(binding), file=binding["file_sha256"], installation=binding["installation_key_sha256"],
-                  tls=binding["tls_sha256"], reader=base64.b64encode(cert.public_bytes(serialization.Encoding.DER)).decode(),
+                  tls=binding["tls_sha256"], reader=certificates["reader"],
                   authority=base64.b64encode(authority).decode())
+    if named_client:
+        config["iphone"] = certificates["iphone"]
+        config["policy_revision"] = digest(dict(schema="android-named-client-denial-v1", **config))
     write_private(root / "demo.properties", "".join(f"{k}={v}\n" for k,v in config.items()).encode("ascii"))
 
 
@@ -75,7 +81,11 @@ class FileRun:
     def __init__(self, args, binding):
         self.args = args
         self.binding = binding
-        self.material = _private(args.fixture / "file-demo", directory=True)
+        self.material = _private(args.fixture / ("file-demo-named" if args.named_client else "file-demo"), directory=True)
+        self.expected_policy = None
+        if args.named_client:
+            config = dict(line.split('=', 1) for line in (self.material / 'demo.properties').read_text().splitlines())
+            self.expected_policy = config['policy_revision']
         self.owner = ed25519.Ed25519PublicKey.from_public_bytes(_private(args.fixture / "owner.pub").read_bytes())
         self.path = args.fixture / 'registry.sqlite'
         self.authority = serialization.load_pem_private_key(_private(self.material / 'policy/key.pem').read_bytes(), None)
@@ -117,6 +127,8 @@ class FileRun:
         status = json.loads(self.get("status", "/demo-status"))
         if status["binding"] != digest(self.binding) or not re.fullmatch("[a-f0-9]{32}", status["session"]):
             raise ValueError("OPPO demo binding mismatch")
+        if self.expected_policy is not None and status.get('policy_revision') != self.expected_policy:
+            raise ValueError("OPPO named-client policy mismatch")
         return status
 
     def enrolled(self):
@@ -193,13 +205,15 @@ class FileRun:
             raise ValueError('Start a fresh enrollment after a session change')
         # Only the named laptop reader is permitted during the physically armed session.
         self.read()
-        self.log('ready_for_iphone', instruction='Run the existing chakra.pyz on the iphone')
+        self.log('ready_for_iphone', instruction='Run the prepared named iPhone archive' if self.args.named_client
+                 else 'Run the existing chakra.pyz on the iphone')
         end = time.monotonic() + self.args.wait_seconds
         while time.monotonic() < end:
             status = self.status()
             if status['session'] != initial['session']:
                 raise ValueError("OPPO demo session changed")
-            if status['anonymous_denials'] >= baseline['anonymous_denials'] + 3:
+            counter = 'iphone_denials' if self.args.named_client else 'anonymous_denials'
+            if status[counter] >= baseline[counter] + 3:
                 self.log('oppo_observed_file_denials', **status)
                 self.read()
                 self.log('laptop_checks_finished', iphone_external_receipt='pending owner observation')
@@ -212,8 +226,10 @@ def main():
     args = argparse.ArgumentParser(description=__doc__)
     args.add_argument('fixture', type=Path)
     sub = args.add_subparsers(dest='action', required=True)
-    sub.add_parser('prepare')
+    prepare = sub.add_parser('prepare')
+    prepare.add_argument('--named-client', action='store_true')
     run = sub.add_parser('run')
+    run.add_argument('--named-client', action='store_true')
     run.add_argument('--address', type=private_address, required=True)
     run.add_argument('--verifier', type=Path, required=True)
     run.add_argument('--windows-python', type=Path, required=True)
@@ -222,7 +238,7 @@ def main():
     root = _private(options.fixture, directory=True)
     binding = json.loads(_private(root / 'binding.json').read_bytes())
     if options.action == 'prepare':
-        material(root / 'file-demo', binding)
+        material(root / ("file-demo-named" if options.named_client else "file-demo"), binding, named_client=options.named_client)
     else:
         session = FileRun(options, binding)
         try:
