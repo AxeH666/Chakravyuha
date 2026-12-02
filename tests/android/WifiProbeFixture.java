@@ -38,8 +38,8 @@ public final class WifiProbeFixture {
                 try (SSLSocket socket = (SSLSocket) listener.accept()) {
                     socket.setSoTimeout(1500);
                     socket.startHandshake();
-                    boolean reader = config != null && config.isReader(socket.getSession());
-                    probe.handle(new BufferedInputStream(socket.getInputStream()), socket.getOutputStream(), message -> {}, demo, reader);
+                    String caller = config == null ? "anonymous" : config.client(socket.getSession());
+                    probe.handle(new BufferedInputStream(socket.getInputStream()), socket.getOutputStream(), message -> {}, demo, caller);
                 } catch (java.io.IOException closed) { }
             }
         }

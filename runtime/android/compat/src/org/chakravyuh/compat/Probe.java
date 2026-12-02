@@ -53,7 +53,7 @@ final class Probe {
 
     // Called serially. Each connection handles one bounded request and then closes.
     void handle(InputStream input, OutputStream out, Consumer<String> observed) throws IOException {
-        handle(input, out, observed, null, false);
+        handle(input, out, observed, null, "anonymous");
     }
 
     static String[] header(InputStream input) throws IOException {
@@ -70,7 +70,7 @@ final class Probe {
         return header.toString("US-ASCII").split("\\r\\n");
     }
 
-    void handle(InputStream input, OutputStream out, Consumer<String> observed, FileDemo demo, boolean reader)
+    void handle(InputStream input, OutputStream out, Consumer<String> observed, FileDemo demo, String client)
             throws IOException {
         String[] lines = header(input);
         if (lines == null) return;
@@ -96,10 +96,10 @@ final class Probe {
         }
         if (demo != null) {
             if (path.matches("/probe/[0-9a-f]{32}")) {
-                demo.read(path, reader, input, out, observed);
+                demo.read(path, client, input, out, observed);
                 return;
             }
-            if (!reader) { reply(out, "403 Forbidden", ""); return; }
+            if (!"main-laptop".equals(client)) { reply(out, "403 Forbidden", ""); return; }
             if ("/demo-status".equals(path)) { reply(out, "200 OK", demo.status()); return; }
             if (!path.matches("/demo-enrollment/[0-9a-f]{64}")) { reply(out, "404 Not Found", ""); return; }
             IdentityCheck check = identityCheck;

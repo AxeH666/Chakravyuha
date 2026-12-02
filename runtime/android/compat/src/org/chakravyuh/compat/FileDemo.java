@@ -18,7 +18,8 @@ final class FileDemo {
     private final Live live;
     private final LongSupplier elapsed;
     private final String session = Probe.randomHex(16);
-    private int denied, anonymousDenials, reads;
+    private int denied, anonymousDenials, iphoneDenials, reads;
+    private String lastDeniedPath = "", lastDeniedClient = "";
 
     FileDemo(FileDemoTrust trust, Path directory, Live live, LongSupplier elapsed) {
         this.trust = trust;
@@ -29,7 +30,9 @@ final class FileDemo {
 
     String status() {
         return "{\"session\":\"" + session + "\",\"binding\":\"" + trust.binding
-                + "\",\"reads\":" + reads + ",\"denials\":" + denied + ",\"anonymous_denials\":" + anonymousDenials + "}";
+                + "\",\"policy_revision\":\"" + trust.policyRevision
+                + "\",\"iphone_denials\":" + iphoneDenials + ",\"last_denied_client\":\"" + lastDeniedClient
+                + "\",\"last_denied_path\":\"" + lastDeniedPath + "\",\"reads\":" + reads + ",\"denials\":" + denied + ",\"anonymous_denials\":" + anonymousDenials + "}";
     }
 
     private void deny(OutputStream out, Consumer<String> observed) throws IOException {
@@ -40,10 +43,17 @@ final class FileDemo {
 
     // One TLS session, one phone-generated challenge, one decision for one read.
     // The private bytes are opened only after reader authentication and live policy.
-    void read(String path, boolean reader, InputStream input, OutputStream out, Consumer<String> observed)
+    void read(String path, String client, InputStream input, OutputStream out, Consumer<String> observed)
             throws IOException {
         live.check();
-        if (!reader) { anonymousDenials++; deny(out, observed); return; }
+        if (!"main-laptop".equals(client)) {
+            lastDeniedPath = path;
+            lastDeniedClient = client;
+            if ("iphone".equals(client)) iphoneDenials++;
+            else anonymousDenials++;
+            deny(out, observed);
+            return;
+        }
         String challenge = Probe.randomHex(32);
         long start = elapsed.getAsLong();
         String first = "HTTP/1.1 401 Unauthorized\r\nWWW-Authenticate: Chakra\r\nContent-Length: 64\r\n"

@@ -170,6 +170,92 @@ class WirelessCompatibilityTest(unittest.TestCase):
             finally:
                 armed.kill()
 
+    def test_named_iphone_is_distinct_ungranted_and_cannot_read_laptop_status(self):
+        import hashlib
+        import socket
+        import ssl
+        import base64
+        from cryptography.hazmat.primitives import hashes, serialization
+        from cryptography.hazmat.primitives.asymmetric import ec
+        from tools.android_live_file import material, DOMAIN
+        from chakravyuh.evidence import digest
+        from tools.android_file_wire import request, response
+        from tools.prepare_iphone_file_check import prepare as prepare_named
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = os.urandom(4096)
+            (root / 'synthetic-resource.bin').write_bytes(data)
+            binding = dict(file_sha256=hashlib.sha256(data).hexdigest(), installation_key_sha256='a'*64,
+                           tls_sha256=self.pin)
+            cfg = root / 'named'
+            material(cfg, binding, named_client=True)
+            authority = serialization.load_pem_private_key((cfg/'policy/key.pem').read_bytes(), None)
+            config = dict(line.split('=', 1) for line in (cfg/'demo.properties').read_text().splitlines())
+            self.assertNotEqual(config['reader'], config['iphone'])
+            archive = root / 'named.pyz'
+            prepare_named(archive, cfg, '192.168.1.7')
+            with zipfile.ZipFile(archive) as bundle:
+                self.assertEqual((cfg/'iphone/key.pem').read_bytes(), bundle.read('key.pem'))
+                self.assertNotIn((cfg/'reader/key.pem').read_bytes(), archive.read_bytes())
+                self.assertNotIn((cfg/'policy/key.pem').read_bytes(), archive.read_bytes())
+            with subprocess.Popen(self.launch + ['demo', cfg/'demo.properties', root], stdout=subprocess.PIPE,
+                                  text=True) as fixture:
+                try:
+                    port, _, _ = fixture.stdout.readline().split()
+                    def get(role, route, *, read=False):
+                        context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                        context.check_hostname = False
+                        context.verify_mode = ssl.CERT_NONE
+                        context.load_cert_chain(cfg/role/'cert.pem', cfg/role/'key.pem')
+                        with socket.create_connection(('127.0.0.1', int(port)), timeout=4) as raw:
+                            with context.wrap_socket(raw, server_hostname='localhost') as peer:
+                                self.assertEqual(self.pin, check.fingerprint(peer))
+                                request(peer, 'localhost', route)
+                                if read:
+                                    status, challenge = response(peer, 64)
+                                    self.assertEqual(401, status)
+                                    revision = '2'*64
+                                    message = '|'.join([digest(binding), revision, route, challenge.decode()]).encode()
+                                    signature = authority.sign(DOMAIN + message, ec.ECDSA(hashes.SHA256()))
+                                    request(peer, 'localhost', route, revision + '.' + base64.b64encode(signature).decode())
+                                return response(peer, 4096, terminal=True)
+                    route = '/probe/' + '1'*32
+                    self.assertEqual((200, data), get('reader', route, read=True))
+                    self.assertEqual((403, b''), get('iphone', route))
+                    self.assertEqual((403, b''), get('iphone', '/demo-status'))
+                    status, body = get('reader', '/demo-status')
+                    self.assertEqual(200, status)
+                    observed = json.loads(body)
+                    self.assertEqual('iphone', observed['last_denied_client'])
+                    self.assertEqual(route, observed['last_denied_path'])
+                    self.assertEqual(config['policy_revision'], observed['policy_revision'])
+                    self.assertEqual(1, observed['iphone_denials'])
+                    self.assertEqual(0, observed['anonymous_denials'])
+                    self.assertEqual((403, b''), self.exchange('GET', route, port=int(port)))
+                    self.assertEqual(1, json.loads(get('reader', '/demo-status')[1])['anonymous_denials'])
+                    import io
+                    from tools import iphone_file_entry
+                    with patch.object(iphone_file_entry, 'private_address', return_value='127.0.0.1'):
+                        with patch('builtins.print', wraps=print):
+                            log = io.StringIO()
+                            self.assertTrue(iphone_file_entry.run(dict(address='127.0.0.1', pin=self.pin,
+                                binding=config['binding'], policy_revision=config['policy_revision']),
+                                cfg/'iphone/cert.pem', cfg/'iphone/key.pem', log, port=int(port)))
+                    rows = [json.loads(line) for line in log.getvalue().splitlines()]
+                    observed = json.loads(get('reader', '/demo-status')[1])
+                    self.assertEqual(rows[-1]['path'], observed['last_denied_path'])
+                    self.assertEqual(4, observed['iphone_denials'])
+                    self.assertEqual((200, data), get('reader', route, read=True))
+                    foreign = cfg/'unknown'
+                    material(foreign, binding)
+                    with self.assertRaises((ssl.SSLError, ConnectionError, OSError)):
+                        get('unknown/reader', route)
+                    self.assertEqual(3, len(rows))
+                    self.assertTrue(all(row['status'] == 403 and row['response_bytes'] == 0 for row in rows))
+                finally:
+                    fixture.kill()
+
     def test_actual_file_read_and_empty_denial_on_same_route(self):
         import base64
         import hashlib
