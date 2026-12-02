@@ -1,0 +1,154 @@
+{
+  "schema": "android-named-client-checkpoint-v1",
+  "date": "2026-12-02",
+  "component": "1.1",
+  "result": "PASS",
+  "tested_source": "2de89a1a811f1121256d6a12978e2f572b754031",
+  "scope": "One physical OPPO foreground session, three named ungranted iPhone reads and two exact laptop controls.",
+  "runtime": {
+    "package": "org.chakravyuh.compat",
+    "candidate_version": "1.5 (6)",
+    "apk_sha256": "776877422089a70293a53862a7eff1d034679c20dde4597be85ea07fe5588fc9",
+    "binding_sha256": "98faf5279566fcf5871076d076862e8dcd27bcda18b156939dbe2a708d02e06d",
+    "policy_revision": "1c70174435d039aa176eae5905dc15990de0dcab74c3aab21887618295ee5360",
+    "installation_reverified": true
+  },
+  "evidence": {
+    "iphone_receipt_sha256": "e959ef5fe3fbb08dcb4c8d093258bb6b227d928971222ca2f2e6fc1512e8b573",
+    "laptop_journal_sha256": "6a2b0d9b8c7a1a3ac534bf80ae04d07302118e437cef8c04db61c1f5436b8017",
+    "custody": "Owner-local raw receipt export over USB; laptop validates pinned phone TLS and installation proof. Raw journals are locally retained; independent off-host custody is not qualified."
+  },
+  "iphone": [
+    {
+      "slot": 1,
+      "client": "iphone",
+      "path": "/probe/c78a6948fa4c969b2a43d31ef465c033",
+      "binding": "98faf5279566fcf5871076d076862e8dcd27bcda18b156939dbe2a708d02e06d",
+      "policy_revision": "1c70174435d039aa176eae5905dc15990de0dcab74c3aab21887618295ee5360",
+      "utc": "2026-12-02T06:14:08.620961+00:00",
+      "status": 403,
+      "response_bytes": 0,
+      "passed": true
+    },
+    {
+      "slot": 2,
+      "client": "iphone",
+      "path": "/probe/f8e4222e2dbab8666611d821e640e169",
+      "binding": "98faf5279566fcf5871076d076862e8dcd27bcda18b156939dbe2a708d02e06d",
+      "policy_revision": "1c70174435d039aa176eae5905dc15990de0dcab74c3aab21887618295ee5360",
+      "utc": "2026-12-02T06:14:08.736041+00:00",
+      "status": 403,
+      "response_bytes": 0,
+      "passed": true
+    },
+    {
+      "slot": 3,
+      "client": "iphone",
+      "path": "/probe/d72f0ef1bc9479306ef6e3cdc6fcec7d",
+      "binding": "98faf5279566fcf5871076d076862e8dcd27bcda18b156939dbe2a708d02e06d",
+      "policy_revision": "1c70174435d039aa176eae5905dc15990de0dcab74c3aab21887618295ee5360",
+      "utc": "2026-12-02T06:14:08.836981+00:00",
+      "status": 403,
+      "response_bytes": 0,
+      "passed": true
+    }
+  ],
+  "phone": {
+    "session": "cc8ba9fc87723dec768c4a474cfb5413",
+    "named_denials_before": 0,
+    "named_denials_after": 3,
+    "anonymous_denials": 0,
+    "last_denied_path": "/probe/d72f0ef1bc9479306ef6e3cdc6fcec7d"
+  },
+  "laptop": [
+    {
+      "utc": "2026-12-02T06:13:55.411200+00:00",
+      "status": 200,
+      "response_bytes": 4096,
+      "sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36"
+    },
+    {
+      "utc": "2026-12-02T06:14:09.191975+00:00",
+      "status": 200,
+      "response_bytes": 4096,
+      "sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36"
+    }
+  ],
+  "correlation": {
+    "individually_matched_paths": 1,
+    "phone_counter_delta": 3,
+    "external_empty_denials": 3,
+    "limitation": "Only the last request path is retained by the phone; the other two have client observations plus aggregate phone count. Device and host clocks are not synchronized; joins use request path, session, TLS identity, binding and policy."
+  },
+  "retained_attempts": [
+    {
+      "file": "run-069904bd0d13.jsonl",
+      "sha256": "648bd4424d8b09514442ec31ac1a437a75565cecbc7833559a27a6ba369ec8d2",
+      "events": 2,
+      "startup_timeouts": 0,
+      "last_event": "incomplete",
+      "reason": "OPPO returned 409",
+      "primary": false
+    },
+    {
+      "file": "run-22decc465be4.jsonl",
+      "sha256": "6a2b0d9b8c7a1a3ac534bf80ae04d07302118e437cef8c04db61c1f5436b8017",
+      "events": 58,
+      "startup_timeouts": 51,
+      "last_event": "laptop_checks_finished",
+      "reason": null,
+      "primary": true
+    },
+    {
+      "file": "run-23e192da6b7f.jsonl",
+      "sha256": "84a72d4aed2ea06ed62f9c3412108b59e652a2daea98b6b988317568a530ff18",
+      "events": 5,
+      "startup_timeouts": 0,
+      "last_event": "incomplete",
+      "reason": "Native TLS transport: TimeoutError",
+      "primary": false
+    },
+    {
+      "file": "run-2ebeb3e9a3e6.jsonl",
+      "sha256": "74de23d72f7353d383dc01f33472a5e78a869c6b12fcaf7bac280879d630051b",
+      "events": 1,
+      "startup_timeouts": 0,
+      "last_event": "preflight_incomplete",
+      "reason": "Native TLS transport: TimeoutError",
+      "primary": false
+    },
+    {
+      "file": "run-40eebb41eb95.jsonl",
+      "sha256": "92f12e75976df4fe798a2bcfd2954a10f9d56cecc7263ca3f02409df224a795f",
+      "events": 1,
+      "startup_timeouts": 0,
+      "last_event": "preflight_incomplete",
+      "reason": "Native TLS transport: TimeoutError",
+      "primary": false
+    },
+    {
+      "file": "run-50261f2e86c9.jsonl",
+      "sha256": "334b4b7b86c32466eaad3127612fa8adecbf4b69bbc5654102d68c8e5c287d04",
+      "events": 1,
+      "startup_timeouts": 0,
+      "last_event": "status_incomplete",
+      "reason": "Native TLS transport: TimeoutError",
+      "primary": false
+    },
+    {
+      "file": "run-5fe52c9d06f2.jsonl",
+      "sha256": "09f84e4f88e412e1b56303085259ef1b12e0ca17e5d9a5c3f08d5347d7ed3c3f",
+      "events": 5,
+      "startup_timeouts": 0,
+      "last_event": "incomplete",
+      "reason": "Native TLS transport: TimeoutError",
+      "primary": false
+    }
+  ],
+  "open_requirements": [
+    "1.2 named file grant, broker revocation and recovery",
+    "1.3 full two-cycle protocol, lifecycle, signed reporting and independent effect qualification",
+    "1.4 native managed-app/backend qualification or owner disposition"
+  ],
+  "stage_1": "IN PROGRESS"
+}
