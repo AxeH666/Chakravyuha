@@ -1,18 +1,45 @@
-# CHAKRAVYUH
+# ChakraVyuh
 
-CHAKRAVYUH aims to protect an organization’s software and physical devices by understanding how its identities, applications, networks, AI agents and resources connect. The owner sets the access rules. ChakraView shows the evidence, DRONA helps interpret it, and the broker and native controls authorize and enforce scoped responses. An independent check establishes what happened and whether other authorized users kept access.
+**BlackKrait’s security product. ChakraView is the operational interface.**
 
-- **Software tested in the lab.** Chakravyuh revoked specific keys in Twenty CRM and restricted and restored access to a document in Paperless while other approved access continued.
-- **Physical OPPO tested over Wi-Fi.** With the app open, the main laptop read a 4,096-byte private test file twice and verified its contents. Between those reads, the iPhone reached the app three times without a grant and received HTTP 403 with zero file bytes each time. The next test grants the iPhone access and then revokes it through the broker. [Physical receipt](docs/evidence/android-live-file-baseline.json)
+Updated 2 December 2026 after the independently reviewed Android named-client checkpoint in PR #189.
+
+ChakraVyuh aims to protect an organization’s software and physical devices by understanding how its identities, applications, networks, AI agents and resources connect. The owner sets the access rules. ChakraView shows the evidence, DRONA helps interpret it, and the broker and native controls authorize and enforce scoped responses. An independent check establishes what happened and whether other authorized users kept access.
+
+- **Software tested in the lab.** ChakraVyuh revoked specific keys in Twenty CRM and restricted and restored access to a document in Paperless while other approved access continued. [Scoped software results](docs/adapters/CONSOLIDATION_REPORT.md)
+- **Physical OPPO tested over Wi-Fi.** On 2 December, the enrolled phone recorded three denials attributed to the separately authenticated iPhone. The iPhone receipt measured HTTP 403 and zero body bytes for all three requests. The laptop read the exact original 4,096-byte file before and after. The final request path matched the phone record. Component 1.1 passed independent review and merged in PR #189. Named grants, broker revocation and recovery remain outstanding. [Named-client checkpoint](docs/evidence/android-named-client-checkpoint.json) · [Earlier anonymous baseline](docs/evidence/android-live-file-baseline.json)
+- **Worker authorization against stock Twenty CRM.** Two deterministic workers have distinct identities, credentials and tasks. Both permitted reads succeeded. The customer worker's out-of-task billing request was denied by ChakraVyuh with zero protected data bytes, and the billing worker continued successfully. A native control verified that the customer's same CRM key had wider access. Framework-based agent qualification, delegation, restriction and recovery remain outstanding. [Twenty worker evidence and presentation](docs/twenty-worker-presentation.md)
+- **Functional relationships in ChakraView.** Existing scoped projections connect workers, tasks, tools, resources and evidence. Operators can inspect neighbors, task permissions and supporting receipts. Configured relationships, observed activity, potential paths and unknowns have distinct meanings. Ontology research and common continuous monitoring retain their Stage 4 gates. [Worker and relationship scope](docs/worker-checkpoint.md)
 
 The original local Linux/web/API proof of concept uses seven defensive layers,
 isolated deception and an independent Vault. DRONA analyzes evidence. A separate
 broker checks approval before disruptive actions. Full locked V1 acceptance
 remains **INCOMPLETE**.
 
-For a plain-language account of what the lab has proved, see the [project overview](docs/project-overview.md). The [six-stage progress table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) governs current work. Stage 1 is active. The [revised roadmap](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) puts native agent qualification before ontology research. The [consolidation report](docs/adapters/CONSOLIDATION_REPORT.md) records the earlier software demonstrations. [Presenter walkthrough and architectural preview](docs/agent-and-cross-system-demo.md)
+The owner approved the [reconciled execution plan](docs/product-consolidation-execution-plan-2026-12-01.md) on 1 December. The [authoritative six-stage progress table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) records qualification and blockers. The [amended roadmap](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs sequence. The MUTBI presentation is complete; consolidation and qualification are in progress.
+
+## Current execution sequence
+
+| Stage | Current position and remaining exit |
+|---|---|
+| 1. Physical-device protection | Named iPhone denial checkpoint complete. Next are approved file grants, broker revocation and recovery, full physical/lifecycle qualification and the separate native managed-app gate or owner disposition. |
+| 2. Scoped software consolidation | Reuse reviewed Twenty and Paperless results. Close evidence and coverage gaps, fresh-environment onboarding and outstanding stage obligations. |
+| 3. One multi-agent integration | Reuse deterministic worker enforcement. Qualify one maintained framework with individual task authority, delegation, tool permissions, containment, sibling continuity and recovery. |
+| 4. Ontology and monitoring | Review Palantir, Wiz, Claroty, Armis, Nozomi, Microsoft and relevant standards. Extend the lightweight relationships and qualify inventory, provenance, freshness and pre-incident feed health. |
+| 5. Cross-system intelligence | Join attributable software, phone and agent observations. Qualify grounded DRONA investigation, independent response verification and matched operator measurements. |
+| 6. MVP freeze and pilots | Freeze a reproducible candidate, improve measured performance and deployment, prepare distribution and make an authorized commercial pilot decision. |
+
+The independent Vault, response broker, exactly seven defensive layers, original acceptance thresholds and historical failures govern all stages. A genuine three-domain incident, native app restriction and full V1 acceptance each require their own verified outcomes. [Plain-language overview](docs/project-overview.md) · [Software results](docs/adapters/CONSOLIDATION_REPORT.md)
 
 ## Present Twenty CRM alongside ChakraView
+
+On the prepared Windows/WSL host, the live two-pane presentation opens the stock CRM on the left and ChakraView on the right.
+
+```sh
+.venv/bin/python -m chakravyuh.live_protection_show --auto-sign-in
+```
+
+This uses the existing private synthetic presenter account, verifies the enrolled workspace and runs the real worker requests. The seven-layer radar is a separate controlled Juice Shop containment case. DRONA uses offline analysis and the software response requires a simulated operator signature. Relationships and results retain their individual evidence scopes. [Live presenter and prerequisites](docs/twenty-worker-presentation.md#live-crm-requests-and-live-seven-layer-radar)
 
 From the prepared checkout, run `.venv/bin/python -m chakravyuh.twenty_show`. After both workers read their assigned Company, press Enter in the terminal to deliver the scripted out-of-task request. The live CRM record and ChakraView decision are visible in separate browser contexts. [Presenter guide and fallback](docs/twenty-worker-presentation.md)
 
@@ -34,7 +61,7 @@ The viewer opens full screen on the current display. Press **F11** to switch bet
 
 ## Start here
 
-For a walkthrough from the current checkout, use the signed [ChakraView system replay](#chakraview-system-walkthrough) above. For the Stage 1 OPPO result, use the [physical file receipt](docs/evidence/android-live-file-baseline.json).
+For a walkthrough from the current checkout, use the signed [ChakraView system replay](#chakraview-system-walkthrough) above. For the latest Stage 1 OPPO result, use the [named-client checkpoint](docs/evidence/android-named-client-checkpoint.json). The [earlier physical baseline](docs/evidence/android-live-file-baseline.json) remains available.
 
 The owner-selected PA-29 public presentation has its own frozen source tree and prepared WSL2 host. From that qualified checkout, its local command is
 
@@ -49,7 +76,7 @@ DRONA is offline and the operator signs with a fixture key. The second segment
 opens a labeled **verified historical replay** of the Juice Shop incident with
 seven layer cards sourced from recorded runs. Close the replay window to finish.
 
-The local launcher uses the host's pinned images, browser and private evidence. It checks the Git tree before starting the live exercise. The recorded host binding is commit `f2e0376`. The PR #177 tree differs. On a mismatch the launcher records the refusal and attempts the labeled historical fallback. In the qualified environment, `./.local/public-demo/present --check` rehearses both segments. [Operator walkthrough](docs/ceo-demo.md)
+The local launcher uses the host's pinned images, browser and private evidence. It checks the Git tree before starting the live exercise. The recorded host binding is commit `f2e0376`. The current checkout differs from that frozen tree. On a mismatch the launcher records the refusal and attempts the labeled historical fallback. In the qualified environment, `./.local/public-demo/present --check` rehearses both segments. [Operator walkthrough](docs/ceo-demo.md)
 
 ### Fresh guarded Twenty setup
 
@@ -65,7 +92,7 @@ This installs the locked Python dependencies, verifies the pinned upstream Compo
 
 The [Paperless demonstration](docs/adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) runs on an owned D6 fixture and verifies broker-authorized document restriction, sibling access and restoration.
 
-The OPPO app enforces the read decision on the phone. Its foreground file test used the ordinary personal profile and the existing Wi-Fi. Named-client revocation, recovery, background behavior and native Android management still need qualification. [Stage 1 protocol](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) · [Earlier gateway attempts](docs/adapters/ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november)
+The OPPO app enforces the read decision on the phone. Its ordinary-profile foreground test now includes a named iPhone denial and exact laptop continuity. Individual phone-path correlation covers the final request; the other two have client receipts and aggregate phone counts. Independent host/device clocks support no cross-device latency claim. Named file grants, broker revocation, recovery, background behavior and native Android management still need qualification. [Stage 1 protocol](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) · [Earlier gateway attempts](docs/adapters/ANDROID_INBOUND_PROTECTION.md#what-happened-on-29-november)
 
 ### Exhibition from a checkout
 
@@ -239,7 +266,7 @@ principal. [Protection assessment and sequential plan](docs/adapters/TWENTY_SYST
 · [Twenty browser and native data permissions](docs/adapters/TWENTY_BUSINESS_PERMISSIONS.md)
 
 An earlier native Twenty qualification verified two key revocations with continued
-business work. The three matched ingress pairs exceeded the 20% p95 budget
+business work. The three matched ingress pairs measured **53.35%, 55.78% and 56.99% p95 overhead** against the **≤20%** budget
 on the qualified host. The evidence retains both outcomes and the open
 coverage. The later [guarded seven-layer demonstration](docs/adapters/CONSOLIDATION_REPORT.md#verified-coverage-and-gaps)
 qualified additional effects and a native database-and-file restore. Scoped native application checks cover an
