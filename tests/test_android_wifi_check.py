@@ -31,7 +31,7 @@ class WirelessCompatibilityTest(unittest.TestCase):
         cls.work, cls.jbin = work, jbin
         source = ROOT / "runtime/android/compat/src/org/chakravyuh/compat"
         subprocess.run([jbin / "javac", "-d", work, ROOT / "tests/android/WifiProbeFixture.java",
-                        source / "Probe.java", source / "ListenerKey.java", source / "FixtureFile.java", source / "InstallationChallenge.java", source / "FileDemo.java", source / "FileDemoTrust.java",
+                        source / "Probe.java", source / "ListenerKey.java", source / "FixtureFile.java", source / "InstallationChallenge.java", source / "FileDemo.java", source / "FileDemoTrust.java", source / "FilePolicyChannel.java", source / "FileConnections.java",
                         ROOT / "tests/android/FixtureFileTest.java"], check=True)
         cls.launch = [jbin / "java", "-cp", work, "org.chakravyuh.compat.WifiProbeFixture", key]
         process = subprocess.Popen(cls.launch,
@@ -255,6 +255,175 @@ class WirelessCompatibilityTest(unittest.TestCase):
                     self.assertTrue(all(row['status'] == 403 and row['response_bytes'] == 0 for row in rows))
                 finally:
                     fixture.kill()
+
+    def test_policy_channel_enforces_current_grants_and_offline_denial(self):
+        import hashlib
+        import socket
+        import ssl
+        import threading
+        import time
+        from cryptography import x509
+        from cryptography.hazmat.primitives import serialization
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+        from tools.android_live_file import material
+        from tools.android_file_wire import request, response
+        from tools.android_file_policy_wire import handshake, reply_frame, upgrade_request
+        from chakravyuh.adapters.android_file_policy import (
+            FilePolicyStore, FileBroker, FileReadAuthority, OWNER, PREFLIGHT, APPROVAL,
+            GRANT, REVOKE, RECOVER, POLICY_ID,
+        )
+        from chakravyuh.authority_clock import DeadlineEpoch
+        from contextlib import nullcontext
+        from chakravyuh.adapters.workload import sign
+        from chakravyuh.evidence import digest
+
+        with tempfile.TemporaryDirectory(dir=ROOT / '.local') as tmp:
+            root = Path(tmp)
+            data = os.urandom(4096)
+            (root / 'synthetic-resource.bin').write_bytes(data)
+            binding = dict(file_sha256=hashlib.sha256(data).hexdigest(), installation_key_sha256='a'*64,
+                           tls_sha256=self.pin)
+            cfg = root / 'policy-config'
+            material(cfg, binding, named_client=True, policy_channel=True)
+            private = {role: ed25519.Ed25519PrivateKey.generate()
+                       for role in ('owner', 'operator', 'broker', 'writer', 'verifier')}
+            keys = {role: key.public_key() for role, key in private.items()}
+            def fingerprint(role):
+                cert = x509.load_pem_x509_certificate((cfg / role / 'cert.pem').read_bytes())
+                return hashlib.sha256(cert.public_bytes(serialization.Encoding.DER)).hexdigest()
+            scope = dict(schema='android-file-policy-v1', registration_sha256='1'*64, system_id='2'*32,
+                         resource_id='3'*32, installation_key_sha256='a'*64, operation='read',
+                         file_sha256=binding['file_sha256'], client_sha256=fingerprint('iphone'))
+            clocks = [DeadlineEpoch() for _ in range(3)]
+            for clock in clocks:
+                self.addCleanup(clock.close)
+            broker_clock, writer_clock, issuer_clock = clocks
+            store = FilePolicyStore(root / 'policy.db', scope=scope, keys=keys, writer_key=private['writer'],
+                                    clock=writer_clock, admitted=lambda *_: True, enrollment_guard=nullcontext)
+            broker = FileBroker(root / 'broker.db', scope=scope, keys=keys, key=private['broker'],
+                                clock=broker_clock, admitted=lambda *_: True)
+            self.addCleanup(broker.db.close)
+            signer = FileReadAuthority(path=store.path, scope=scope, keys=keys,
+                key=serialization.load_pem_private_key((cfg/'policy/key.pem').read_bytes(),None),
+                clock=issuer_clock, binding_id=digest(binding), laptop_sha256=fingerprint('reader'),
+                admitted=lambda *_: True, live_until_ns=time.time_ns()+120_000_000_000)
+            def context(role):
+                ctx=ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
+                ctx.check_hostname=False
+                ctx.verify_mode=ssl.CERT_NONE
+                ctx.load_cert_chain(cfg/role/'cert.pem',cfg/role/'key.pem')
+                return ctx
+            with subprocess.Popen(self.launch+['demo',cfg/'demo.properties',root],stdout=subprocess.PIPE,
+                                  text=True) as fixture:
+                control=None
+                thread=None
+                stop=threading.Event()
+                try:
+                    port, _, _=fixture.stdout.readline().split()
+                    def read(role, grant=None):
+                        with socket.create_connection(('127.0.0.1',int(port)),timeout=4) as raw:
+                            with context(role).wrap_socket(raw,server_hostname='localhost') as peer:
+                                self.assertEqual(self.pin,check.fingerprint(peer))
+                                request(peer,'localhost','/probe/'+'1'*32,grant=grant)
+                                return response(peer,4096,terminal=True)
+                    self.assertEqual((403,b''),read('iphone'))
+                    control=context('authorizer').wrap_socket(socket.create_connection(('127.0.0.1',int(port)),timeout=4),
+                                                             server_hostname='localhost')
+                    self.assertEqual(self.pin, check.fingerprint(control))
+                    control.sendall(upgrade_request('192.168.1.7'))
+                    reader, channel=handshake(control)
+                    errors=[]
+                    pulses=threading.Event()
+                    def authorize():
+                        try:
+                            while not stop.is_set():
+                                line=reader.readline(769)
+                                if not line:break
+                                reply=signer.respond(line[:-1].decode('ascii'),channel)
+                                control.sendall(reply_frame({'reply': reply}))
+                                pulses.set()
+                        except Exception as error:
+                            if not stop.is_set():errors.append(error)
+                    thread=threading.Thread(target=authorize,daemon=True)
+                    thread.start()
+                    self.assertTrue(pulses.wait(3))
+                    self.assertEqual((200,data),read('reader'))
+                    self.assertEqual((403,b''),read('iphone'))
+                    def change(action):
+                        state=store.observe(store.path)
+                        now=time.time_ns()
+                        before=sign(dict(state,writer_epoch=writer_clock.challenge(),live_issuer_epoch=signer.epoch,
+                                         observed_ns=now,sibling_ok=True),private['verifier'],PREFLIGHT)
+                        grant=sign(dict(scope_id=digest(scope),action=action,expected_revision=state['revision'],
+                            broker_epoch=broker_clock.challenge(),writer_epoch=writer_clock.challenge(),
+                            issuer_epoch=signer.epoch,starts_ns=now,expires_ns=now+30_000_000_000,
+                            access_until_ns=0 if action==REVOKE else now+60_000_000_000,
+                            recovery_of=state['last_request'] if action==RECOVER else None),private['owner'],OWNER)
+                        req=broker.propose(dict(action=action,scope_id=digest(scope),grant_id=broker.ingest(grant),
+                                               preflight_id=broker.ingest(before)))['request_id']
+                        broker.approve(req,sign(dict(request_id=req,policy=POLICY_ID,expires_ns=now+30_000_000_000),
+                                               private['operator'],APPROVAL))
+                        self.assertEqual('executing',broker.execute(req)['state'])
+                        receipt=store.apply(broker.ticket(req))
+                        return req,receipt
+                    granted,receipt=change(GRANT)
+                    self.assertEqual((200,data),read('iphone'))
+                    # This test proves the handset path, without pretending its
+                    # local observations are a complete independent physical proof.
+                    # Release a simulated proof only inside this off-device test.
+                    from chakravyuh.adapters.android_file_policy import PROOF
+                    def reconcile(req,receipt,allowed):
+                        proof=sign(dict(request_id=req,receipt_id=digest(receipt),scope_id=digest(scope),
+                            revision=receipt['value']['state']['revision'],observed_ns=time.time_ns(),
+                            target_status=200 if allowed else 403,target_bytes=4096 if allowed else 0,
+                            target_sha256=binding['file_sha256'] if allowed else None,
+                            sibling_status=200,sibling_bytes=4096,sibling_sha256=binding['file_sha256'],
+                            retired_authority_denied=True,native_receipt_sha256='f'*64,issuer_epoch=signer.epoch),private['verifier'],PROOF)
+                        self.assertEqual('verified',broker.reconcile(req,receipt,proof)['state'])
+                    reconcile(granted,receipt,True)
+                    revoked,receipt=change(REVOKE)
+                    self.assertEqual((403,b''),read('iphone'))
+                    self.assertEqual((200,data),read('reader'))
+                    reconcile(revoked,receipt,False)
+                    recovered,receipt=change(RECOVER)
+                    self.assertEqual((200,data),read('iphone',grant=recovered))
+                    self.assertEqual((403,b''),read('iphone',grant=granted))
+                    self.assertEqual((200,data),read('reader'))
+                    self.assertEqual([],errors)
+                    stop.set()
+                    control.shutdown(socket.SHUT_RDWR)
+                    control.close()
+                    thread.join(2)
+                    self.assertEqual((403,b''),read('iphone'))
+                    self.assertEqual((403,b''),read('reader'))
+                finally:
+                    stop.set()
+                    if control is not None:control.close()
+                    fixture.kill()
+                    if thread is not None:thread.join(2)
+
+    def test_read_only_peer_never_loads_a_policy_signing_key(self):
+        import hashlib
+        from types import SimpleNamespace
+        from cryptography.hazmat.primitives.asymmetric import ed25519
+        from tools.android_live_file import material, FilePeer, FileRun
+        from tools.android_camera_setup import write_private
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            binding = dict(file_sha256=hashlib.sha256(b'fixture').hexdigest(),
+                           installation_key_sha256='a'*64, tls_sha256=self.pin)
+            cfg = root/'named'
+            material(cfg,binding,named_client=True)
+            write_private(root/'owner.pub',ed25519.Ed25519PrivateKey.generate().public_key().public_bytes_raw())
+            args = SimpleNamespace(fixture=root,named_client=True,material=cfg,address='192.168.1.7',
+                                   windows_python=Path('/native/python.exe'))
+            with patch('tools.android_live_file.subprocess.check_output',return_value='native-path'):
+                with patch('tools.android_live_file.serialization.load_pem_private_key',
+                           side_effect=AssertionError('policy signing key must remain outside observer')):
+                    peer = FilePeer(args,binding)
+                    self.assertFalse(hasattr(peer,'authority'))
+                    with self.assertRaises(AssertionError):
+                        FileRun(args,binding)
 
     def test_actual_file_read_and_empty_denial_on_same_route(self):
         import base64

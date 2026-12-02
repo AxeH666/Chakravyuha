@@ -38,8 +38,12 @@ def response(peer, maximum, *, terminal=False):
     return reply.status, body
 
 
-def request(peer, address, path, authorization=None):
+def request(peer, address, path, authorization=None, grant=None):
     header = "" if authorization is None else f"Authorization: Chakra {authorization}\r\n"
+    if grant is not None:
+        if not re.fullmatch('[a-f0-9]{64}', grant):
+            raise ValueError('Finite file grant reference required')
+        header += f'X-Chakra-Grant: {grant}\r\n'
     peer.sendall(f"GET {path} HTTP/1.1\r\nHost: {address}\r\n{header}\r\n".encode("ascii"))
 
 
@@ -49,7 +53,7 @@ def main():
     pin = config["pin"]
     action = config["action"]
     path = config["path"]
-    allowed = {"status": "/demo-status", "enroll": "/demo-enrollment/[a-f0-9]{64}", "read": "/probe/[a-f0-9]{32}"}
+    allowed = {"status": "/demo-status", "enroll": "/demo-enrollment/[a-f0-9]{64}", "read": "/probe/[a-f0-9]{32}", "policy-read": "/probe/[a-f0-9]{32}"}
     if not re.fullmatch(allowed[action], path):
         raise ValueError("Unknown operation")
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
@@ -61,8 +65,11 @@ def main():
         if not hmac.compare_digest(hashlib.sha256(peer.getpeercert(True)).hexdigest(), pin):
             raise ValueError("Incorrect OPPO TLS identity")
         peer.settimeout(8 if action == "enroll" else 4)
-        request(peer, address, path)
-        if action == "read":
+        request(peer, address, path, grant=config.get("grant"))
+        if action == "policy-read":
+            status, body = response(peer, 4096, terminal=True)
+            emit(status=status, response_bytes=len(body), sha256=hashlib.sha256(body).hexdigest() if body else None)
+        elif action == "read":
             status, challenge = response(peer, 64)
             if status != 401 or not re.fullmatch(b"[a-f0-9]{64}", challenge):
                 raise ValueError("No fresh read challenge")

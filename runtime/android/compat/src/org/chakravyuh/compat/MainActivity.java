@@ -47,6 +47,7 @@ public final class MainActivity extends Activity {
     private volatile int generation;
     private SSLServerSocket server;
     private SSLSocket peer;
+    private FileConnections connections;
     private TextView details, laptop, iphone;
     private String pairingCode;
     private Button reveal;
@@ -63,7 +64,7 @@ public final class MainActivity extends Activity {
         scroll.addView(layout);
         setContentView(scroll);
         details = label(layout, "Connect to your private Wi-Fi. Start a five-minute foreground check.");
-        button(layout, "Start file demo · allow main laptop only", () -> startCheck(Mode.DEMO));
+        button(layout, "Start file demo", () -> startCheck(Mode.DEMO));
         button(layout, "Start check", () -> startCheck(Mode.WIFI));
         button(layout, "Check hardware identity once", () -> startCheck(Mode.HARDWARE));
         button(layout, "Prepare private test file", () -> startCheck(Mode.FILE));
@@ -190,8 +191,23 @@ public final class MainActivity extends Activity {
                     pairingCode = mode == Mode.DEMO ? null : probe.token;
                     reveal.setEnabled(pairingCode != null);
                 });
+                if (config != null && config.authorizer != null) {
+                    synchronized (this) {
+                        if (generation != run) return;
+                        connections = new FileConnections(config, probe, demo,
+                                msg -> post(run, () -> laptop.setText(msg)), () -> requireLive(run, network, expires));
+                    }
+                }
                 while (generation == run && network.equals(networkManager.getActiveNetwork())
                         && SystemClock.elapsedRealtime() < expires) {
+                    if (config != null && config.authorizer != null) {
+                        SSLSocket client = (SSLSocket) listener.accept();
+                        synchronized (this) {
+                            if (generation != run || connections == null) client.close();
+                            else connections.accept(client);
+                        }
+                        continue;
+                    }
                     try (SSLSocket client = (SSLSocket) listener.accept()) {
                         synchronized (this) {
                             if (generation != run) return;
@@ -237,6 +253,8 @@ public final class MainActivity extends Activity {
         ui.removeCallbacksAndMessages(null);
         close(server);
         close(peer);
+        close(connections);
+        connections = null;
         server = null;
         peer = null;
         pairingCode = null;

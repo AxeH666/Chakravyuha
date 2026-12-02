@@ -18,7 +18,9 @@ final class FileDemo {
     private final Live live;
     private final LongSupplier elapsed;
     private final String session = Probe.randomHex(16);
-    private int denied, anonymousDenials, iphoneDenials, reads;
+    final FilePolicyChannel policy;
+    private int denied, anonymousDenials, iphoneDenials, reads, iphoneReads, laptopReads;
+    private String lastIphoneRead = "";
     private String lastDeniedPath = "", lastDeniedClient = "";
 
     FileDemo(FileDemoTrust trust, Path directory, Live live, LongSupplier elapsed) {
@@ -26,16 +28,21 @@ final class FileDemo {
         this.directory = directory;
         this.live = live;
         this.elapsed = elapsed;
+        this.policy = trust.authorizer == null ? null : new FilePolicyChannel(trust, session, elapsed);
     }
 
     String status() {
-        return "{\"session\":\"" + session + "\",\"binding\":\"" + trust.binding
-                + "\",\"policy_revision\":\"" + trust.policyRevision
-                + "\",\"iphone_denials\":" + iphoneDenials + ",\"last_denied_client\":\"" + lastDeniedClient
-                + "\",\"last_denied_path\":\"" + lastDeniedPath + "\",\"reads\":" + reads + ",\"denials\":" + denied + ",\"anonymous_denials\":" + anonymousDenials + "}";
+        String authority = policy == null ? "\"grant_revision\":0,\"issuer_epoch\":\"\",\"authority_connected\":false" : policy.status();
+        synchronized (this) {
+            return "{\"session\":\"" + session + "\",\"binding\":\"" + trust.binding
+                    + "\",\"policy_revision\":\"" + trust.policyRevision
+                    + "\",\"iphone_denials\":" + iphoneDenials + ",\"last_denied_client\":\"" + lastDeniedClient
+                    + "\",\"last_denied_path\":\"" + lastDeniedPath + "\"," + authority + ",\"iphone_reads\":" + iphoneReads + ",\"laptop_reads\":" + laptopReads
+                    + ",\"last_iphone_read_path\":\"" + lastIphoneRead + "\",\"reads\":" + reads + ",\"denials\":" + denied + ",\"anonymous_denials\":" + anonymousDenials + "}";
+        }
     }
 
-    private void deny(OutputStream out, Consumer<String> observed) throws IOException {
+    private synchronized void deny(OutputStream out, Consumer<String> observed) throws IOException {
         Probe.reply(out, "403 Forbidden", "");
         denied++;
         observed.accept("Private file: " + denied + " refused, " + reads + " delivered.");
@@ -43,14 +50,15 @@ final class FileDemo {
 
     // One TLS session, one phone-generated challenge, one decision for one read.
     // The private bytes are opened only after reader authentication and live policy.
-    void read(String path, String client, InputStream input, OutputStream out, Consumer<String> observed)
+    void read(String path, String client, InputStream input, OutputStream out, Consumer<String> observed, String requestedGrant)
             throws IOException {
         live.check();
+        if (policy != null && ("iphone".equals(client) || "main-laptop".equals(client))) {
+            controlledRead(path, client, out, observed, requestedGrant);
+            return;
+        }
         if (!"main-laptop".equals(client)) {
-            lastDeniedPath = path;
-            lastDeniedClient = client;
-            if ("iphone".equals(client)) iphoneDenials++;
-            else anonymousDenials++;
+            refused(path, client);
             deny(out, observed);
             return;
         }
@@ -99,8 +107,63 @@ final class FileDemo {
                 .getBytes(StandardCharsets.US_ASCII));
         out.write(data);
         out.flush();
-        reads++;
+        delivered(path, client);
         observed.accept("Main laptop received the private file. On iphone run python3 chakra.pyz");
+    }
+
+    private synchronized void delivered(String path, String client) {
+        reads++;
+        if ("iphone".equals(client)) {
+            iphoneReads++;
+            lastIphoneRead = path;
+        } else {
+            laptopReads++;
+        }
+    }
+
+    private synchronized void refused(String path, String client) {
+        lastDeniedPath = path;
+        lastDeniedClient = client;
+        if ("iphone".equals(client)) iphoneDenials++;
+        else anonymousDenials++;
+    }
+
+    private void controlledRead(String path, String client, OutputStream out, Consumer<String> observed, String requestedGrant)
+            throws IOException {
+        FilePolicyChannel.Decision decision = policy.decide(client, path);
+        if (decision == null || !policy.live(decision)
+                || (!requestedGrant.isEmpty() && !requestedGrant.equals(decision.grant))) {
+            refused(path, client);
+            deny(out, observed);
+            return;
+        }
+        byte[] data;
+        try {
+            data = FixtureFile.read(directory);
+            if (!Probe.hex(MessageDigest.getInstance("SHA-256").digest(data)).equals(trust.file)) {
+                deny(out, observed);
+                return;
+            }
+        } catch (java.security.GeneralSecurityException invalid) {
+            throw new IOException("File commitment unavailable", invalid);
+        }
+        // Revision fencing, channel retirement and the final byte release share
+        // this lock. A stale decision cannot pass after a native fence.
+        synchronized (policy) {
+            live.check();
+            if (!policy.live(decision)) {
+                refused(path, client);
+                deny(out, observed);
+                return;
+            }
+            out.write(("HTTP/1.1 200 OK\r\nContent-Type: application/octet-stream\r\nContent-Length: "
+                    + data.length + "\r\nCache-Control: no-store\r\nConnection: close\r\n\r\n")
+                    .getBytes(StandardCharsets.US_ASCII));
+            out.write(data);
+            out.flush();
+        }
+        delivered(path, client);
+        observed.accept("Permitted " + client + " read completed.");
     }
 
     private boolean fresh(long start) {
