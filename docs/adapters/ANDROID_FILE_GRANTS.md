@@ -1,6 +1,6 @@
 # Scoped grants for the enrolled Android file
 
-**Component 1.2 in development.** Component 1.1's named denial, exact laptop reads and all failed attempts remain the baseline. The grant implementation extends the same installation and file. Physical grant, revocation and recovery qualification have not run. [Current progress](ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) · [Named-client baseline](../evidence/android-named-client-checkpoint.json)
+**Component 1.2 · PR #191, source ready for consent-gated physical qualification.** Independent reviewer consolidation_pr_review cleared runtime `ff7dc627cc7cc0d515369af713f187a3af11daa9` with zero blocking findings and 42 independently passing tests. The implementation's broader 69-test regression also passed. These are host/off-device results. Component 1.1's named denial, exact laptop reads and all failed attempts remain the baseline. The grant implementation extends the same installation and file. Physical grant, revocation and recovery qualification have not run. PR #191 stays draft and unmerged. [Current progress](ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) · [Named-client baseline](../evidence/android-named-client-checkpoint.json)
 
 ## Authority and enforcement
 
