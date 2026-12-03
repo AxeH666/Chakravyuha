@@ -20,6 +20,8 @@ The owner approved the [reconciled execution plan](docs/product-consolidation-ex
 
 **Current Android limitation.** The owner-installed 1.6 update preserved the enrolled key/file and completed two exact laptop reads. Native grant/revocation/recovery testing stopped after host-clock discontinuities. One owner-approved Windows resync succeeded, but the passive continuity check failed again after 18.474 seconds. No file policy change was applied. Temporary USB control was cleaned up. CPP-01 v1.0 permits implementation-only merge and continued Stages 1–3 work; Stage 1 qualification remains incomplete. The [file evidence viewer](docs/adapters/ANDROID_FILE_REPORTING.md) reuses the authenticated console and signed exports for the retained observations. [Retained attempts](docs/evidence/android-file-grant-attempts.json) · [Current component guide](docs/adapters/ANDROID_FILE_GRANTS.md)
 
+**Software consolidation.** The original separately signed Twenty credential/restore and Paperless document restriction/recovery effects have been reverified, with scoped source compatibility and the existing ChakraView walkthrough checked. These remain historical outcomes. Fresh-host onboarding, wider read-path coverage, custody and the failed performance gates remain open. [Evidence and exact limits](docs/adapters/SOFTWARE_CONSOLIDATION_QUALIFICATION.md)
+
 ## Current execution sequence
 
 | Stage | Current position and remaining exit |
