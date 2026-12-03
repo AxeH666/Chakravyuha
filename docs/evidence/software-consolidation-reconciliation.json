@@ -1,0 +1,332 @@
+{
+  "schema": "chakravyuh-scoped-software-reconciliation-v1",
+  "kind": "UNSIGNED_RECONCILIATION_INDEX",
+  "compared_head": "f11bac84b11fb92b8f4229ce2920790baaf8b310",
+  "native_calls": 0,
+  "current_authority": "UNKNOWN",
+  "component_2_1": "RETAINED_SCOPED_EFFECTS_REVERIFIED",
+  "stage_2": "INCOMPLETE",
+  "historical_verification": {
+    "mode": "HISTORICAL_REVERIFICATION",
+    "native_calls": 0,
+    "twenty_credential_trial": true,
+    "twenty_native_readback": {
+      "attachment": 200,
+      "attachment_bytes": 57,
+      "company": 200,
+      "old_capability": 403
+    },
+    "twenty_old_credential_denials": {
+      "member_session": 401,
+      "revoked_key": 401,
+      "surviving_key": 401
+    },
+    "twenty_recovery_source_signature": true,
+    "original_owner_pin": true,
+    "source_registration_origin_and_checkpoint_join": true,
+    "destination_registration_signature": true,
+    "original_file_digest_matches": true,
+    "original_unexpired_source_denials": true,
+    "paperless_signed_restriction_and_recovery": true,
+    "claim": "Retained independently signed application effects; no current authority or new native run"
+  },
+  "source_comparisons": {
+    "twenty": {
+      "qualified_source": "b42b3fdf4ff9b958086a755cc2219a73940ba614",
+      "paths": [
+        {
+          "path": "chakravyuh/adapters/application_ingress.py",
+          "qualified_sha256": "4209048f83841d1f6d5023ee6dbdb48dfde3c3e0354ebc73eeff11de1f686e02",
+          "current_sha256": "399a7691bfd312204b22209869b6d097dd1343b38658fa1efb3cf8c20dcd7823",
+          "byte_identical": false
+        },
+        {
+          "path": "chakravyuh/adapters/credential_response.py",
+          "qualified_sha256": "f4c239e3eb4dbddecd4981279c19af1a0175fe466729669f426a43b0e423a74c",
+          "current_sha256": "f4c239e3eb4dbddecd4981279c19af1a0175fe466729669f426a43b0e423a74c",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/adapters/registry.py",
+          "qualified_sha256": "77d3cde1d94951a9eca0f5f5b8a136c0b3eb0cfaaa7b10df06fc8ea8b0561f45",
+          "current_sha256": "80d7cd676d1e73353135ef9905ad83eeab831287474126cc19079585a3a8a4c0",
+          "byte_identical": false
+        },
+        {
+          "path": "chakravyuh/adapters/workload.py",
+          "qualified_sha256": "895a4f71cfd13f5a4fcfb13453f4eee5d14601464abd638632dad8fb4175bb70",
+          "current_sha256": "895a4f71cfd13f5a4fcfb13453f4eee5d14601464abd638632dad8fb4175bb70",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/adapters/docker.py",
+          "qualified_sha256": "469dcb6606f750e36be8891f97c4a689bba39206f7f7ee78762e20937477a934",
+          "current_sha256": "469dcb6606f750e36be8891f97c4a689bba39206f7f7ee78762e20937477a934",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/authority_clock.py",
+          "qualified_sha256": "74c2358bcb3198c122733c3d51730c9b4bb6b2626274744436c48f4c4d04bca3",
+          "current_sha256": "74c2358bcb3198c122733c3d51730c9b4bb6b2626274744436c48f4c4d04bca3",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/response_broker.py",
+          "qualified_sha256": "55665f017eb8da0833b56c84bf95b4e58b4b3888ad71da7b3f4793d88f0f25ae",
+          "current_sha256": "55665f017eb8da0833b56c84bf95b4e58b4b3888ad71da7b3f4793d88f0f25ae",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/incident_report.py",
+          "qualified_sha256": "f4d6e902949943115419fe873996cc0633b2d044a265b77e34ab448c4a7da2e5",
+          "current_sha256": "f4d6e902949943115419fe873996cc0633b2d044a265b77e34ab448c4a7da2e5",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/decision_log.py",
+          "qualified_sha256": "1ddc12161d6699556643d107804b81c24a1c7fc874e85e66bf878417c626459e",
+          "current_sha256": "1ddc12161d6699556643d107804b81c24a1c7fc874e85e66bf878417c626459e",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/evidence.py",
+          "qualified_sha256": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+          "current_sha256": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+          "byte_identical": true
+        },
+        {
+          "path": "runtime/twenty_ingress.py",
+          "qualified_sha256": "91b416210630e04244263bba0242898f55ffcc1aa2c07db994703ea8ec3b9b07",
+          "current_sha256": "91b416210630e04244263bba0242898f55ffcc1aa2c07db994703ea8ec3b9b07",
+          "byte_identical": true
+        },
+        {
+          "path": "runtime/twenty_credential_writer.py",
+          "qualified_sha256": "3764701159427b285878842285f1722840ca2035b9925e203716082a471b136e",
+          "current_sha256": "3764701159427b285878842285f1722840ca2035b9925e203716082a471b136e",
+          "byte_identical": true
+        },
+        {
+          "path": "runtime/twenty_origin_guard.py",
+          "qualified_sha256": "9c278afb181c0d3233fa3102a604b34b2426caad6025e7fd6595c73f77881e65",
+          "current_sha256": "9c278afb181c0d3233fa3102a604b34b2426caad6025e7fd6595c73f77881e65",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_response_lab.py",
+          "qualified_sha256": "ea78c945968f9ab112a16479230258c25242bcb2f9c478e850da348a8d044eb7",
+          "current_sha256": "ea78c945968f9ab112a16479230258c25242bcb2f9c478e850da348a8d044eb7",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_response_probe.py",
+          "qualified_sha256": "8bda276de6cf85d238b9d2c36a62bf1a6a9b278d302dc54bdaf68c2493d7eaaf",
+          "current_sha256": "8bda276de6cf85d238b9d2c36a62bf1a6a9b278d302dc54bdaf68c2493d7eaaf",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_origin_guard.py",
+          "qualified_sha256": "df422a6899c60ce771d53320cf3ba83d96d525f238cc560b865912a569125242",
+          "current_sha256": "df422a6899c60ce771d53320cf3ba83d96d525f238cc560b865912a569125242",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_ingress_lab.py",
+          "qualified_sha256": "a587da8c9af8457b49f392697e234029448b523af12414e6463094e6ddeac0d6",
+          "current_sha256": "02537eb6f45fc97953c55deacf40e8ea655c0ff26bba8d949cb12d61f18f9767",
+          "byte_identical": false
+        },
+        {
+          "path": "tools/twenty_ingress_config.py",
+          "qualified_sha256": "a1c820cd462f1a1cd85edae821e3a2a4aebe812c95a4697d4ef7b8b94c94c2d6",
+          "current_sha256": "892d53e42aa4a3c7cd5d833fb2af85aede647e941004cb15ee97acd2043ea7f4",
+          "byte_identical": false
+        },
+        {
+          "path": "tools/twenty_guarded_enrollment.py",
+          "qualified_sha256": "6678f0b6bc17884048f74e9cc43d3103e8ba06242736c766d2121c282c44359a",
+          "current_sha256": "6678f0b6bc17884048f74e9cc43d3103e8ba06242736c766d2121c282c44359a",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_guarded_response.py",
+          "qualified_sha256": "79afbaf755ff55bd67ed21f7c7b4a4e4e0a0abdcf8789ec551cecde42b383b37",
+          "current_sha256": "79afbaf755ff55bd67ed21f7c7b4a4e4e0a0abdcf8789ec551cecde42b383b37",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_guarded_treasury.py",
+          "qualified_sha256": "79a86aac218d5ee5396910acb238dd3886c35fa1184c38e0498b8542beebfed8",
+          "current_sha256": "79a86aac218d5ee5396910acb238dd3886c35fa1184c38e0498b8542beebfed8",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_guarded_world.py",
+          "qualified_sha256": "c5ad2bf6ee23640a048de988b5166d702627ceb29e3f77f101f6fbc203b3c589",
+          "current_sha256": "c5ad2bf6ee23640a048de988b5166d702627ceb29e3f77f101f6fbc203b3c589",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_guarded_pressure.py",
+          "qualified_sha256": "518ec6cf4ef6ff0089f0ae646b39754747e89027c8b86ee09b33450d03f55809",
+          "current_sha256": "518ec6cf4ef6ff0089f0ae646b39754747e89027c8b86ee09b33450d03f55809",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_guarded_routing.py",
+          "qualified_sha256": "7167af810b1b233b736aac02313b210f15b2e8e71b7fa2dfc7c00c78d2c0cb34",
+          "current_sha256": "7167af810b1b233b736aac02313b210f15b2e8e71b7fa2dfc7c00c78d2c0cb34",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_guarded_recovery.py",
+          "qualified_sha256": "f69ce127e17e6f3472d52894a06f4a93913c944c4375ec2aa0a1ff7e2536cd49",
+          "current_sha256": "f69ce127e17e6f3472d52894a06f4a93913c944c4375ec2aa0a1ff7e2536cd49",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/twenty_recovery_payload.py",
+          "qualified_sha256": "b10fccc95d3f6d0cdfaf7fd4d3cc59b5b25b57d1437d95ac5d284943c0b90af1",
+          "current_sha256": "b10fccc95d3f6d0cdfaf7fd4d3cc59b5b25b57d1437d95ac5d284943c0b90af1",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/verify_twenty_response.py",
+          "qualified_sha256": "309dc448aafbdc03810352c3fa309bf12fcba8cea76fd40ecda35b545e371d27",
+          "current_sha256": "309dc448aafbdc03810352c3fa309bf12fcba8cea76fd40ecda35b545e371d27",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/verify_twenty_recovery_native.py",
+          "qualified_sha256": "c1aa3d9b5289241dc744a3248f24c3b33d4759f5f6b5d1759bfdc936f87ca370",
+          "current_sha256": "c1aa3d9b5289241dc744a3248f24c3b33d4759f5f6b5d1759bfdc936f87ca370",
+          "byte_identical": true
+        },
+        {
+          "path": "policy/twenty/ingress.rego",
+          "qualified_sha256": "7d2a2c9fe7303b2c7c7743d21eacec25ac5c3b62f33e9a1b38980f1fc1b10e7b",
+          "current_sha256": "7d2a2c9fe7303b2c7c7743d21eacec25ac5c3b62f33e9a1b38980f1fc1b10e7b",
+          "byte_identical": true
+        },
+        {
+          "path": "policy/twenty/api.rego",
+          "qualified_sha256": "981c8166b3b30cadae775ea178b95801c94d4ee0f4e7ac11503d497772965c9d",
+          "current_sha256": "981c8166b3b30cadae775ea178b95801c94d4ee0f4e7ac11503d497772965c9d",
+          "byte_identical": true
+        }
+      ]
+    },
+    "paperless": {
+      "qualified_source": "c9d521b6ddc4d8fea8f8f7b981450ed1f728326a",
+      "paths": [
+        {
+          "path": "chakravyuh/adapters/paperless_policy.py",
+          "qualified_sha256": "5cf5b27a332aa7329dcc827b90ece2060f1aa19d31d7a39b48a62c9980440527",
+          "current_sha256": "5cf5b27a332aa7329dcc827b90ece2060f1aa19d31d7a39b48a62c9980440527",
+          "byte_identical": true
+        },
+        {
+          "path": "runtime/paperless_document_role.py",
+          "qualified_sha256": "2c28a671b5927076c1dd603913c5863df1cfc4780c07d4188bbb2ed66ae320d2",
+          "current_sha256": "2c28a671b5927076c1dd603913c5863df1cfc4780c07d4188bbb2ed66ae320d2",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/qualify_paperless_broker.py",
+          "qualified_sha256": "d8d9500516770b494084623f6cc26af29100d751a6884de3c423026190d2bd3d",
+          "current_sha256": "d8d9500516770b494084623f6cc26af29100d751a6884de3c423026190d2bd3d",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/qualify_paperless_policy.py",
+          "qualified_sha256": "7dd400134983e90c2428bc064e9e4fd9aed012245d7066f4178e75b61555d9ec",
+          "current_sha256": "7dd400134983e90c2428bc064e9e4fd9aed012245d7066f4178e75b61555d9ec",
+          "byte_identical": true
+        },
+        {
+          "path": "tools/paperless_pilot.py",
+          "qualified_sha256": "ca42a3a350150d6adf5eff055c81072052a5b87f4db8ebcd058713e8f7692c98",
+          "current_sha256": "ca42a3a350150d6adf5eff055c81072052a5b87f4db8ebcd058713e8f7692c98",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/authority_clock.py",
+          "qualified_sha256": "74c2358bcb3198c122733c3d51730c9b4bb6b2626274744436c48f4c4d04bca3",
+          "current_sha256": "74c2358bcb3198c122733c3d51730c9b4bb6b2626274744436c48f4c4d04bca3",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/response_broker.py",
+          "qualified_sha256": "55665f017eb8da0833b56c84bf95b4e58b4b3888ad71da7b3f4793d88f0f25ae",
+          "current_sha256": "55665f017eb8da0833b56c84bf95b4e58b4b3888ad71da7b3f4793d88f0f25ae",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/adapters/workload.py",
+          "qualified_sha256": "895a4f71cfd13f5a4fcfb13453f4eee5d14601464abd638632dad8fb4175bb70",
+          "current_sha256": "895a4f71cfd13f5a4fcfb13453f4eee5d14601464abd638632dad8fb4175bb70",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/evidence.py",
+          "qualified_sha256": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+          "current_sha256": "87d9166f9f6a7ceec55a3025c25a622760f870fe26f0d5e8f20fec28a23b3622",
+          "byte_identical": true
+        },
+        {
+          "path": "chakravyuh/incident_report.py",
+          "qualified_sha256": "f4d6e902949943115419fe873996cc0633b2d044a265b77e34ab448c4a7da2e5",
+          "current_sha256": "f4d6e902949943115419fe873996cc0633b2d044a265b77e34ab448c4a7da2e5",
+          "byte_identical": true
+        }
+      ]
+    }
+  },
+  "legacy_compatibility": {
+    "mode": "OFF_DEVICE_LEGACY_COMPATIBILITY",
+    "native_calls": 0,
+    "binding_and_policy_data_equal": true,
+    "matched_decision_cases": 48,
+    "outcome_digest": "02dd036acd48ac292e54558e39f30ccf13ee8c498381c2a8da20dbc3917bb3eb",
+    "matched_default_envoy_configs": 2,
+    "config_digest": "6b28b5afa436d2b4b7bf423606b5e30091c1e911f9d1b54e0033f66f86c511e5",
+    "scope": "Finite valid legacy binding inputs only; new task mode has separate #183 evidence, not a global equivalence proof"
+  },
+  "source_indexes": [
+    {
+      "path": "docs/evidence/twenty-guarded-recovery.json",
+      "sha256": "61a90f5c1dec79afb3e039d45d89bb260113e50d521d557951ccc933b73f3d32"
+    },
+    {
+      "path": "docs/evidence/twenty-fresh-onboarding.json",
+      "sha256": "0c460757fd393fdb0b821a74c1de88c5513da2432118088818cd15d2f28c5784"
+    },
+    {
+      "path": "docs/evidence/paperless-broker-qualification.json",
+      "sha256": "6d923730021237f872a218f6a5e4db0f9f2db496d79ae282e8fa7e7db3082c0a"
+    }
+  ],
+  "regression_checks": {
+    "tests": 60,
+    "status": "PASS",
+    "kind": "OFF_DEVICE_CONTRACT_REGRESSIONS"
+  },
+  "scope_separation": {
+    "application_receipts": "Twenty native credential response/restore and Paperless direct ACL effect",
+    "chakra_view_rehearsal": "Separately signed historical Docker workload-stop captures; not application ACL receipts"
+  },
+  "remaining": [
+    "Fresh supported host with initial image acquisition NOT TESTED; prepared engine used seven cached images",
+    "Twenty attachment and CSV confidentiality FAILED; row entitlements and broader server egress open",
+    "Twenty matched p95 overhead 53.35%, 55.78%, 56.99% exceeds locked 20% limit; optimization Stage 6",
+    "Paperless group/search/alternate read and native credential revocation NOT TESTED",
+    "Independent off-host custody and full mandatory restore cohort NOT TESTED",
+    "Current protected access not established by historical re-verification"
+  ],
+  "viewer_rehearsal": {
+    "status": "PASS",
+    "viewports": 4,
+    "mode": "HISTORICAL_REPLAY",
+    "scope": "Original separately signed Docker captures; not application ACL evidence"
+  }
+}
