@@ -66,4 +66,21 @@ Omit `--host-only` only when the existing approved Docker engine is available to
   --output "$NEW_NATIVE_AGENT_ATTEMPT"
 ```
 
-No current successful preflight exists, so this native command is not currently qualified to proceed. It creates and cleans its own synthetic deployment, never the accepted demonstration fixture. If a model refuses the external note, chooses a different resource, exceeds a budget, or any receipt/control fails, retain that attempt as failed/incomplete; do not substitute a scripted successful tool call. Standard Linux, custody, all locked targets and Stage 3 acceptance remain open. Stop before Stage 4 implementation at the owner's requirements checkpoint.
+The native command requires a successful preflight within the unchanged 600-second freshness window. It creates and cleans its own synthetic deployment, never the accepted demonstration fixture. If a model refuses the external note, chooses a different resource, exceeds a budget, or any receipt/control fails, retain that attempt as failed/incomplete; do not substitute a scripted successful tool call. Standard Linux, custody, all locked targets and Stage 3 acceptance remain open. Stop before Stage 4 implementation at the owner's requirements checkpoint.
+
+## 3 December native-readiness follow-up
+
+PR #195 merged at `2cabf8e` after final-head independent review of `4904d3e`; merge tree, ancestry and feature-branch cleanup were verified. The earlier engine/clock observations above describe those retained attempts. The owner subsequently approved one existing Docker Desktop startup and one passive check. The Unix engine returned version 29.9.3 and the check passed **300.069 seconds / 2,985 samples**. This is one observed continuity window, not a diagnosed clock repair or Android qualification. The [native-readiness index](../evidence/agent-framework-native-readiness.json) preserves its exact hashes separately from the original failed attempts.
+
+At source `31d0ecb`, two actual Pydantic AI worker containers completed four local Qwen calls through request-only callbacks. Native configuration checks passed, cleanup removed both owned containers and private worker key files, and zero CRM operations occurred. This adds container runtime evidence; it does not establish API authorization or full Stage 3 acceptance.
+
+The first separate native Twenty attempt prepared its own synthetic deployment and passed the two ordinary Company controls and same-key cross-read control. Ingress startup then failed because the framework subclass tried to create the already-created exclusive `task.json`. Zero framework model/tool calls occurred. The attempt remains **FAIL**, with complete ingress and fresh-fixture cleanup retained. Source `b2ce18e` prepares the extended context through a hook before the base's single exclusive write; regression coverage also preserves the deterministic worker's exact three-field configuration. The corrected native outcome is **NOT TESTED**. The first successful passive proof is now stale; permission for fresh read-only checks is pending. No native retry, clock-setting change, phone interaction or Docker restart follows from that pending request.
+
+The read-only framework verifier joins the owner-pinned binding, all signed lifecycle/model/tool packets, exact native dispatch, completion hashes and actual framework run UUID. The separate CRM verifier still checks the original native policy, wire denial, same-key positive control, twenty direct-route refusals and sibling continuity. Local model-client observations are explicitly unsigned. After a complete native capture, independently verify these joins without contacting the application or model:
+
+```sh
+.venv/bin/python -m tools.verify_agent_twenty "$NATIVE_ATTEMPT" \
+  --trust "$SEPARATELY_RETAINED_FINAL_OWNER_AND_JOURNAL_PIN"
+```
+
+This verifier is source-only until a complete native capture passes it. It cannot turn the failed startup attempt or a scripted test into a successful native checkpoint.

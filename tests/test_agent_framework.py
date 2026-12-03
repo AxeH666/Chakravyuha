@@ -7,7 +7,7 @@ import unittest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.exceptions import InvalidSignature
 
-from chakravyuh.evidence import authentic,canonical,signed
+from chakravyuh.evidence import EvidenceFailure,authentic,canonical,signed
 from tools.agent_pipe import run
 
 
@@ -43,6 +43,31 @@ class FrameworkTests(unittest.TestCase):
         self.assertEqual(self.binding['execution'],self.observed[0]['execution'])
         self.assertEqual(self.binding['task'],self.observed[0]['task'])
         self.assertEqual('3'*32,self.observed[0]['nonce'])
+
+    def test_read_only_proof_joins_native_dispatch_and_rejects_trace_substitution(self):
+        import copy
+        import json
+        from chakravyuh.agent_proof import verify
+        completion=self.invoke()
+        trace=[json.loads(line) for line in (self.root/'attempt/pipe.jsonl').read_text().splitlines()]
+        dispatch=next(item['packet']['value']['payload'] for item in trace
+            if item['kind']=='request' and item['packet']['value']['kind']=='tool')
+        proof=verify(self.binding,dispatch,completion,trace)
+        self.assertEqual(2,len(proof['model_requests']))
+        self.assertEqual(authentic(completion,self.key.public_key())['framework_run_id'],proof['framework_run_id'])
+        # These are actual SDK traces with a scripted model and tool double;
+        # this is verifier regression coverage, not a native CRM claim.
+        changed=copy.deepcopy(trace)
+        changed[1]['packet']['value']['nonce']='4'*32
+        with self.assertRaises(EvidenceFailure):verify(self.binding,dispatch,completion,changed)
+        with self.assertRaises(ValueError):verify(self.binding,dispatch,completion,trace[:-1])
+        other=signed(dict(authentic(dispatch,self.key.public_key()),resource='billing_b'),self.key)
+        with self.assertRaises(ValueError):verify(self.binding,other,completion,trace)
+        with self.assertRaises(ValueError):verify(dict(self.binding,task='5'*32),dispatch,completion,trace)
+        changed=copy.deepcopy(trace)
+        value=changed[1]['packet']['value']
+        changed[1]['packet']=signed(dict(value,sequence=True),self.key)
+        with self.assertRaises(ValueError):verify(self.binding,dispatch,completion,changed)
 
     def test_other_resource_reaches_tool_boundary_instead_of_model_filter(self):
         def model(payload):
