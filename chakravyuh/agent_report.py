@@ -35,6 +35,15 @@ def require(value,reason):
     if not value:raise ReportDenied(reason)
 
 
+def identifiers(value,fields,size):
+    require(all(identifier(value[name],size) for name in fields),'finite public identifier/digest required')
+
+
+def integers(value,fields,minimum=0):
+    require(all(type(value[name]) is int and minimum<=value[name]<2**63 for name in fields),
+            'bounded public integer required')
+
+
 class Capture(DecisionLog):
     domain=CAPTURE_DOMAIN
     def record(self,kind,envelope,*,binding=None):
@@ -62,10 +71,11 @@ class AgentVerifier:
         self.policy_revision=policy_revision
         self.system_owner=keys['owner'].public_bytes_raw();self.system_label='Multi-agent protected API'
         self.expected_cases=expected_cases;self.record_digests=dict(record_digests)
-        self.registrations={};self.grants={};self.registration_revisions={};self.delegations={}
+        self.registrations={};self.grants={};self.registration_revisions={};self.delegations={};enrolled=set()
         require(1<=len(registrations)<=16,'bounded owner registrations')
         for envelope in registrations:
             value=tasks.roots(envelope,keys['owner'],deployment);rev=digest(value)
+            enrolled.update(value['agents'].values())
             self.registrations[rev]=copy.deepcopy(envelope);self.registration_revisions[rev]=digest(envelope)
             for root in value['roots'].values():self.grants[digest(root)]=copy.deepcopy(root)
         require(len(delegations)<=32,'bounded delegations')
@@ -83,7 +93,8 @@ class AgentVerifier:
                 self.grants[digest(value['child'])]=copy.deepcopy(value['child'])
                 self.delegations[digest(envelope)]=copy.deepcopy(envelope);matched=True;break
             require(matched,'delegation signer unregistered')
-        require(not {g['key'] for g in self.grants.values()} & {k.hex() for k in raw},'agent/report control alias')
+        self.enrolled_agent_keys=frozenset(enrolled)
+        require(not (enrolled|{g['key'] for g in self.grants.values()}) & {k.hex() for k in raw},'agent/report control alias')
         require(len(scopes)<=32,'bounded incident scopes')
         require(not scopes or self.responses,'response scopes require registered control sources')
         self.scopes={}
@@ -114,7 +125,7 @@ class AgentVerifier:
         require(event['deployment']==self.system_id and event['task_revision'] in self.registrations
             and identifier(event['event_id']) and identifier(event['correlation'])
             and event['policy_revision']==self.policy_revision and type(event['recorded_ns']) is int
-            and 0<event['recorded_ns']<2**63 and type(event['epoch']) is int and event['epoch']>=1
+            and 0<event['recorded_ns']<2**63 and type(event['epoch']) is int and 1<=event['epoch']<2**63
             and all(identifier(event[x]) for x in ('family','session'))
             and event['principal'] in {'service-a','service-b'} and event['workload'] in {'service-a','service-b'}
             and event['stage'] in {'edge','execution','output'} and event['resource'] in tasks.RESOURCES
@@ -142,6 +153,15 @@ class AgentVerifier:
                     ('workload','principal'),('family','family'),('session','session'),('epoch','epoch')])
                     and event['resource']==grant['resource'] and event['action']=='read',
                     'allowed native event exceeds owner task authority')
+                require(root['issued_ns']<=event['recorded_ns']<root['expires_ns']
+                    and grant['issued_ns']<=event['recorded_ns']<grant['expires_ns'],
+                    'allowed native event lies outside signed task lifetime')
+                require(event['reason']=='authorized','allowed native reason differs')
+        if event['role_allowed'] is False:require(event['reason']=='role_denied','native role refusal reason differs')
+        elif event['task_allowed'] is False:
+            require(event['reason'] in {'expired_task','context_mismatch','outside_task','invalid_task_proof'},
+                    'native task refusal reason differs')
+            require((context is None)==(event['reason']=='invalid_task_proof'),'native refusal attribution differs')
         return True
 
     def _capture(self,value):
@@ -187,19 +207,10 @@ class AgentVerifier:
                 and type(claim['expires_ns']) is int and 0<claim['expires_ns']<2**63,'approval schema')
         elif item['kind']=='owner-grant':
             require(item['binding'] is None,'owner grant context')
-            claim=authentic(item['envelope'],self.keys['owner'],domain=recovery.OWNER_DOMAIN)
-            require(set(claim)==recovery.OWNER_FIELDS and claim['schema']=='agent-task-recovery-owner-v1'
-                and all(identifier(claim[k],64) for k in ('preparation_id','restriction_id','scope_id','expected_roots'))
-                and all(identifier(claim[k]) for k in ('broker_challenge','issuer_challenge'))
-                and type(claim['starts_ns']) is int and type(claim['expires_ns']) is int
-                and 0<claim['starts_ns']<claim['expires_ns']<2**63,'owner recovery grant schema')
+            self._owner_grant(item['envelope'])
         elif item['kind']=='preparation':
             require(item['binding'] is None,'preparation context')
-            claim=authentic(item['envelope'],self.keys['issuer'],domain=recovery.PREPARATION_DOMAIN)
-            require(set(claim)==recovery.PRE_FIELDS and claim['schema']=='agent-task-recovery-preparation-v1'
-                and claim['deployment']==self.system_id and claim['scope_id'] in self.scopes,'preparation schema')
-            registry=tasks.roots(claim['replacement'],self.keys['owner'],self.system_id)
-            require(digest(registry) in self.registrations,'prepared replacement unregistered')
+            self._preparation(item['envelope'])
         else:raise ReportDenied('unsupported capture kind')
         return True
 
@@ -211,6 +222,16 @@ class AgentVerifier:
                 and type(proof['observed_ns']) is int and 0<proof['observed_ns']<2**63,'finite independent effect proof')
         require(proof['schema']==('agent-task-recovery-proof-v1' if is_recovery else 'agent-family-restriction-proof-v1')
             and proof['scope_id'] in self.scopes,'unregistered effect scope')
+        identifiers(proof,['native_registry_sha256','target_http_sha256','sibling_http_sha256','sibling_record_sha256'],64)
+        identifiers(proof,['sibling_family','sibling_task'],32)
+        if is_recovery:
+            identifiers(proof,['old_family','new_family','new_session','new_task'],32)
+            identifiers(proof,['receipt_id','registry_sha256','retired_http_sha256','target_record_sha256'],64)
+            integers(proof,['old_epoch'],1);integers(proof,['old_active_operations'])
+            require(proof['old_state']=='revoked','finite retired state required')
+        else:
+            integers(proof,['registry_epoch'],1);integers(proof,['active_operations'])
+            require(proof['registry_state']=='revoked','finite registry state required')
         scope=self.scopes[proof['scope_id']]['value'];roots=scope['registry']['value']['roots']
         old,sibling=roots[scope['root_task']],roots[scope['sibling_task']]
         require(proof['sibling_family']==sibling['family'] and proof['sibling_task']==sibling['task']
@@ -222,7 +243,7 @@ class AgentVerifier:
                 and type(proof['old_epoch']) is int and proof['old_epoch']==old['epoch']+1
                 and type(proof['old_active_operations']) is int and proof['old_active_operations']==0
                 and proof['target_record_sha256']==self.record_digests[old['resource']]
-                and any(all(g[k]==proof['new_'+k] for k in ('family','session','task'))
+                and any('parent' not in g and all(g[k]==proof['new_'+k] for k in ('family','session','task'))
                     and g['agent']==old['agent'] and g['resource']==old['resource'] and g['family']!=old['family']
                     for g in self.grants.values()),'recovered execution differs')
         else:
@@ -247,12 +268,38 @@ class AgentVerifier:
         value=authentic(envelope,self.keys['issuer'],domain=recovery.RECEIPT_DOMAIN)
         require(set(value)==recovery.RECEIPT_FIELDS and value['schema']=='agent-task-recovery-receipt-v1',
                 'finite issuer receipt')
+        identifiers(value,['request_id','preparation_id','scope_id','replacement','credential_fingerprint'],64)
+        identifiers(value,['candidate_id','new_family','new_session','new_task'],32)
+        integers(value,['observed_ns'],1)
+        require(value['scope_id'] in self.scopes,'issuer receipt scope unregistered')
         matches=[envelope['value'] for envelope in self.registrations.values()
                  if digest(envelope)==value['replacement']]
         require(len(matches)==1,'unregistered replacement revision')
         registry=matches[0]
         require(any(all(g[k]==value[v] for k,v in [('family','new_family'),('session','new_session'),('task','new_task')])
                     for g in registry['roots'].values()),'issuer replacement mapping differs')
+        return value
+
+    def _owner_grant(self,envelope):
+        value=authentic(envelope,self.keys['owner'],domain=recovery.OWNER_DOMAIN)
+        require(set(value)==recovery.OWNER_FIELDS and value['schema']=='agent-task-recovery-owner-v1','owner recovery grant schema')
+        identifiers(value,['preparation_id','restriction_id','scope_id','expected_roots'],64)
+        identifiers(value,['broker_challenge','issuer_challenge'],32)
+        integers(value,['starts_ns','expires_ns'],1)
+        require(value['scope_id'] in self.scopes and 0<value['expires_ns']-value['starts_ns']<=60_000_000_000,
+                'owner recovery grant scope or lifetime differs')
+        return value
+
+    def _preparation(self,envelope):
+        value=authentic(envelope,self.keys['issuer'],domain=recovery.PREPARATION_DOMAIN)
+        require(set(value)==recovery.PRE_FIELDS and value['schema']=='agent-task-recovery-preparation-v1','preparation schema')
+        identifiers(value,['candidate_id','deployment','root_task','issuer_challenge'],32)
+        identifiers(value,['restriction_id','scope_id','expected_roots','credential_fingerprint','csrf_fingerprint'],64)
+        integers(value,['credential_expires_ns'],1)
+        require(value['deployment']==self.system_id and value['scope_id'] in self.scopes,'preparation scope differs')
+        registry=tasks.roots(value['replacement'],self.keys['owner'],self.system_id)
+        require(digest(registry) in self.registrations,'prepared replacement unregistered')
+        recovery.replacement(value,self.scopes[value['scope_id']]['value'],self.keys['owner'],self.system_id)
         return value
 
     def _broker(self,value,is_recovery):
@@ -271,8 +318,8 @@ class AgentVerifier:
             elif key=='issuer_receipt':self._receipt(item)
             elif key in {'proposal_sha256','ticket_id'}:require(identifier(item,64),'broker digest')
             elif key in {'family','new_family','retired_family','candidate_id','challenge'}:require(identifier(item),'broker identifier')
-            elif key=='epoch':require(type(item) is int and item>=1,'broker epoch')
-            elif key=='active_operations':require(type(item) is int and item>=0,'operation count')
+            elif key=='epoch':require(type(item) is int and 1<=item<2**63,'broker epoch')
+            elif key=='active_operations':require(type(item) is int and 0<=item<2**63,'operation count')
             elif key=='evidence_correlation_id':require(identifier(item),'native correlation')
             elif key=='instance':require(item is None,'runtime stop unsupported')
             elif key=='dispatched':require(type(item) is bool,'dispatch field')

@@ -159,6 +159,115 @@ class AgentReportTests(Fixture,unittest.TestCase):
         self.assertEqual(report['value']['agent']['response_sources'],'UNSUPPORTED')
         self.assertEqual(report['value']['agent']['effects'],[])
 
+    def test_all_enrolled_dormant_keys_are_separate_from_control_roles(self):
+        for names in [set(self.args['keys']),{'owner','native','observer','capture','report'}]:
+            for role in names-{'owner'}:
+                registry=copy.deepcopy(self.registration['value'])
+                registry['agents']['unassigned-agent']=self.args['keys'][role].public_bytes_raw().hex()
+                args=dict(self.args,keys={k:v for k,v in self.args['keys'].items() if k in names},
+                    registrations=[signed(registry,self.keys['owner'],domain=tasks.ROOT_DOMAIN)])
+                with self.subTest(roles=len(names),role=role),self.assertRaisesRegex(ReportDenied,'control alias'):
+                    reports.AgentVerifier(**args)
+
+    def test_historical_enrollment_keys_remain_excluded_after_current_removal(self):
+        for names in [set(self.args['keys']),{'owner','native','observer','capture','report'}]:
+            old=copy.deepcopy(self.registration['value'])
+            old['agents']['retired-unassigned']=self.keys['capture'].public_key().public_bytes_raw().hex()
+            args=dict(self.args,keys={k:v for k,v in self.args['keys'].items() if k in names},registrations=[
+                signed(old,self.keys['owner'],domain=tasks.ROOT_DOMAIN),self.registration])
+            with self.subTest(roles=len(names)),self.assertRaisesRegex(ReportDenied,'control alias'):
+                reports.AgentVerifier(**args)
+
+    def test_allowed_events_before_issue_and_at_or_after_expiry_are_not_verified(self):
+        original=copy.deepcopy(self.events);captures=copy.deepcopy(self.captures)
+        for stamp in [self.a['issued_ns']-1,self.a['expires_ns'],self.a['expires_ns']+1]:
+            self.events=copy.deepcopy(original);self.captures=copy.deepcopy(captures)
+            self.events[0]['recorded_ns']=stamp
+            wire=self.captures[0]['envelope']['value'];wire.update(start_ns=stamp-1,end_ns=stamp+1)
+            self.captures[0]['envelope']=signed(wire,self.keys['observer'])
+            with self.subTest(stamp=stamp),self.assertRaisesRegex(ReportDenied,'lifetime'):self.build()
+
+    def test_delegated_event_obeys_its_shorter_lifetime(self):
+        root=copy.deepcopy(self.a);root['delegates']=[self.b['agent']]
+        registry=copy.deepcopy(self.registration['value']);registry['roots'][root['task']]=root
+        registration=signed(registry,self.keys['owner'],domain=tasks.ROOT_DOMAIN)
+        child=dict(root,agent=self.b['agent'],key=self.b['key'],task='7'*32,execution='8'*32,parent=root['task'],
+                   expires_ns=root['expires_ns']-30_000_000_000,delegates=[])
+        delegation=tasks.delegate(root,child,self.keys['a'])
+        self.args.update(registrations=[registration],delegations=[delegation])
+        event=self.events[0];event['task_revision']=digest(registry)
+        event['context'].update(agent=child['agent'],task=child['task'],execution=child['execution'],
+            binding=digest(child),delegated=True)
+        event['recorded_ns']=child['expires_ns']
+        self.events=self.events[:1];self.captures=self.captures[:1]
+        value=self.captures[0]['envelope']['value'];value.update(start_ns=event['recorded_ns']-1,end_ns=event['recorded_ns']+1)
+        self.captures[0]['envelope']=signed(value,self.keys['observer'])
+        with self.assertRaisesRegex(ReportDenied,'lifetime'):self.build()
+
+    def test_nested_public_contracts_are_finite_even_for_unknown_outcomes(self):
+        from chakravyuh import agent_recovery as recovery
+        registry=copy.deepcopy(self.registration['value'])
+        key=Ed25519PrivateKey.generate()
+        replacement=dict(self.a,key=key.public_key().public_bytes_raw().hex(),task='1'*32,
+            execution='2'*32,family='3'*32,session='4'*32,delegates=[])
+        registry['agents'][self.a['agent']]=replacement['key']
+        registry['roots']={replacement['task']:replacement,self.b['task']:self.b}
+        replaced=signed(registry,self.keys['owner'],domain=tasks.ROOT_DOMAIN)
+        scope=dict(registry=self.registration,root_task=self.a['task'],sibling_task=self.b['task'],
+            delegation=None,record_digests=self.records)
+        envelope=signed(scope,self.keys['restriction'],domain=agent_response.SCOPE_DOMAIN)
+        args=dict(self.args,registrations=[self.registration,replaced],scopes=[envelope])
+        reader=reports.AgentVerifier(**args)
+        pre=dict(schema='agent-task-recovery-preparation-v1',candidate_id='c'*32,restriction_id='1'*64,
+            scope_id=digest(scope),deployment='d'*32,expected_roots=digest(self.registration),root_task=replacement['task'],
+            replacement=replaced,credential_fingerprint='6'*64,csrf_fingerprint='7'*64,
+            credential_expires_ns=replacement['expires_ns']+1_000_000_000,issuer_challenge='5'*32)
+        preparation=signed(pre,self.keys['issuer'],domain=recovery.PREPARATION_DOMAIN)
+        permit=dict(schema='agent-task-recovery-owner-v1',preparation_id=digest(preparation),restriction_id='1'*64,
+            scope_id=digest(scope),expected_roots=digest(self.registration),broker_challenge='8'*32,issuer_challenge='5'*32,
+            starts_ns=self.now,expires_ns=self.now+45_000_000_000)
+        receipt=dict(schema='agent-task-recovery-receipt-v1',request_id='9'*64,candidate_id='c'*32,
+            preparation_id=digest(preparation),scope_id=digest(scope),replacement=digest(replaced),
+            new_family=replacement['family'],new_session=replacement['session'],new_task=replacement['task'],
+            credential_fingerprint='6'*64,observed_ns=self.now)
+        proof=dict(schema='agent-family-restriction-proof-v1',request_id='a'*64,policy=agent_response.POLICY_ID,
+            scope_id=digest(scope),observed_ns=self.now,registry_state='revoked',registry_epoch=2,active_operations=0,
+            native_registry_sha256='b'*64,target_status=403,target_protected_bytes=0,target_http_sha256='c'*64,
+            delegate_status=None,delegate_protected_bytes=None,delegate_http_sha256=None,
+            sibling_task=self.b['task'],sibling_family=self.b['family'],sibling_status=200,
+            sibling_record_sha256=self.records[self.b['resource']],sibling_http_sha256='d'*64)
+        recovery_proof=dict(schema='agent-task-recovery-proof-v1',request_id=receipt['request_id'],policy=recovery.POLICY_ID,
+            scope_id=digest(scope),receipt_id=digest(signed(receipt,self.keys['issuer'],domain=recovery.RECEIPT_DOMAIN)),
+            observed_ns=self.now,old_family=self.a['family'],old_epoch=2,old_state='revoked',old_active_operations=0,
+            new_family=replacement['family'],new_session=replacement['session'],new_task=replacement['task'],
+            target_status=200,target_record_sha256=self.records[self.a['resource']],target_http_sha256='c'*64,
+            retired_status=403,retired_protected_bytes=0,retired_http_sha256='f'*64,
+            delegate_status=None,delegate_protected_bytes=None,delegate_http_sha256=None,
+            sibling_family=self.b['family'],sibling_task=self.b['task'],sibling_status=200,
+            sibling_record_sha256=self.records[self.b['resource']],sibling_http_sha256='d'*64,
+            registry_sha256=digest(replaced),native_registry_sha256='b'*64)
+        contracts=[('recovery-proof',recovery_proof,self.keys['verifier'],recovery.PROOF_DOMAIN,lambda e:reader._proof(e,True)),
+            ('receipt',receipt,self.keys['issuer'],recovery.RECEIPT_DOMAIN,reader._receipt),
+            ('preparation',pre,self.keys['issuer'],recovery.PREPARATION_DOMAIN,reader._preparation),
+            ('owner-grant',permit,self.keys['owner'],recovery.OWNER_DOMAIN,reader._owner_grant),
+            ('proof',proof,self.keys['verifier'],agent_response.PROOF_DOMAIN,lambda e:reader._proof(e,False))]
+        for kind,value,signer,domain,validate in contracts:
+            validate(signed(value,signer,domain=domain))
+            for field in value:
+                changed=dict(value,**{field:['PRIVATE_REPORT_LEAK_CANARY']})
+                with self.subTest(kind=kind,field=field),self.assertRaises(ValueError):
+                    validate(signed(changed,signer,domain=domain))
+        # The public export gate must reject this before a successful-effect
+        # join, including the signed executed-but-unverified path.
+        self.args=args;snapshots=self.snapshots()
+        for bad in ['PRIVATE_REPORT_LEAK_CANARY',True,None,-1,3.5]:
+            item=signed(dict(receipt,credential_fingerprint=bad),self.keys['issuer'],domain=recovery.RECEIPT_DOMAIN)
+            entry=dict(recorded_ns=self.now,request_id=receipt['request_id'],policy=recovery.POLICY_ID,state='executed',
+                detail=dict(issuer_receipt=item,reason='native_issuance_and_policy_observed; independent_effect_pending'))
+            snapshots['agent_recovery']=stream([entry],self.keys['recovery'],recovery.DOMAIN)
+            with self.subTest(unknown_receipt=type(bad).__name__),self.assertRaises(ValueError):
+                reader.build(snapshots,self.keys['report'])
+
     def test_signed_completion_needs_actual_native_request_join(self):
         payload=dict(schema='agent-framework-run-v1',framework='pydantic-ai-slim',version='2.75.0',binding=digest(self.a),
             execution=self.a['execution'],task=self.a['task'],nonce='1'*32,state='completed',model_calls=2,
