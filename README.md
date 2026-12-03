@@ -22,6 +22,8 @@ The owner approved the [reconciled execution plan](docs/product-consolidation-ex
 
 **Software consolidation.** The original separately signed Twenty credential/restore and Paperless document restriction/recovery effects have been reverified, with scoped source compatibility and the existing ChakraView walkthrough checked. These remain historical outcomes. Fresh-host onboarding, wider read-path coverage, custody and the failed performance gates remain open. [Evidence and exact limits](docs/adapters/SOFTWARE_CONSOLIDATION_QUALIFICATION.md)
 
+**Agent qualification candidate.** Optional Pydantic AI plus the existing local Qwen model completed two genuine framework executions through request-only callbacks. Native CRM operations were zero. Container isolation, task/delegation security and broker restriction/recovery remain unqualified; Docker availability and sustained clock continuity block the native candidate. [Setup, evidence and limits](docs/adapters/AGENT_FRAMEWORK_QUALIFICATION.md)
+
 ## Current execution sequence
 
 | Stage | Current position and remaining exit |

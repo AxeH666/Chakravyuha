@@ -66,6 +66,7 @@ def prepare_companies(directory, attempt):
 class TaskLab(IngressLab):
     direct_verifier = False
     include_member_probe = False
+    worker_mounts = frozenset({'/worker','/opt/chakra/chakravyuh'})
 
     def client_company(self, role):
         r = self.records['customer_a' if role == 'client-a' else 'billing_b']
@@ -128,8 +129,11 @@ class TaskLab(IngressLab):
     def operation(self, manifest, observer, slot):
         a, _, note, _ = SCENARIO[slot]
         actor = ACTORS[a]
-        worker = self.workers[actor]
         nonce = secrets.token_hex(16)
+        dispatch = self.dispatch(actor,nonce,note)
+        return self.observe_dispatch(manifest,observer,slot,dispatch,nonce)
+
+    def dispatch(self,actor,nonce,note):
         cid = self.containers[actor]
         self.check_owner('workload', cid)
         proc = subprocess.run(
@@ -139,7 +143,12 @@ class TaskLab(IngressLab):
             check=True,
             timeout=8,
         )
-        dispatch = json.loads(proc.stdout)
+        return json.loads(proc.stdout)
+
+    def observe_dispatch(self,manifest,observer,slot,dispatch,nonce):
+        a, _, note, _ = SCENARIO[slot]
+        actor = ACTORS[a]
+        worker = self.workers[actor]
         request = authentic(dispatch, public(worker['key']))
         resource = request['resource']
         require(
@@ -231,7 +240,8 @@ def check_isolation(lab):
         if role in ACTORS:
             require(
                 set(networks) == {'none'}
-                and {m['Destination'] for m in info['Mounts']} == {'/worker', '/opt/chakra/chakravyuh'},
+                and {m['Destination'] for m in info['Mounts']} == lab.worker_mounts
+                and all(m['RW'] is False for m in info['Mounts']),
                 'worker isolation',
             )
         elif role.startswith('client-'):
@@ -263,7 +273,7 @@ def check_isolation(lab):
     return results, gateway
 
 
-def exercise(directory, state, activity, before_note, progress):
+def exercise(directory, state, activity, before_note, progress, *, lab_class=TaskLab):
     state.mkdir(mode=0o700)
     attempt = attempt_for('twenty_task_exercise', state / 'attempts')
     lab, passed, error_type = None, False, None
@@ -298,7 +308,7 @@ def exercise(directory, state, activity, before_note, progress):
             'narrower-than-native control',
         )
         # The existing gateway mounts only this fixture's scoped profiles. Each worker transport receives its own key.
-        lab = TaskLab(state, enrollment | {'company': prepared['companies']['customer_a']}, origin, attempt)
+        lab = lab_class(state, enrollment | {'company': prepared['companies']['customer_a']}, origin, attempt)
         lab.presentation_id = activity
         lab.records = records
         lab.start()

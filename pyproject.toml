@@ -8,6 +8,11 @@ dependencies = [
     "psycopg[binary,pool]>=3.3.6",
 ]
 
+[project.optional-dependencies]
+agents = [
+    "pydantic-ai-slim==2.75.0",
+]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
