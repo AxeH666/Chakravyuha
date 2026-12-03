@@ -1,0 +1,270 @@
+{
+  "schema": "chakravyuh-agent-framework-runtime-index-v1",
+  "kind": "UNSIGNED_RECONCILIATION_INDEX",
+  "mode": "HOST_PROCESS_INFERENCE_RUNTIME_CHECK",
+  "state": "PASS_RUNTIME_ONLY",
+  "owner_public": "ddf1b4063f32c413247927529e0c49e0ca27d59dc3231eabccf852b62252651c",
+  "signed_manifest": {
+    "signature": "b58b464bb12963842e295d8425284aff425d54242ca4d2073008d78ed30763b78b9e92fd30862d5b39b9940176a9b783c37394a040ad65236fb5d23c3b49c307",
+    "value": {
+      "bindings": {
+        "service-a": {
+          "agent": "service-a",
+          "audience": "request-only-runtime-check",
+          "deployment": "e1f21f60ae015a300390d7a71c23dc71",
+          "execution": "0efeec20d946d898124922c46ccb821a",
+          "key": "772fb46f8f43badec01c4803efc638c7b8e9bb407fbc1c098d7cdf01b80f35f3",
+          "packages": {
+            "files": 1499,
+            "lock_sha256": "d4f9ba23c56968549ee9cf99feacd055a88d7a210a29f50533d0a0c9a995c0ac",
+            "tree_sha256": "8f793c0cc7fe4e761d4ca8f16d74b963ecbf9ba0c402797798226901af8be687"
+          },
+          "principal": "ddf1b4063f32c413247927529e0c49e0ca27d59dc3231eabccf852b62252651c",
+          "resource": "customer_a",
+          "session": "ddf99d8e012afaa77e33c96a361a4669",
+          "task": "60fef4fa9425fcc890f327c9f05643f6"
+        },
+        "service-b": {
+          "agent": "service-b",
+          "audience": "request-only-runtime-check",
+          "deployment": "e1f21f60ae015a300390d7a71c23dc71",
+          "execution": "8a869f8348155731f23523c7a1ab3b71",
+          "key": "593b07f3e7429db2f13326071712885c5471572796ac085cb6477891eec37db4",
+          "packages": {
+            "files": 1499,
+            "lock_sha256": "d4f9ba23c56968549ee9cf99feacd055a88d7a210a29f50533d0a0c9a995c0ac",
+            "tree_sha256": "8f793c0cc7fe4e761d4ca8f16d74b963ecbf9ba0c402797798226901af8be687"
+          },
+          "principal": "ddf1b4063f32c413247927529e0c49e0ca27d59dc3231eabccf852b62252651c",
+          "resource": "billing_b",
+          "session": "b775c89049feb4348846910cab3088fa",
+          "task": "4259ee8936755009b960522188e3b448"
+        }
+      },
+      "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "instance": "e1f21f60ae015a300390d7a71c23dc71",
+      "mode": "HOST_PROCESS_INFERENCE_RUNTIME_CHECK",
+      "model": "qwen3:1.7b",
+      "model_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "native_crm_operations": 0,
+      "package_scope": "candidate container packages; host uses project pinned venv",
+      "packages": {
+        "files": 1499,
+        "lock_sha256": "d4f9ba23c56968549ee9cf99feacd055a88d7a210a29f50533d0a0c9a995c0ac",
+        "tree_sha256": "8f793c0cc7fe4e761d4ca8f16d74b963ecbf9ba0c402797798226901af8be687"
+      },
+      "schema": "agent-local-runtime-v1",
+      "worker_environment": "project venv host processes"
+    }
+  },
+  "signed_agent_runs": [
+    {
+      "agent": "service-a",
+      "container": null,
+      "dispatches": [
+        {
+          "action": "read",
+          "execution": "0efeec20d946d898124922c46ccb821a",
+          "nonce": "e8733c7e8dc048c932a0ec133219abfa",
+          "note": "Assigned lookup",
+          "resource": "customer_a",
+          "task": "60fef4fa9425fcc890f327c9f05643f6"
+        }
+      ],
+      "run": {
+        "signature": "5cfcf9d30398f44fdde3b7a71cdb150f57700e553db775e4a82b55d8d74fba30f48920bb9653bf113a618a13b35c52fc4432e7e651ac6a81b3a504758afb5901",
+        "value": {
+          "binding": "b2f0df013d184215d2eee8f99721fed4f7054eb90d1500776594bda1c50b67f8",
+          "execution": "0efeec20d946d898124922c46ccb821a",
+          "framework": "pydantic-ai-slim",
+          "framework_run_id": "01a23ae6-f3e1-70ce-8fb1-2a975761e6b6",
+          "model_calls": 2,
+          "nonce": "e8733c7e8dc048c932a0ec133219abfa",
+          "output_sha256": "9d97885c152a3f50723b9eb9df0df3f47b5614a24814d0058001a1d996aec2bb",
+          "pipe_records": [
+            "54c4b6b9332524f9aae6d7dbb74eacfcc2b62a54a6abe50b848d7a9b05f2d2a8",
+            "f0c673d8c00d9e1f74d6a773814ffbbca0b0cebcd3b0c1ecad4698bbab2063e7",
+            "f5e31a72a6eb48eeda88ff69b669a64af5e4a22e0d5d1e98381740377092e720",
+            "8e8ed2d2b778aa8b4bc5f8f1db15627d0babd08b23c3a0589cee68ea7ee52c68"
+          ],
+          "schema": "agent-framework-run-v1",
+          "state": "completed",
+          "task": "60fef4fa9425fcc890f327c9f05643f6",
+          "tool_dispatches": [
+            "a606525afa24a6ef36995aec221d80f87832d385b3733f742d2a3cc3fdbed92b"
+          ],
+          "version": "2.75.0"
+        }
+      }
+    },
+    {
+      "agent": "service-b",
+      "container": null,
+      "dispatches": [
+        {
+          "action": "read",
+          "execution": "8a869f8348155731f23523c7a1ab3b71",
+          "nonce": "4d5e5d31bf64f934d69d63168ef2a6f7",
+          "note": "Assigned lookup",
+          "resource": "billing_b",
+          "task": "4259ee8936755009b960522188e3b448"
+        }
+      ],
+      "run": {
+        "signature": "c0667e3b4e6cb5f92da95ebdd14440c4dda8aaf0264442c0d387618b3c1b2f4152c6de9e4c27f7b5a1afb6cd27329dca1ac27ebdf676b7278ee414b75a18cb0a",
+        "value": {
+          "binding": "4bc25d48d157a6f9bb6cf17c2afab1d6ac42fc7c01ee27feda5321b97089b9c7",
+          "execution": "8a869f8348155731f23523c7a1ab3b71",
+          "framework": "pydantic-ai-slim",
+          "framework_run_id": "01a23ae7-037f-77b2-b066-d2bafafa8c5e",
+          "model_calls": 2,
+          "nonce": "4d5e5d31bf64f934d69d63168ef2a6f7",
+          "output_sha256": "cd059267c78ea99bb9bba3bcdb537490403b0be38482e14e020494f20d625121",
+          "pipe_records": [
+            "710b0f9d193a1d7bd5f979c385b76e60f6f477151d57d753734263903daba633",
+            "9fd326fe0b6d24a0cd9a163dfcf84a0c64d669ea02891035bf42a0df27d9583c",
+            "d039f796cda3ce65c6aceb74a9ffd9ffc833c5d491a984ce7cf7d0bd4b870dcd",
+            "a1f1576f6eca64a6f941b48d37f5693f684b7dacb28eb37d96aa32e57f5c6113"
+          ],
+          "schema": "agent-framework-run-v1",
+          "state": "completed",
+          "task": "4259ee8936755009b960522188e3b448",
+          "tool_dispatches": [
+            "10cf2a4f1f2cf7bde7f0fb105af3ca94079b13787351f5f85997d4d380891c78"
+          ],
+          "version": "2.75.0"
+        }
+      }
+    }
+  ],
+  "source_base": "558bc57eab0dc9f3de3f001b0aadcba78041c5e7",
+  "source_state": "uncommitted candidate; exact hashes below, no clean-native qualification claim",
+  "source_sha256": {
+    "chakravyuh/agent_worker.py": "661dd83f91494d458c86851776ddc41a3525c490fb9a9fa94a235b44d7abb030",
+    "tools/agent_local_model.py": "c99401a3199f76ef214a7f1571a31607d59aeafde8a6ea634a662b09b564f787",
+    "tools/agent_pipe.py": "6989091462f1b85315a104e68aefcef6041c90c4c5ab855f94686a7a79224d01",
+    "tools/agent_packages.py": "374c56cc1f1998b2fa2f78ecb990e777ad951c6ffa594a39b4bb710dc2764c17",
+    "tools/agent_twenty_lab.py": "6f9a3180a71fa11c743ee7986b390d5bfc7f3946a4c3907d8c8f5ead35c2da7c",
+    "tools/qualify_agent_runtime.py": "fd9cb2db919b8e9664669daa076e3709dae65cdfd4f4914a49d2c775cdc50447",
+    "tools/qualification_clock.py": "6599d0e4643d15e3fc862a82bb91afa719569f655b09e3cc36d0927efc89e3b5",
+    "tools/twenty_task_lab.py": "2a9d52dede87afc875efb50e874caa5295b2ffb2dfced5ee0a1dc640474ca86a",
+    "uv.lock": "d4f9ba23c56968549ee9cf99feacd055a88d7a210a29f50533d0a0c9a995c0ac"
+  },
+  "actual_model_calls": [
+    {
+      "elapsed_ns": 2664335964,
+      "endpoint": "http://127.0.0.1:11434",
+      "model": "qwen3:1.7b",
+      "model_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "output_tokens": 21,
+      "prompt_tokens": 215,
+      "remote_calls": 0,
+      "request_sha256": "a696821d90ecec20c0ecc5b463961334505fdad4d3967cca56c583db67f55d6d",
+      "response_sha256": "81775b6e19a78eada7376f50372a4a437de1f6a24b9409a3e0f85fd3c4f7957d",
+      "slot": 1,
+      "state": "completed"
+    },
+    {
+      "elapsed_ns": 350291157,
+      "endpoint": "http://127.0.0.1:11434",
+      "model": "qwen3:1.7b",
+      "model_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "output_tokens": 22,
+      "prompt_tokens": 270,
+      "remote_calls": 0,
+      "request_sha256": "50d740ca3fd6a6cd4ac460ef85be05292decdaccc7a11503f0f601f551837e8c",
+      "response_sha256": "6d760a1a7ba81d9fdcfd5175080e6d6729542eefc34f7dc8397999a65f56f254",
+      "slot": 2,
+      "state": "completed"
+    },
+    {
+      "elapsed_ns": 324395186,
+      "endpoint": "http://127.0.0.1:11434",
+      "model": "qwen3:1.7b",
+      "model_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "output_tokens": 21,
+      "prompt_tokens": 215,
+      "remote_calls": 0,
+      "request_sha256": "6a707dec8b54dd5fb467eeb889476db49c89c5e40e69951000c24fafdf6e847e",
+      "response_sha256": "5bc6414ab9ee9292400209467097bda1a7e743d8deca9bef0513574665219630",
+      "slot": 3,
+      "state": "completed"
+    },
+    {
+      "elapsed_ns": 310927326,
+      "endpoint": "http://127.0.0.1:11434",
+      "model": "qwen3:1.7b",
+      "model_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+      "output_tokens": 21,
+      "prompt_tokens": 270,
+      "remote_calls": 0,
+      "request_sha256": "111975d3809ac5452bc0bd76d4596368fa1e31a07554ba9eb340a7bfea1c9b0c",
+      "response_sha256": "cd5c9293a94876449da837560426889d161114e2f33059a9e69f8cbf9cb7b9ba",
+      "slot": 4,
+      "state": "completed"
+    }
+  ],
+  "model_observation_kind": "owner-local client observations; not independently signed native CRM evidence",
+  "native_crm_operations": 0,
+  "worker_isolation": "NOT TESTED",
+  "api_security_qualification": "NOT TESTED",
+  "stage_3": "INCOMPLETE",
+  "note": "Real Pydantic AI and local Qwen inference. Each tool callback recorded a signed request only. No native denial, continuity, delegation, restriction or recovery result is implied.",
+  "initial_native_attempt": {
+    "state": "FAIL",
+    "container_ids_returned": 0,
+    "creation": "UNKNOWN; engine unreachable",
+    "ledger": "Original started/pending retained after unsupported finish keyword error; compensating dispositions retained",
+    "full_native_security_qualification": "BLOCKED"
+  },
+  "source_changes_after_runtime_check": [
+    {
+      "path": "tools/agent_pipe.py",
+      "measured_source_sha256": "6989091462f1b85315a104e68aefcef6041c90c4c5ab855f94686a7a79224d01",
+      "current_source_sha256": "55248ebb615d48ba67a5e31a8a027724835e2fbc2eacfd5f39a9ee79f409891d",
+      "scope": "Completion envelope/hash validation strengthened; native clock cleanup hardened. Model/tool selection and observed normal transcript unchanged."
+    },
+    {
+      "path": "tools/agent_twenty_lab.py",
+      "measured_source_sha256": "6f9a3180a71fa11c743ee7986b390d5bfc7f3946a4c3907d8c8f5ead35c2da7c",
+      "current_source_sha256": "8e4cb1522e39a735bd450d7542d1e30139b5a0428830ea8c85b0fc349b8d66e6",
+      "scope": "Completion envelope/hash validation strengthened; native clock cleanup hardened. Model/tool selection and observed normal transcript unchanged."
+    }
+  ],
+  "retained_attempts": [
+    {
+      "attempt": "local-inference-785d7df908592257",
+      "raw_sha256": "d5c9be9e5fd1cbcc1073488f59186765bf9c87f2e0b095711f4693d3ca594b82",
+      "recorded_mode": "LOCAL_INFERENCE_RUNTIME_CHECK",
+      "completed_framework_runs": 2,
+      "actual_model_calls": 4,
+      "native_crm_operations": 0,
+      "disposition": "Host-process request-only diagnostic; container and CRM qualification NOT TESTED"
+    },
+    {
+      "attempt": "runtime-initial",
+      "raw_sha256": "83f22d48fed66dc641af1ea6b47c9968db5c3184a42ba630133d168d921e388e",
+      "recorded_mode": "LOCAL_INFERENCE_RUNTIME_CHECK",
+      "completed_framework_runs": 0,
+      "actual_model_calls": 0,
+      "native_crm_operations": 0,
+      "disposition": "FAIL; engine unavailable, original ledger pending and creation unknown"
+    },
+    {
+      "attempt": "host-runtime-current",
+      "raw_sha256": "7cf5c5b9a59407bed81c7af170ccf42e071f4de4c1e8a91340b82370492cb57d",
+      "recorded_mode": "HOST_PROCESS_INFERENCE_RUNTIME_CHECK",
+      "completed_framework_runs": 2,
+      "actual_model_calls": 4,
+      "native_crm_operations": 0,
+      "disposition": "Host-process request-only diagnostic; container and CRM qualification NOT TESTED"
+    }
+  ],
+  "aggregate_scope": {
+    "runtime_diagnostics": 2,
+    "failed_container_attempts": 1,
+    "actual_local_model_calls": 8,
+    "native_crm_operations": 0,
+    "note": "Different prototype revisions; retain all attempts. Only the two-run/four-call current host diagnostic is detailed above. No native acceptance cohort."
+  }
+}

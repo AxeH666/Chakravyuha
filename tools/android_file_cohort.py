@@ -5,8 +5,6 @@ revocation receipt and a successful, recent five-minute clock preflight before
 constructing its phone observer. Failed/incomplete attempts remain on disk.
 """
 import argparse
-from hashlib import sha256
-import math
 import os
 from pathlib import Path
 import secrets
@@ -25,19 +23,8 @@ from tools.android_file_grant_lab import context
 from tools.android_file_grant_verify import NativeObserver
 from tools.android_file_view import load,trust
 from tools.android_wifi_check import private_address
+from tools.qualification_clock import preflight
 
-
-def preflight(path,now_ns=time.time_ns):
-    path=_private(Path(path))
-    value=load(path)
-    elapsed=value.get('elapsed_seconds')
-    if (value.get('result')!='PASS' or value.get('requested_seconds')!=300
-            or type(elapsed) not in (int,float) or not math.isfinite(elapsed) or not 300<=elapsed<=3600
-            or type(value.get('samples')) is not int or value['samples']<2500
-            or value.get('failure') is not None or value.get('phone_calls') is not False
-            or not 0<=now_ns()-path.stat().st_mtime_ns<=600_000_000_000):
-        raise BrokerDenied('successful recent five-minute continuity preflight required; no phone call')
-    return sha256(path.read_bytes()).hexdigest()
 
 
 class Collector:
