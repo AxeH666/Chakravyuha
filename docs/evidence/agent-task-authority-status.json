@@ -1,0 +1,58 @@
+{
+  "schema": "agent-task-authority-status-v1",
+  "kind": "UNSIGNED_RECONCILIATION_INDEX",
+  "date": "2026-12-03",
+  "state": "IMPLEMENTATION_ONLY_NATIVE_BLOCKED",
+  "source": "0c3fb5c1a9157160961ba4ae28854c3227d22019",
+  "pr": 197,
+  "implementation": "Optional task-authority profile in the existing live-session API executor; default profile off",
+  "native_qualification": {
+    "expected_logical_cases": 33,
+    "completed_cases": 0,
+    "fixture_started": false,
+    "model_calls": 0,
+    "denied_request": "NOT TESTED",
+    "delegation_effect": "NOT TESTED",
+    "sibling_continuity": "NOT TESTED",
+    "protected_data_exposure": "NOT TESTED; no native call occurred"
+  },
+  "passive_clock": {
+    "result": "FAIL",
+    "requested_seconds": 300,
+    "elapsed_seconds": 4.781295447,
+    "wall_elapsed_seconds": 3.693784656,
+    "samples": 48,
+    "passing_samples": 47,
+    "failed_samples": 1,
+    "failure": {
+      "type": "BrokerDenied",
+      "detail": "clock continuity lost; fresh owner grant required"
+    },
+    "wall_minus_monotonic_seconds": -1.0875107909999997,
+    "phone_calls": false,
+    "application_calls": 0,
+    "model_calls": 0,
+    "clock_setting_changes": false,
+    "summary_sha256": "352bd72d6f10f64390ddc836796f848d1756afeb397cb16b284e413455c9a5ab",
+    "trace_sha256": "dfbc1d7ccee7b3aba591784ca6573f066d09ba7cb19b13b90e6357b1192266ec"
+  },
+  "image": {
+    "id": "sha256:2fc129a5980b0d356caa28b8d319f2f7303d1ffd8ed7195a463cd2ab8628e441",
+    "scope": "Task-owned untagged source image built before the passive check; not native qualification"
+  },
+  "checks": {
+    "implementer_focused_tests": 49,
+    "independent_focused_tests": 49,
+    "additional_independent_checks": "Off-device registry reload, retired root, absent guard, missing registry and late-output expiry; no native acceptance"
+  },
+  "independent_review": {
+    "reviewer": "consolidation_pr_review; separate reviewer agent",
+    "head": "0c3fb5c1a9157160961ba4ae28854c3227d22019",
+    "blocking_source_findings": 0,
+    "verdict": "IMPLEMENTATION ONLY permitted under owner-approved progress rule; native gates BLOCKED/NOT TESTED",
+    "report_sha256": "c77cb1112ab2506d64151d7603f8c4317446e170ef04c78dfc89ad111445f108"
+  },
+  "continuation": "Native tests stopped on first failed passive refresh. No automatic retry, clock repair, shared restart, phone action or paid inference.",
+  "stage_3": "INCOMPLETE",
+  "stage_4": "NOT STARTED; owner requirements checkpoint preserved"
+}
