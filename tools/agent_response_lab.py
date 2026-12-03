@@ -292,7 +292,11 @@ def qualifies(args):
         guard=lambda:clock.check(epoch,end)
         guard();engine=runtime.preflight();write(output/'engine-preflight.json',engine)
         begin('P01' if partial else 'C01')
-        native=Native(output,args.image,args.packages,guard,attempt);native.start()
+        # Keep Docker's bounded stderr private: the public exception deliberately
+        # omits it, and a failed startup must remain diagnosable after cleanup.
+        with runtime.capture_runtime_failure(output):
+            native=Native(output,args.image,args.packages,guard,attempt)
+            native.start()
         require(attempt.record_inventory([native.manifest],engine=engine,
             listeners=list(native.manifest['ports'].values()),phase='before-case-cohort') is not None,
             'native response starting inventory unavailable')
@@ -550,6 +554,8 @@ def qualifies(args):
             write(output/(name+'-broker-checkpoint.json'),controller.journal_checkpoint())
         guard();passed=True
     except BaseException as failure:
+        if getattr(failure,'diagnostic',None) is not None:
+            write(output/'runtime-failure-diagnostic.json',failure.diagnostic)
         error=type(failure).__name__;raise
     finally:
         try:
