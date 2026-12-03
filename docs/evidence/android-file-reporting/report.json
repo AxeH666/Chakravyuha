@@ -1,0 +1,186 @@
+{
+  "signature": "72f257948cb4782984c00185295da4a363df31d2af2067f56caa7f4b0681b2f698f9bbaa0a7f21884dee35d97bf7d9b1217f4a203a8e931e04d6a56cb545e509",
+  "value": {
+    "artifacts": {
+      "android_file_broker": {
+        "category": "runtime",
+        "entries": [],
+        "tail": {
+          "count": 0,
+          "head": "0000000000000000000000000000000000000000000000000000000000000000"
+        }
+      },
+      "android_file_capture": {
+        "category": "runtime",
+        "entries": [
+          {
+            "signature": "fb01bcc839b0c6e1fc45b0f8767ce427a461aede70148bba40522a4ed9cbdbe3e697597295b9523e490e5b2ee58397f69ada1f2192a79149a416ad743ccc1802",
+            "value": {
+              "decision": {
+                "kind": "native",
+                "payload": {
+                  "signature": "efe2a12787f1809c46343ac978826aa3133bc9f6d6bc4519c37c8992a55f126796f4556c1641397efb648ae913636c766d2274cb3651bc4bbc36bd7427a2af09",
+                  "value": {
+                    "binding": "98faf5279566fcf5871076d076862e8dcd27bcda18b156939dbe2a708d02e06d",
+                    "laptop": {
+                      "response_bytes": 4096,
+                      "sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36",
+                      "status": 200
+                    },
+                    "phone": {
+                      "anonymous_denials": 0,
+                      "authority_connected": true,
+                      "binding": "98faf5279566fcf5871076d076862e8dcd27bcda18b156939dbe2a708d02e06d",
+                      "denials": 0,
+                      "grant_revision": 0,
+                      "iphone_denials": 0,
+                      "iphone_reads": 0,
+                      "issuer_epoch": "17d6ee6551be417081bf143128dade96",
+                      "laptop_reads": 0,
+                      "last_denied_client": "",
+                      "last_denied_path": "",
+                      "last_iphone_read_path": "",
+                      "policy_revision": "ab234527fda0353f1ad70394e7658db23918692798fe9678a5fbcc875dbd837b",
+                      "reads": 0,
+                      "session": "1a6230b48a20cc8fa187eae08a6c2932"
+                    },
+                    "policy_revision": "ab234527fda0353f1ad70394e7658db23918692798fe9678a5fbcc875dbd837b",
+                    "recorded_ns": 1796276972659121610,
+                    "scope_id": "4fa3b982a09904fdee7f0b3f89e009d19990748408754a55ff431fbfa083f766",
+                    "stale": null,
+                    "tls_sha256": "208ba65a6f718ffae903b8a2576604c757dc532b522664c1b87dab151fe8f2ec"
+                  }
+                },
+                "recorded_ns": 1796279174454683666
+              },
+              "previous": "0000000000000000000000000000000000000000000000000000000000000000",
+              "sequence": 1
+            }
+          },
+          {
+            "signature": "ccf4b837291de464637af27fcf87bbf83f6a78676a217557e0fd71db288efadb52a5513231d43ab525bee41c2748da7d15db7e1bdd448f34dd1ffac5dfdd4508",
+            "value": {
+              "decision": {
+                "kind": "native",
+                "payload": {
+                  "signature": "1189393de232f4be45990d3a02d7f693624f5cc2faa55857824070c528ac31f0dbd725ede8f50d56cccefc81f9568db26d64452f3cc1b88b6152812923977100",
+                  "value": {
+                    "binding": "98faf5279566fcf5871076d076862e8dcd27bcda18b156939dbe2a708d02e06d",
+                    "laptop": {
+                      "response_bytes": 4096,
+                      "sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36",
+                      "status": 200
+                    },
+                    "phone": {
+                      "anonymous_denials": 1,
+                      "authority_connected": true,
+                      "binding": "98faf5279566fcf5871076d076862e8dcd27bcda18b156939dbe2a708d02e06d",
+                      "denials": 1,
+                      "grant_revision": 0,
+                      "iphone_denials": 0,
+                      "iphone_reads": 0,
+                      "issuer_epoch": "4afcec26fefc4253868b65cce84852c9",
+                      "laptop_reads": 1,
+                      "last_denied_client": "main-laptop",
+                      "last_denied_path": "/probe/4376759f759dc5ee024e68c15c6dcc35",
+                      "last_iphone_read_path": "",
+                      "policy_revision": "ab234527fda0353f1ad70394e7658db23918692798fe9678a5fbcc875dbd837b",
+                      "reads": 1,
+                      "session": "1a6230b48a20cc8fa187eae08a6c2932"
+                    },
+                    "policy_revision": "ab234527fda0353f1ad70394e7658db23918692798fe9678a5fbcc875dbd837b",
+                    "recorded_ns": 1796277076421106885,
+                    "scope_id": "4fa3b982a09904fdee7f0b3f89e009d19990748408754a55ff431fbfa083f766",
+                    "stale": null,
+                    "tls_sha256": "208ba65a6f718ffae903b8a2576604c757dc532b522664c1b87dab151fe8f2ec"
+                  }
+                },
+                "recorded_ns": 1796279174692729081
+              },
+              "previous": "86a8f5d87056f18fd151e1f6ec0d8b5fc61e7888e11146d63162c0f64ec3de78",
+              "sequence": 2
+            }
+          },
+          {
+            "signature": "b0901cfb2d8bdec13a18c6744fb60b5d53866f284ac20ea0da2e7644a5001e432cafe8632b53888293c61831d61e1fb48307f29a2a1b3b8fd0f5d714e6c14b08",
+            "value": {
+              "decision": {
+                "kind": "qualification",
+                "payload": {
+                  "source_sha256": "8f9350729de83f0a36076fbf64e26df6d3e51dbade97b235cac42810b534edd1",
+                  "state": "clock_continuity_lost"
+                },
+                "recorded_ns": 1796279174934731392
+              },
+              "previous": "a6119f4161cff4e31d8b2f2d758e0e83ca74617e36cf87843bd25debb2c2eef1",
+              "sequence": 3
+            }
+          },
+          {
+            "signature": "ee66679fccbf368f2555706190e22de9ed17d17ee08f21fe4fba5fbaf502f4d79b8dc37f3e12d927730e3827c81fdfdb1e0dcc39b1b743e10e18575a711fcf0a",
+            "value": {
+              "decision": {
+                "kind": "qualification",
+                "payload": {
+                  "source_sha256": "0b091b1f8a424bd6596ea02ed254d0b7ea3098e704ece7784c04345df7572a02",
+                  "state": "owner_progression_cpp01"
+                },
+                "recorded_ns": 1796279189617225453
+              },
+              "previous": "d8753690e5354b7b21fe69f0a8704e48790ce3238d0de254096301ac1f575f11",
+              "sequence": 4
+            }
+          }
+        ],
+        "tail": {
+          "count": 4,
+          "head": "4caff5270887867e613f23eded6a94089531397c4e8647aa606ce9677d4f4be9"
+        }
+      }
+    },
+    "coverage": {
+      "drona": "UNKNOWN",
+      "network": "UNKNOWN",
+      "request": "UNKNOWN",
+      "rotation": "UNKNOWN",
+      "runtime": "OBSERVED",
+      "session": "UNKNOWN",
+      "vault": "UNKNOWN"
+    },
+    "exposure": {
+      "in_scope_bytes": null,
+      "out_of_scope_bytes": null,
+      "status": "UNKNOWN"
+    },
+    "incident_id": "308607201a722fd1e2bd9f01cce90f32",
+    "observation": "historical snapshot; not current runtime state",
+    "product_acceptance": "INCOMPLETE",
+    "schema": "incident-report-v1",
+    "timeline": [
+      {
+        "digest": "86a8f5d87056f18fd151e1f6ec0d8b5fc61e7888e11146d63162c0f64ec3de78",
+        "recorded_ns": 1796279174454683666,
+        "sequence": 1,
+        "source": "android_file_capture"
+      },
+      {
+        "digest": "a6119f4161cff4e31d8b2f2d758e0e83ca74617e36cf87843bd25debb2c2eef1",
+        "recorded_ns": 1796279174692729081,
+        "sequence": 2,
+        "source": "android_file_capture"
+      },
+      {
+        "digest": "d8753690e5354b7b21fe69f0a8704e48790ce3238d0de254096301ac1f575f11",
+        "recorded_ns": 1796279174934731392,
+        "sequence": 3,
+        "source": "android_file_capture"
+      },
+      {
+        "digest": "4caff5270887867e613f23eded6a94089531397c4e8647aa606ce9677d4f4be9",
+        "recorded_ns": 1796279189617225453,
+        "sequence": 4,
+        "source": "android_file_capture"
+      }
+    ]
+  }
+}

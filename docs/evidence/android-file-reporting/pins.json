@@ -1,0 +1,13 @@
+{
+  "registration_sha256": "3625e34c4692fdacb19945ca1bd07cf95055ef11adb615efb1e6d89185aa9f0b",
+  "tails": {
+    "android_file_broker": {
+      "count": 0,
+      "head": "0000000000000000000000000000000000000000000000000000000000000000"
+    },
+    "android_file_capture": {
+      "count": 4,
+      "head": "4caff5270887867e613f23eded6a94089531397c4e8647aa606ce9677d4f4be9"
+    }
+  }
+}
