@@ -800,7 +800,7 @@
     "report_sha256": "b216d79e6c0785d8a690677ee5c76556dbb021a9908e95b385f8e38dd4fb3771",
     "verifier_sha256": "b4ef3ef0a8f7ad761bbdec9860d2394b1216f8bbecb6191d6ae1da62461335b5",
     "results_sha256": "762b5720f8d53409e1e560b9b19a971d8bacb0262b8409b6921210a3b3dda804",
-    "method": "Read-only verification of original signatures, raw wire, native context, audit, framework provenance, confinement, clock history and all132 indexed artifact hashes; final pushed status head still requires review"
+    "method": "Read-only verification of original signatures, raw wire, native context, audit, framework provenance, confinement, clock history and all132 indexed artifact hashes; final pushed status head independently cleared and merged"
   },
   "retained_pr197_failed_prerequisite": "agent-task-authority-status.json",
   "remaining": [
@@ -820,5 +820,13 @@
     "passing_successor_logical_cases": 33,
     "initial_attempt_unexecuted_cases": 33,
     "scope": "Do not omit the failed initial control or treat startup probes as business cases"
+  },
+  "merge": {
+    "commit": "7fc4f6291111b01ff0d54f3362db0ccbdb106a9f",
+    "reviewed_head": "7166d406200c9d212fbbbe869f0d49cd4972f570",
+    "final_review_sha256": "2ffae7d2436175e1ee0861f2b5108886d478daf0e4e9722721e0cef0a09d6ab5",
+    "exact_tree": true,
+    "reviewed_head_ancestor": true,
+    "remote_and_local_feature_deleted": true
   }
 }

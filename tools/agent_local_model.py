@@ -11,11 +11,15 @@ ORIGIN='http://127.0.0.1:11434'
 MODEL='qwen3:1.7b'
 MODEL_SHA256='8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7'
 TOOLS={'read_company'}
+CALL_BUDGETS={'default':12,'scoped-response-v1':16}
 
 
 class LocalModel:
-    def __init__(self,*,limit=12):
-        if type(limit) is not int or not 1<=limit<=12:raise ValueError('bounded inference budget required')
+    def __init__(self,*,limit=12,profile='default'):
+        if (type(profile) is not str or profile not in CALL_BUDGETS
+                or type(limit) is not int or not 1<=limit<=CALL_BUDGETS[profile]):
+            raise ValueError('bounded inference budget required')
+        self.profile=profile
         self.limit,self.calls=limit,[]
         self.check()
 
