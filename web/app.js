@@ -316,6 +316,29 @@ function adapterPanel(compact=false){
   p.append(dataList({'System ID':registration.system_id,'Registration revision':registration.revision,'Signed registration digest':registration.registration_sha256}));
   if(android){
     p.append(note(adapter.scope),note(adapter.observation));
+    if(adapter.file){
+      p.id='android-file-evidence';
+      const file=adapter.file,phone=file.last_phone,control=file.last_control;
+      p.append(el('h3','','Enrolled file evidence'),dataList({
+        'Resource ID':file.resource_id,'Installation identity':file.installation_key_sha256,
+        'Named client certificate':file.client_sha256,'Operation':file.operation,
+        'Expected file bytes':file.file_bytes,'Expected file digest':file.file_sha256,
+        'Current access authority':'Unknown · historical observations do not grant access',
+        'Last recorded policy revision':phone?.grant_revision ?? 'Unknown',
+        'Last recorded authority connection':phone ? (phone.authority_connected?'Connected at observation':'Unavailable at observation'):'Unknown',
+        'Independent control':control ? 'HTTP '+control.status+' · '+control.response_bytes+' measured bytes':'Unknown',
+        'Native source observations':file.native_observations,'Broker source':file.broker_source,
+        'Physical qualification':file.qualification,'Counter interpretation':file.counter_integrity
+      }));
+      for(const item of file.notes||[])p.append(note(item.state.replaceAll('_',' ')+' · source '+short(item.source_sha256)));
+      if(file.actions?.length){
+        p.append(el('h3','','Recorded response stages'));
+        for(const action of file.actions){
+          const row=el('p','',action.state+' · request '+short(action.request_id)+' · '+timestamp(action.recorded_ns)+' ');
+          row.append(evidenceLink(action.evidence_id));p.append(row);
+        }
+      }else p.append(empty('No broker response stages captured. Grant, revocation and recovery remain unverified.'));
+    }
     return p;
   }
   const links=el('ul');

@@ -1,0 +1,46 @@
+{
+  "schema": "android-file-reporting-checkpoint-v1",
+  "date": "2026-12-03",
+  "component": "1.3 reporting portion",
+  "result": "IMPLEMENTED_NATIVE_QUALIFICATION_BLOCKED",
+  "enforcement_implementation_merge": "99c8af996e95b0533c769e3d85e6ae90db6dfc85",
+  "report_mode": "HISTORICAL_REPLAY",
+  "native_observations": 2,
+  "verified_native_permission_changes": 0,
+  "current_access_authority": "UNKNOWN",
+  "physical_qualification": "BLOCKED",
+  "broker_checkpoint": "NOT CAPTURED",
+  "fixture_tests": {
+    "report_policy_legacy_operator_browser": 51,
+    "android_worker_relationship_regression": 79,
+    "source_time_policy_regression": 22
+  },
+  "browser": {
+    "authenticated": true,
+    "scope": "overview, investigation and incident report through existing OperatorAPI",
+    "phone_calls": false
+  },
+  "artifact_sha256": {
+    "owner-public.json": "9fbaa1853d471198c74250ffdc717a24b3acfab9ff34e5597158731a5690ae0d",
+    "pins.json": "18b5cae8471c0bfbdc359e20c195780466027c77a1278e0f6c9ef149262a02e2",
+    "registration.json": "810df662c848aac5afae79e23ef09a2626a2f2f91cc0376567020f787c1df568",
+    "report.json": "acaeff3183e9de268a5d2ac14e0b19405a50c5eab51b42f28b2639f016d97a9d",
+    "view.png": "999871e6d5557f6dc2a86055dee3bf02cedf2adcf7feb2eabd6c3132a83e2adf"
+  },
+  "trust": "Owner public key, signed registration and source tails are separately pinned configuration from the reviewed repository, not trusted from the downloaded report.",
+  "limitations": [
+    "No new native run.",
+    "Original signed snapshots retain their verifier identity and byte/digest observations.",
+    "Raw client timestamps and host timestamps do not establish cross-device order or latency.",
+    "Capture/import timestamp is distinct from original observation time.",
+    "Native full per-request correlation, two cycles, 100 refusals/100 sibling reads, timing/lifecycle/native-management gates remain open under CPP-01.",
+    "Independent off-host custody is not qualified."
+  ],
+  "independent_review": {
+    "reviewer": "separate Codex agent consolidation_pr_review",
+    "reviewed_runtime": "d7dc51464afa35c11ae70f0b3177cead8de2402c",
+    "tests": 29,
+    "verdict": "READY TO MERGE REPORTING IMPLEMENTATION UNDER CPP-01",
+    "native_qualification": "INCOMPLETE"
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "signature": "047236c9a5c2b2417f9231ef614159d32fc7b3baa1188ffe96ba69e551720c93f097e2f36a98459ac31848d6ef3a7799aa6beec7b7be37f62e145fe7e32e0b0b",
+  "value": {
+    "bootstrap": "ab234527fda0353f1ad70394e7658db23918692798fe9678a5fbcc875dbd837b",
+    "capture_public": "4330f2310c43521f5d2b4cd4bbcb04f3834ddc1747d618816aafe6940dc2b2ca",
+    "file_registration": {
+      "signature": "5db27b3132e1dd803f383c3e07fe356937af050c3f993ce9e68b94ff7c0ec3aa43642e56452cea6bf396c4b8a980edca60901d28e830e061f571d5c8ba01490d",
+      "value": {
+        "apk_signer_sha256": "7a25ee9964a022e1ce91328d62e96dc8b97d0132d85365a800f982ef53982eee",
+        "file_bytes": 4096,
+        "file_sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36",
+        "installation_key_sha256": "55f322914841d2b2993892c02881b440ccdc2c2495944d3cbdb703725c9d8891",
+        "invitation_nonce": "21622f2efdc2650b771849a2dfa94e2f9844f8f61ebb7e9c2c4dfd28c9f3d463",
+        "minimum_version": 4,
+        "operation": "read",
+        "package": "org.chakravyuh.compat",
+        "profile": "personal",
+        "resource_id": "af3a95c3a745c092b846025d846e2460",
+        "revision": 1,
+        "schema": "android-private-file-v1",
+        "system_id": "652261ced0cdeb39b310f546a6be9eb5",
+        "tls_sha256": "208ba65a6f718ffae903b8a2576604c757dc532b522664c1b87dab151fe8f2ec"
+      }
+    },
+    "incident_id": "308607201a722fd1e2bd9f01cce90f32",
+    "keys": {
+      "broker": "7fc09ef5bf5aa83394e82b8a35523bf573705aafed6e74061ad1bbb2066b3885",
+      "operator": "7d433ba258adf3ed4f94f0ae1e6ce997acef9ee4a3f90cb7a334c52ad8ccee1d",
+      "owner": "57d0f3bbe5d076842df7af68ea138bdfc06bc0546721bba6d85f148c44996ed0",
+      "verifier": "01ab2d140067d31a1c0c58c75dbf19c2cd2fd1e583d4f939375d4415c204d01f",
+      "writer": "2b5bdd449446f28344d8bb74a32fc9ad6c2e4c1bf4f8d92666da56dccc5d1cbf"
+    },
+    "mode": "HISTORICAL_REPLAY",
+    "report_public": "1d8f9721cd99bbd5d66dfed4d47eaf9eaa5de91683a198a423f67fa052216cca",
+    "schema": "android-file-report-v1",
+    "scope": {
+      "client_sha256": "aebd8a9edcd147dae4599e30a01d1f7d9fa8db051914c883c2e0dce3a6921032",
+      "file_sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36",
+      "installation_key_sha256": "55f322914841d2b2993892c02881b440ccdc2c2495944d3cbdb703725c9d8891",
+      "operation": "read",
+      "registration_sha256": "aaf94f3d171b014c9541b928d21f59d4ba2096c0553437e8dc2d68dd145d6010",
+      "resource_id": "af3a95c3a745c092b846025d846e2460",
+      "schema": "android-file-policy-v1",
+      "system_id": "652261ced0cdeb39b310f546a6be9eb5"
+    }
+  }
+}
