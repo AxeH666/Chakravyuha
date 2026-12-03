@@ -110,6 +110,23 @@ def import_phase(args):
     print('Phase source records imported; report verification still checks the complete join.')
 
 
+def import_cohort(args):
+    from chakravyuh.adapters.android_file_cohort import verify_sealed_bundle
+    directory,_envelope,_owner,verifier=trust(args.directory)
+    bundle=load(args.file,1024*1024)
+    verify_sealed_bundle(bundle,verifier)
+    capture=FileCapture(directory/'capture.sqlite',key_at(directory,'capture'),verifier)
+    parts=[('cohort_manifest',bundle['manifest']),('ticket',bundle['ticket']),('receipt',bundle['receipt']),
+        ('native',bundle['baseline']),*(('native',row) for row in bundle['snapshots']),
+        *(('iphone',row) for row in bundle['client_rows']),('cohort_join',dict(
+            manifest=digest(bundle['manifest']),ticket=digest(bundle['ticket']),receipt=digest(bundle['receipt']),
+            baseline=digest(bundle['baseline']),native=[digest(row) for row in bundle['snapshots']],
+            iphone_paths=[row['path'] for row in bundle['client_rows']],seal=bundle['seal']))]
+    for kind,value in parts:verifier.payload(kind,value)
+    for kind,value in parts:capture.record(kind,value)
+    print('Original matched cohort imported. Full physical protocol remains INCOMPLETE.')
+
+
 def report_at(directory):
     directory,envelope,owner,verifier=trust(directory)
     path=Path(_private(directory/'broker-path').read_text())
@@ -168,6 +185,9 @@ def show(args):
                     target=args.screenshot.absolute();_private(target.parent,directory=True)
                     write_private(target,page.screenshot(full_page=True,mask=[page.locator('#access-token')]))
                 if args.check:
+                    for cohort in report.view()['adapter']['file']['matched_cohorts']:
+                        expect(page.locator('#android-file-evidence')).to_contain_text('Matched source cohort · '+cohort['source_mode'])
+                        expect(page.locator('#android-file-evidence')).to_contain_text('INCOMPLETE')
                     page.get_by_role('link',name='Investigate incident',exact=True).click()
                     expect(page.locator('#android-file-evidence')).to_be_visible()
                     page.get_by_role('link',name='Incident Reports',exact=True).click()
@@ -191,6 +211,7 @@ def main():
     phase=sub.add_parser('import-phase')
     for name in ('ticket','receipt','before','after','iphone','proof'):phase.add_argument('--'+name,type=Path,required=True)
     phase.add_argument('--revocation-ticket',type=Path);phase.add_argument('--checkpoint',type=Path);phase.set_defaults(run=import_phase)
+    cohort=sub.add_parser('import-cohort');cohort.add_argument('--file',type=Path,required=True);cohort.set_defaults(run=import_cohort)
     viewer=sub.add_parser('show');viewer.add_argument('--check',action='store_true');viewer.add_argument('--screenshot',type=Path);viewer.set_defaults(run=show)
     for name,action in (('export',export),('verify-export',verify_export)):
         option=sub.add_parser(name);option.add_argument('--report',type=Path,required=True);option.add_argument('--pins',type=Path,required=True);option.set_defaults(run=action)

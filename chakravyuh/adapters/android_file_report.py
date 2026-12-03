@@ -19,6 +19,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 from chakravyuh.adapters import android_file_policy as policy
 from chakravyuh.adapters.android_file_evidence import NATIVE, NATIVE_FIELDS, native_proof
 from chakravyuh.adapters.android_file_registration import verify_registration
+from chakravyuh.adapters.android_file_cohort import COUNT,manifest_value,seal_value,verify_sealed_bundle
 from chakravyuh.adapters.workload import check, distinct_keys
 from chakravyuh.dashboard import DashboardView
 from chakravyuh.decision_log import DecisionLog, STATE_DOMAIN, _decode, _private
@@ -149,12 +150,14 @@ class FileVerifier:
     def _iphone(self,row):
         base = {'slot','client','path','binding','policy_revision','utc','passed'}
         success = base|{'status','response_bytes','sha256','expected'}
-        if (not isinstance(row,dict) or set(row) not in (success,base|{'error'})
+        forms=(success,base|{'error'},success|{'elapsed_ns'},base|{'error','elapsed_ns'})
+        if (not isinstance(row,dict) or set(row) not in forms
                 or type(row['slot']) is not int or not 1<=row['slot']<=50 or row['client']!='iphone'
                 or not isinstance(row['path'],str) or not re.fullmatch('/probe/[a-f0-9]{32}',row['path'])
                 or row['binding']!=digest(self.binding) or row['policy_revision']!=self.value['bootstrap']
                 or type(row['passed']) is not bool or not isinstance(row['utc'],str) or len(row['utc'])>40):
             raise ReportDenied('bounded file client observation required')
+        if 'elapsed_ns' in row and not number(row['elapsed_ns']):raise ReportDenied('client observation duration differs')
         parsed=datetime.fromisoformat(row['utc'])
         if parsed.tzinfo is None or parsed.utcoffset().total_seconds()!=0:
             raise ReportDenied('client observation UTC required')
@@ -215,6 +218,18 @@ class FileVerifier:
             if (not isinstance(payload,dict) or set(payload)!={'state','source_sha256'}
                     or payload['state'] not in NOTE_STATES or not identifier(payload['source_sha256'],64)):
                 raise ReportDenied('finite qualification note required')
+        elif kind=='cohort_manifest':manifest_value(payload,self)
+        elif kind=='cohort_join':
+            fields={'manifest','ticket','receipt','baseline','native','iphone_paths','seal'}
+            if (not isinstance(payload,dict) or set(payload)!=fields
+                    or any(not identifier(payload[k],64) for k in ('manifest','ticket','receipt','baseline'))
+                    or not isinstance(payload['native'],list) or len(payload['native'])!=COUNT
+                    or any(not identifier(k,64) for k in payload['native']) or len(set(payload['native']))!=COUNT
+                    or not isinstance(payload['iphone_paths'],list) or len(payload['iphone_paths'])!=COUNT
+                    or any(not isinstance(k,str) or not re.fullmatch('/probe/[a-f0-9]{32}',k) for k in payload['iphone_paths'])
+                    or len(set(payload['iphone_paths']))!=COUNT):
+                raise ReportDenied('complete bounded cohort references required')
+            seal_value(payload['seal'],self)
         else:raise ReportDenied('unknown file evidence kind')
         return True
 
@@ -296,7 +311,24 @@ class FileVerifier:
                 outcomes.append(dict(request_id=rid,recorded_ns=row['recorded_ns'],outcome=label,evidence_id=digest(envelope)))
             except (KeyError,TypeError,ValueError) as error:
                 raise ReportDenied('file effect lacks complete independently signed evidence') from error
+        self.cohorts(groups)
         return groups,outcomes,broker_pinned
+
+    def cohorts(self,groups):
+        results=[]
+        iphones={row['path']:row for row in groups.get('iphone',{}).values()}
+        for join in groups.get('cohort_join',{}).values():
+            try:
+                bundle=dict(manifest=groups['cohort_manifest'][join['manifest']],ticket=groups['ticket'][join['ticket']],
+                    receipt=groups['receipt'][join['receipt']],baseline=groups['native'][join['baseline']],
+                    snapshots=[groups['native'][key] for key in join['native']],
+                    client_rows=[iphones[path] for path in join['iphone_paths']],seal=join['seal'])
+                results.append(verify_sealed_bundle(bundle,self))
+            except (KeyError,TypeError,ValueError) as error:
+                raise ReportDenied('cohort lacks complete original matched sources') from error
+        if len({r['cohort_id'] for r in results})!=len(results):
+            raise ReportDenied('conflicting cohort source joins')
+        return results
 
     def verify_download(self,document,pinned_tails):
         if set(pinned_tails)!=set(self.sources):raise ReportDenied('file report source pins missing')
@@ -400,6 +432,7 @@ class FileReport(FileVerifier):
                 'file_sha256':self.scope['file_sha256'],'bootstrap':self.value['bootstrap'],
                 'last_phone':phone,'last_control':deepcopy(latest['laptop']) if latest else None,
                 'native_observations':len(native),'broker_source':'pinned' if pinned else 'missing checkpoint',
+                'matched_cohorts':self.cohorts(groups),
                 'qualification':'BLOCKED' if blocked else 'NOT TESTED','notes':notes,
                 'counter_integrity':'legacy attribution ambiguous' if phone and phone['last_denied_client']=='main-laptop' and 'laptop_denials' not in phone else 'not independently qualified',
                 'actions':[{'request_id':e['value']['request_id'],'state':e['value']['state'],

@@ -45,7 +45,7 @@ class NativeObserver:
     def windows_path(path):
         return subprocess.check_output(['wslpath', '-w', str(Path(path).resolve())], text=True).strip()
 
-    def read(self, *, client='reader', grant=None):
+    def read(self, *, client='reader', grant=None, timeout=6):
         peer = dict(self.phone.peer, action='policy-read', path='/probe/'+secrets.token_hex(16))
         for name in ('cert', 'key'):
             peer[name] = self.windows_path(self.material/client/('cert.pem' if name == 'cert' else 'key.pem'))
@@ -58,7 +58,7 @@ class NativeObserver:
         try:
             process.stdin.write(canonical(peer)+b'\n')
             process.stdin.flush()
-            result = read_line(process, 6)
+            result = read_line(process, timeout)
             if set(result) != {'status', 'response_bytes', 'sha256'}:
                 raise BrokerDenied('bounded native read observation required')
             return result
@@ -73,15 +73,16 @@ class NativeObserver:
         try:
             epoch = clock.challenge()
             until = time.time_ns()+5_000_000_000
+            deadline=time.monotonic()+5
             if not self.admitted(self.scope, time.time_ns()):
                 raise BrokerDenied('current enrolled file required')
-            phone = self.phone.status()
-            control = self.read()
+            phone = self.phone.status(timeout=max(.001,deadline-time.monotonic()))
+            control = self.read(timeout=max(.001,deadline-time.monotonic()))
             if control != dict(status=200, response_bytes=4096, sha256=self.scope['file_sha256']):
                 raise BrokerDenied('independent laptop control unavailable')
             stale = None
             if retired_grant is not None:
-                stale = dict(self.read(client='iphone', grant=retired_grant), grant=retired_grant,
+                stale = dict(self.read(client='iphone', grant=retired_grant,timeout=max(.001,deadline-time.monotonic())), grant=retired_grant,
                              origin='trusted-Windows-verifier-using-named-client-certificate')
             clock.check(epoch, until)
             value = dict(scope_id=digest(self.scope), binding=digest(self.binding),

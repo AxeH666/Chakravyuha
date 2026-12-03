@@ -123,15 +123,15 @@ class FilePeer:
             proc.wait()
             proc.stdout.close()
 
-    def get(self, action, path):
+    def get(self, action, path, *, timeout=14):
         with self.wire(action, path) as proc:
-            msg = read_line(proc, 14)
+            msg = read_line(proc, timeout)
             if msg['status'] != 200:
                 raise ValueError(f"OPPO returned {msg['status']}")
             return base64.b64decode(msg['body'], validate=True)
 
-    def status(self):
-        status = json.loads(self.get("status", "/demo-status"))
+    def status(self, *, timeout=14):
+        status = json.loads(self.get("status", "/demo-status",timeout=timeout))
         if status["binding"] != digest(self.binding) or not re.fullmatch("[a-f0-9]{32}", status["session"]):
             raise ValueError("OPPO demo binding mismatch")
         if self.expected_policy is not None and status.get('policy_revision') != self.expected_policy:

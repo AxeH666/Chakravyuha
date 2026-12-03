@@ -331,6 +331,13 @@ function adapterPanel(compact=false){
         'Physical qualification':file.qualification,'Counter interpretation':file.counter_integrity
       }));
       for(const item of file.notes||[])p.append(note(item.state.replaceAll('_',' ')+' · source '+short(item.source_sha256)));
+      for(const cohort of file.matched_cohorts||[]){
+        p.append(el('h3','','Matched source cohort · '+cohort.source_mode),dataList({
+          'Cycle':cohort.cycle,'Individually matched denials':cohort.individually_matched,
+          'Exact sibling reads':cohort.exact_sibling_reads,'Physical protocol':cohort.physical_protocol,
+          'Committed revocation latency':'Not qualified','Declared source revision':cohort.source_revision
+        }),note(cohort.note));
+      }
       if(file.actions?.length){
         p.append(el('h3','','Recorded response stages'));
         for(const action of file.actions){
