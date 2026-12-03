@@ -318,3 +318,5 @@ integration merged as PR52 (`dd5062d`). LP-07 ran and G16 remains **FAIL**.
   record the retained D6 fixture reuse, synthetic user/document grants,
   permitted and denied reads, owner permission effect, unaffected sibling and
   scoped cleanup.
+
+- [Scoped agent restriction and separately approved recovery](adapters/AGENT_SCOPED_RESPONSE.md) owns Stage 3.3's frozen native protocol, independent review, original startup failure and partial-publication UNKNOWN semantics. The [unsigned native index](evidence/agent-scoped-response-native.json) records historical artifact hashes and scoped counts; it is not current authority or full Stage 3 acceptance.
