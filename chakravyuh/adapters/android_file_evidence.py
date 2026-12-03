@@ -87,4 +87,3 @@ def native_proof(*, ticket_envelope, writer_receipt, before, after, iphone, keys
                 sibling_status=200, sibling_bytes=4096, sibling_sha256=scope['file_sha256'],
                 retired_authority_denied=True,
                 native_receipt_sha256=digest(dict(before=before, after=after, iphone=iphone)))
-
