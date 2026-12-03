@@ -78,7 +78,8 @@ class TaskAuthority:
             return False, 'invalid_task_proof', None, revision
 
     def record(self, *, correlation, identity, stage, workload, resource, action,
-               policy_revision, role_allowed, task_allowed, reason, context, revision):
+               policy_revision, role_allowed, task_allowed, reason, context, revision,
+               decision_ns=None):
         self.registry.require_guard(identity)
         # No token, source conversation, instruction or claimed identity enters
         # this stream. Agent attribution exists only after signature checking.
@@ -90,6 +91,10 @@ class TaskAuthority:
             role_allowed=role_allowed, task_allowed=task_allowed,
             verdict='allowed' if role_allowed and task_allowed else 'denied',
             reason=reason if role_allowed else 'role_denied', context=context)
+        if decision_ns is not None:
+            if type(decision_ns) is not int or not 0 <= decision_ns <= 60_000_000_000:
+                raise ValueError('bounded native decision duration required')
+            event.update(schema='agent-task-decision-v2', decision_ns=decision_ns)
         return self.journal.append(event)
 
     def close(self):

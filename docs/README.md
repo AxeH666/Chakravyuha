@@ -320,3 +320,5 @@ integration merged as PR52 (`dd5062d`). LP-07 ran and G16 remains **FAIL**.
   scoped cleanup.
 
 - [Scoped agent restriction and separately approved recovery](adapters/AGENT_SCOPED_RESPONSE.md) owns Stage 3.3's frozen native protocol, independent review, original startup failure and partial-publication UNKNOWN semantics. The [unsigned native index](evidence/agent-scoped-response-native.json) records historical artifact hashes and scoped counts; it is not current authority or full Stage 3 acceptance.
+
+- [Agent reporting and native offline/fault qualification](adapters/AGENT_REPORTING.md) owns Stage 3.4 public-source verification, authenticated ChakraView enrollment, historical/unknown semantics and the frozen offline/dependency-fault protocol. Implementation is in progress; source tests and historical UI smoke do not establish a new native result.

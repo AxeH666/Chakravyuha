@@ -44,7 +44,14 @@ function empty(text) { return el('div','empty',text); }
 function note(text) { return el('div','note',text); }
 function panel(title, subtitle='') { const n=el('section','panel');const h=el('div','panel-head');h.append(el('h2','',title));if(subtitle)h.append(el('small','',subtitle));n.append(h);return n; }
 function historicalViewer(snapshot) {
-  return role==='viewer' && snapshot?.adapter && snapshot.mode==='HISTORICAL_REPLAY' && snapshot.freshness?.status==='replay';
+  return role==='viewer' && snapshot?.mode==='HISTORICAL_REPLAY'
+    && ((snapshot.adapter && snapshot.freshness?.status==='replay')
+      || (snapshot.kind==='agent-investigation-v1' && snapshot.freshness?.status==='historical'));
+}
+function comparableSnapshot(snapshot){
+  const value={...snapshot,observed_at_ns:null};
+  if(snapshot?.kind==='agent-investigation-v1')value.freshness={...snapshot.freshness,age_ns:null};
+  return value;
 }
 function button(text,fn,cls='quiet') {
   const n=el('button',cls,text);
@@ -164,7 +171,7 @@ async function refresh(automatic=false) {
       }
     }
     const selectedSystem = $('#system').value;
-    if ((next.adapter?.registration?.system_id || (next.demo_profile ? next.display_system_id : '') || '') !== selectedSystem)
+    if ((next.adapter?.registration?.system_id || (next.kind==='agent-investigation-v1' ? next.system_id : '') || (next.demo_profile ? next.display_system_id : '') || '') !== selectedSystem)
       throw new Error('Evidence does not match the selected registration');
     const routes=next.worlds.filter(w=>w.integrity==='owner router chain verified'&&w.state==='active').map(w=>w.route_version).sort().join(':');
     if(previousRoutes!==null && routes && routes!==previousRoutes){rotationCount++;animateRotation=true;}
@@ -175,7 +182,7 @@ async function refresh(automatic=false) {
     const ordinary=!next.demo_profile && !next.adapter && !next.radar && !next.freshness && previousHeading===$('#main').firstElementChild;
     keepScreen=automatic && (ordinary || historicalViewer(next) || next.demo_profile) && previousRole===role
       && previousLabel===systemLabels[selectedSystem]
-      && JSON.stringify({...view, observed_at_ns:null})===JSON.stringify({...next, observed_at_ns:null})
+      && JSON.stringify(comparableSnapshot(view))===JSON.stringify(comparableSnapshot(next))
       && JSON.stringify(actions)===JSON.stringify(result.actions);
     if(!view)notice();
     previousRoutes=routes;view=next;actions=result.actions;
@@ -675,6 +682,53 @@ function radarPanel(){
       el('pre','',JSON.stringify(selected.facts,null,2)),evidenceLink(selected.evidence_id));p.append(detail);}
   return p;
 }
+function agentPage(main,active){
+  const agent=view.agent;
+  const banner=note((view.freshness.stale?'STALE historical agent evidence':'Signed historical agent evidence')
+    +' · last observed '+timestamp(agent.last_observed_ns)+' · current protection UNKNOWN · DRONA unavailable');
+  banner.id='mode-banner';banner.dataset.mode=view.mode;banner.dataset.freshness=view.freshness.stale?'stale':'historical';main.append(banner);
+  main.append(note('Agent task and API evidence. Framework completion is shown when its signed receipt joins a native operation. Controlled instructions, faults and approvals are test stimuli. Broker/native controls authorize effects independently.'));
+  if(active==='incident-reports'){
+    const box=panel('Verified agent incident export');box.append(button('Download JSON',()=>download('json')),button('Download HTML',()=>download('html')),
+      note('Verify the report and original source tails using separately held owner trust. Raw model conversations, tool notes and bearer credentials are excluded.'));
+    main.append(box);return;
+  }
+  if(active==='seven-layer'){
+    main.append(chakra(),note('This agent capture qualifies task/API and scoped session effects. Other layer and Vault states stay UNKNOWN in this source.'));return;
+  }
+  const counts=panel('Observed request counts','Selected capture');counts.append(dataList({
+    'Expected requests':agent.counts.expected,'Attempts with wire receipts':agent.counts.attempted_with_wire_receipts,
+    'Completed responses':agent.counts.completed_responses,'Permitted':agent.counts.permitted,'Refused':agent.counts.refused,
+    'Unavailable responses':agent.counts.unavailable,
+    'Native attribution unknown':agent.counts.unattributed,'Misattributed in accepted sources':agent.counts.misattributed,
+    'Missing or unattributed':agent.counts.unverified}));main.append(counts);
+  const timing=agent.decision_timing;
+  const performance=panel('Native decision timing');performance.append(note(timing.scope),dataList({
+    'Measured decisions':timing.samples,'Older decisions without timing':timing.unknown_samples,
+    'p50 (ms)':timing.p50_ns===null?'UNKNOWN':(timing.p50_ns/1e6).toFixed(3),
+    'p95 (ms)':timing.p95_ns===null?'UNKNOWN':(timing.p95_ns/1e6).toFixed(3)}),note(timing.benchmark));main.append(performance);
+  main.append(relationshipPanel(view.relationships));
+  const lifecycle=panel('Agent lifecycle','Signed completions joined to native operations');
+  for(const run of agent.lifecycle)lifecycle.append(el('p','',run.agent+' · '+run.task+' · '+run.state+' · '+run.framework+' '+run.version));
+  if(!agent.lifecycle.length)lifecycle.append(empty('No framework completion receipt.'));
+  main.append(lifecycle);
+  const activity=panel('Actual tool operations');
+  for(const row of agent.requests){
+    const item=el('details','action');item.append(el('summary','',(row.agent||'Agent UNKNOWN')+' · '+row.resource+' · HTTP '+row.status),
+      el('pre','',JSON.stringify(row,null,2)));activity.append(item);
+  }
+  for(const missing of agent.missing_requests)activity.append(note('Missing receipt · '+missing+' · UNKNOWN'));
+  main.append(activity);
+  if(agent.counts.unavailable)main.append(note('Unavailable responses include legitimate workflow failures during declared shared-dependency faults. They are recorded separately from policy denials.'));
+  const effects=panel('Scoped restriction and recovery','Independent policy, approval and native verification');
+  for(const effect of agent.effects)effects.append(dataList({'Action':effect.kind,'Broker state':effect.broker_state,
+    'Effect verification':effect.verification,'Outcome':effect.outcome,'Affected agent':effect.target_agent||'UNKNOWN',
+    'Affected resource':effect.resource||'UNKNOWN','Retired family':effect.retired_family||'UNKNOWN',
+    'Unaffected sibling':effect.unaffected_agent||'UNKNOWN','Request':effect.request_id}));
+  if(agent.response_sources==='UNSUPPORTED')effects.append(note('No response-controller source is registered for this capture. Response outcomes remain UNKNOWN.'));
+  effects.append(note('Resource-handle fencing NOT CLAIMED. Historical verification does not grant current access.'));
+  main.append(effects);
+}
 function render(){
   const screen=location.hash.slice(1).split('?')[0]||'overview',active=Object.hasOwn(screens,screen)?screen:'overview',main=$('#main');
   const previousChoice=$('#scenario-choice');
@@ -689,6 +743,7 @@ function render(){
   const head=el('div','page-head'),heading=el('div');
   heading.append(el('span','eyebrow',systemName || 'ChakraView'),el('h1','',screens[active][0]),el('p','',screens[active][1]));
   head.append(heading,pill('Acceptance incomplete','unknown'));main.append(head);
+  if(view?.kind==='agent-investigation-v1'){agentPage(main,active);return;}
   if(view?.demo_profile){demoPage(main,active);return;}
   if(view){
     const historicalAdapter=view.adapter && view.adapter.technology!=='android' && view.mode!=='HISTORICAL_REPLAY';

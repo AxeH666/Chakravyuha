@@ -38,6 +38,20 @@ EVENT_FIELDS = {'schema', 'event_id', 'recorded_ns', 'deployment', 'correlation'
                 'resource', 'action', 'policy_revision', 'task_revision',
                 'role_allowed', 'task_allowed', 'verdict', 'reason', 'context'}
 CONTEXT_FIELDS = {'agent', 'task', 'execution', 'root_task', 'binding', 'request', 'delegated'}
+
+
+def native_event(event):
+    """Versioned finite producer schema; v1 historical evidence stays valid."""
+    if not isinstance(event, dict):
+        return False
+    if event.get('schema') == 'agent-task-decision-v1':
+        return set(event) == EVENT_FIELDS
+    if event.get('schema') == 'agent-task-decision-v2':
+        return (set(event) == EVENT_FIELDS | {'decision_ns'}
+                and type(event['decision_ns']) is int and 0 <= event['decision_ns'] <= 60_000_000_000)
+    return False
+
+
 PROOF_FIELDS = {'schema', 'request_id', 'policy', 'scope_id', 'observed_ns',
                 'registry_state', 'registry_epoch', 'active_operations', 'native_registry_sha256',
                 'target_status', 'target_protected_bytes', 'target_http_sha256',
@@ -63,9 +77,8 @@ def native_denial(envelope, witness, roots, policy_revision, now):
             raise ValueError('native task journal envelope differs')
         event = entry['decision']
         context = event['context']
-        if (set(event) != EVENT_FIELDS or not isinstance(context, dict)
+        if (not native_event(event) or not isinstance(context, dict)
                 or set(context) != CONTEXT_FIELDS or context['delegated'] is not False
-                or event['schema'] != 'agent-task-decision-v1'
                 or event['deployment'] != roots['deployment']
                 or event['policy_revision'] != policy_revision
                 or event['task_revision'] != digest(roots)

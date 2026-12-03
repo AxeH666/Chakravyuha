@@ -75,14 +75,16 @@ class Handler(PersistentHandler):
                 raise Denied("invalid credential")
             with self.server.admit(values[0][7:], stage) as identity:
                 subject = identity["principal"]
-                allowed = self.server.policy.decide(subject, workload, target, action)
                 authority = getattr(self.server, 'agent_authority', None)
+                decision_started = time.monotonic_ns() if authority is not None else None
+                allowed = self.server.policy.decide(subject, workload, target, action)
                 task_decision = None
                 if authority is not None:
                     task_allowed, reason, task_context, task_revision = authority.decide(
                         self.headers.get_all('X-Chakra-Task-Proof', []), identity, workload, target, action)
                     task_decision = dict(role_allowed=allowed, task_allowed=task_allowed,
-                        reason=reason, context=task_context, revision=task_revision)
+                        reason=reason, context=task_context, revision=task_revision,
+                        decision_ns=time.monotonic_ns()-decision_started)
                     allowed = allowed and task_allowed
                 correlation = self.record(subject, workload, target, stage, action, 200 if allowed else 403)
                 if task_decision is not None:
@@ -180,15 +182,18 @@ class Handler(PersistentHandler):
                     # A task may expire or be retired while its bounded read is
                     # in flight. Recheck before releasing the protected output;
                     # the same native session guard is still held here.
+                    decision_started = time.monotonic_ns()
                     task_allowed, reason, task_context, task_revision = authority.decide(
                         self.headers.get_all('X-Chakra-Task-Proof', []), identity, workload, target, action)
                     role_allowed = self.server.policy.decide(subject, workload, target, action)
+                    decision_ns = time.monotonic_ns()-decision_started
                     final_status = status if role_allowed and task_allowed else 403
                     correlation = self.record(subject, workload, target, stage, action, final_status)
                     authority.record(correlation=correlation, identity=identity, stage='output',
                         workload=workload, resource=target, action=action,
                         policy_revision=self.server.policy.revision, role_allowed=role_allowed,
-                        task_allowed=task_allowed, reason=reason, context=task_context, revision=task_revision)
+                        task_allowed=task_allowed, reason=reason, context=task_context, revision=task_revision,
+                        decision_ns=decision_ns)
                     if final_status == 403:
                         return self.respond(403, {"error": "policy denied", "evidence_correlation_id": correlation}, correlation)
                 elif status != 200:
