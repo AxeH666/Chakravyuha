@@ -11,11 +11,11 @@ from tools.android_wifi_check import private_address
 
 def prepare(output, material, address):
     config = dict(line.split('=', 1) for line in (material / 'demo.properties').read_text().splitlines())
-    for field in ('tls', 'binding', 'policy_revision'):
+    for field in ('tls', 'binding', 'policy_revision', 'file'):
         if not re.fullmatch('[a-f0-9]{64}', config[field]):
             raise ValueError('Invalid public named-client binding')
     target = dict(address=private_address(address), pin=config['tls'], binding=config['binding'],
-                  policy_revision=config['policy_revision'])
+                  policy_revision=config['policy_revision'], file_sha256=config['file'])
     # Exclusive creation prevents replacement of another client's retained archive.
     with open(output, 'xb') as file:
         Path(output).chmod(0o600)

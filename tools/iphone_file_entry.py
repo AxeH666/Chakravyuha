@@ -1,6 +1,8 @@
 """Measure named iPhone denials using its isolated TLS key and pinned OPPO leaf."""
 
 from datetime import datetime, timezone
+import argparse
+import hashlib
 import json
 from pathlib import Path
 import secrets
@@ -18,7 +20,9 @@ else:
     from android_wifi_check import fingerprint, private_address
 
 
-def run(target, cert, key, log, *, port=45443):
+def run(target, cert, key, log, *, port=45443, expect='denied', count=3):
+    if expect not in ('allowed', 'denied') or type(count) is not int or not 1 <= count <= 50:
+        raise ValueError('Bounded expected file outcome required')
     address = private_address(target['address'])
     context = ssl.SSLContext(ssl.PROTOCOL_TLS_CLIENT)
     context.minimum_version = ssl.TLSVersion.TLSv1_2
@@ -26,7 +30,7 @@ def run(target, cert, key, log, *, port=45443):
     context.verify_mode = ssl.CERT_NONE
     context.load_cert_chain(cert, key)
     passed = True
-    for slot in range(3):
+    for slot in range(count):
         path = '/probe/' + secrets.token_hex(16)
         row = dict(slot=slot + 1, client='iphone', path=path, binding=target['binding'],
                    policy_revision=target['policy_revision'], utc=datetime.now(timezone.utc).isoformat())
@@ -37,7 +41,11 @@ def run(target, cert, key, log, *, port=45443):
                     raise ValueError('Incorrect OPPO TLS identity')
                 request(peer, address, path)
                 status, body = response(peer, 4096, terminal=True)
-                row.update(status=status, response_bytes=len(body), passed=status == 403 and not body)
+                actual_hash = hashlib.sha256(body).hexdigest() if body else None
+                correct = status == 403 and not body
+                if expect == 'allowed':
+                    correct = status == 200 and len(body) == 4096 and actual_hash == target['file_sha256']
+                row.update(status=status, response_bytes=len(body), sha256=actual_hash, expected=expect, passed=correct)
         except Exception as error:
             row.update(passed=False, error=type(error).__name__)
         passed = passed and row['passed']
@@ -47,6 +55,10 @@ def run(target, cert, key, log, *, port=45443):
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--expect', choices=('allowed', 'denied'), default='denied')
+    parser.add_argument('--count', type=int, default=3)
+    args = parser.parse_args()
     # The archive contains only this client's private identity. Its temporary
     # extracted copy retires after the TLS measurements, even on failure.
     with zipfile.ZipFile(sys.argv[0]) as bundle, tempfile.TemporaryDirectory() as temp:
@@ -60,7 +72,7 @@ def main():
             paths.append(path)
         with tempfile.NamedTemporaryFile(mode='w', dir=Path.cwd(), delete=False,
                                          prefix='chakra-named-iphone-', suffix='.jsonl') as log:
-            passed = run(target, *paths, log)
+            passed = run(target, *paths, log, expect=args.expect, count=args.count)
             print('Receipt:', Path(log.name).name)
     return 0 if passed else 1
 

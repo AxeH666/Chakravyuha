@@ -30,11 +30,15 @@ from tools.android_wifi_check import private_address
 DOMAIN = b"CHAKRAVYUH-ANDROID-FILE-READ-v1\0"
 
 
-def material(root, binding, *, named_client=False):
+def material(root, binding, *, named_client=False, policy_channel=False):
     """Produce separate reader and live-policy keys. Only public material enters the APK."""
+    if policy_channel and not named_client:
+        raise ValueError("Named clients required for a policy channel")
     root.mkdir(mode=0o700)
     certificates = {}
     roles = ("reader", "policy", "iphone") if named_client else ("reader", "policy")
+    if policy_channel:
+        roles += ("authorizer",)
     for role in roles:
         directory = root / role
         directory.mkdir(mode=0o700)
@@ -57,9 +61,12 @@ def material(root, binding, *, named_client=False):
     config = dict(binding=digest(binding), file=binding["file_sha256"], installation=binding["installation_key_sha256"],
                   tls=binding["tls_sha256"], reader=certificates["reader"],
                   authority=base64.b64encode(authority).decode())
+    if policy_channel:
+        config["authorizer"] = certificates["authorizer"]
     if named_client:
         config["iphone"] = certificates["iphone"]
-        config["policy_revision"] = digest(dict(schema="android-named-client-denial-v1", **config))
+        schema = "android-file-channel-bootstrap-v1" if policy_channel else "android-named-client-denial-v1"
+        config["policy_revision"] = digest(dict(schema=schema, **config))
     write_private(root / "demo.properties", "".join(f"{k}={v}\n" for k,v in config.items()).encode("ascii"))
 
 
@@ -77,18 +84,18 @@ def read_line(proc, timeout):
     return msg
 
 
-class FileRun:
+class FilePeer:
     def __init__(self, args, binding):
         self.args = args
         self.binding = binding
-        self.material = _private(args.fixture / ("file-demo-named" if args.named_client else "file-demo"), directory=True)
+        default_material = args.fixture / ("file-demo-named" if args.named_client else "file-demo")
+        self.material = _private(getattr(args, "material", default_material), directory=True)
         self.expected_policy = None
         if args.named_client:
             config = dict(line.split('=', 1) for line in (self.material / 'demo.properties').read_text().splitlines())
             self.expected_policy = config['policy_revision']
         self.owner = ed25519.Ed25519PublicKey.from_public_bytes(_private(args.fixture / "owner.pub").read_bytes())
         self.path = args.fixture / 'registry.sqlite'
-        self.authority = serialization.load_pem_private_key(_private(self.material / 'policy/key.pem').read_bytes(), None)
         def native(path):
             return subprocess.check_output(['wslpath', '-w', str(path.resolve())], text=True).strip()
         self.transport = [str(args.windows_python), native(Path(__file__).with_name("android_file_wire.py"))]
@@ -136,6 +143,11 @@ class FileRun:
         if dict(self.binding, invitation_nonce=current['value']['invitation_nonce']) != current['value']:
             raise ValueError("Unexpected active registration")
         return current
+
+class FileRun(FilePeer):
+    def __init__(self, args, binding):
+        super().__init__(args, binding)
+        self.authority = serialization.load_pem_private_key(_private(self.material / 'policy/key.pem').read_bytes(), None)
 
     def read(self):
         route = "/probe/" + secrets.token_hex(16)

@@ -95,8 +95,42 @@ final class Probe {
             return;
         }
         if (demo != null) {
+            if ("/file-authority".equals(path)) {
+                if (!"policy-authority".equals(client) || demo.policy == null) {
+                    reply(out, "403 Forbidden", "");
+                    return;
+                }
+                int upgrades = 0, connections = 0;
+                boolean valid = true;
+                for (int i = 1; i < lines.length; i++) {
+                    if (lines[i].regionMatches(true, 0, "Upgrade:", 0, 8)) {
+                        upgrades++;
+                        valid &= lines[i].substring(8).trim().equalsIgnoreCase("ChakraFilePolicy/1");
+                    }
+                    if (lines[i].regionMatches(true, 0, "Connection:", 0, 11)) {
+                        connections++;
+                        valid &= lines[i].substring(11).trim().equalsIgnoreCase("Upgrade");
+                    }
+                }
+                if (!valid || upgrades != 1 || connections != 1) { reply(out, "400 Bad Request", ""); return; }
+                demo.policy.serve(input, out);
+                return;
+            }
             if (path.matches("/probe/[0-9a-f]{32}")) {
-                demo.read(path, client, input, out, observed);
+                String grant = "";
+                boolean seen = false;
+                for (int i = 1; i < lines.length; i++) {
+                    if (lines[i].regionMatches(true, 0, "X-Chakra-Grant:", 0, 15)) {
+                        String value = lines[i].substring(15).trim();
+                        if (seen || !value.matches("[a-f0-9]{64}")) {
+                            reply(out, "403 Forbidden", "");
+                            return;
+                        }
+                        seen = true;
+                        grant = value;
+                    }
+                }
+                demo.read(path, client, input, out, observed, grant);
                 return;
             }
             if (!"main-laptop".equals(client)) { reply(out, "403 Forbidden", ""); return; }

@@ -34,7 +34,12 @@ public final class WifiProbeFixture {
                 .createServerSocket(0, 2, InetAddress.getByName("127.0.0.1"))) {
             if (config != null) listener.setWantClientAuth(true);
             System.out.println(listener.getLocalPort() + " " + pin + " " + probe.token);
+            FileConnections connections = new FileConnections(config, probe, demo, message -> {}, () -> {});
             while (true) {
+                if (config != null && config.authorizer != null) {
+                    connections.accept((SSLSocket) listener.accept());
+                    continue;
+                }
                 try (SSLSocket socket = (SSLSocket) listener.accept()) {
                     socket.setSoTimeout(1500);
                     socket.startHandshake();
