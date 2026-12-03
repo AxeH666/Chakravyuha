@@ -25,7 +25,7 @@ def compose(manifest, *args):
                        "-f", str(COMPOSE), "-p", manifest["project"], *args, env=environment, timeout=180)
 
 
-def envoy_config():
+def envoy_config(*, agent_tasks=False):
     def common():
         return {"tls_params": {"tls_minimum_protocol_version": "TLSv1_3", "tls_maximum_protocol_version": "TLSv1_3",
                                "signature_algorithms": ["ed25519", "ecdsa_secp256r1_sha256", "rsa_pss_rsae_sha256"]},
@@ -39,7 +39,8 @@ def envoy_config():
                 "failure_mode_allow": False, "status_on_error": {"code": "ServiceUnavailable"},
                 "http_service": {"server_uri": {"uri": "https://authorizer:8443", "cluster": "authorizer", "timeout": "2s"},
                     "path_prefix": "/check", "authorization_request": {"allowed_headers": {"patterns": [
-                        {"exact": "authorization"}, {"exact": "x-forwarded-client-cert"}]}},
+                        {"exact": "authorization"}, {"exact": "x-forwarded-client-cert"},
+                        *([{"exact": "x-chakra-task-proof"}] if agent_tasks else [])]}},
                     "authorization_response": {"allowed_client_headers": {"patterns": [{"exact": "x-chakra-correlation"}]}}}}})
         filters.append({"name": "envoy.filters.http.router", "typed_config": {"@type": "type.googleapis.com/envoy.extensions.filters.http.router.v3.Router"}})
         manager = {"@type": "type.googleapis.com/envoy.extensions.filters.network.http_connection_manager.v3.HttpConnectionManager",

@@ -33,7 +33,7 @@ class FrameworkTests(unittest.TestCase):
     def invoke(self,**changes):
         args=dict(binding=self.binding,nonce='3'*32,note='Assigned lookup',prompt='Read customer_a.',
             model=self.model,tool=self.tool,directory=self.root/'attempt')
-        args.update(changes);return run(self.command,**args)
+        args.update(changes);command=args.pop('command',self.command);return run(command,**args)
 
     def test_real_framework_loop_is_signed_and_correlated_to_one_actual_callback(self):
         final=authentic(self.invoke(),self.key.public_key())
@@ -79,6 +79,21 @@ class FrameworkTests(unittest.TestCase):
         self.invoke(model=model,tool=refuse)
         self.assertEqual('billing_b',self.observed[0]['resource'])
         # The tool above is explicitly a double. A real CRM receipt is separately required.
+
+    def test_protected_api_profile_forwards_signed_packet_without_expanding_default_tool(self):
+        def model(payload):
+            if payload['messages'][-1]['role']=='tool':return dict(content='Request processed.')
+            return dict(content='',tool_calls=[dict(id='new',function=dict(name='read_company',arguments={'resource':'customer_b'}))])
+        with self.assertRaises(ValueError):self.invoke(model=model)
+        received=[]
+        def tool(dispatch,*,request_packet):
+            packet=authentic(request_packet,self.key.public_key())
+            self.assertEqual(dispatch,packet['payload']);received.append(packet)
+            return dict(status=403,protected_bytes=0)
+        self.invoke(command=[*self.command,'--profile','protected-api-v1'],resource_profile='protected-api-v1',
+            forward_packet=True,model=model,tool=tool,directory=self.root/'protected-profile')
+        self.assertEqual('customer_b',received[0]['payload']['value']['resource'])
+        self.assertEqual([],self.observed)
 
     def test_context_key_substitution_refused_before_dispatch(self):
         bad=Ed25519PrivateKey.generate()

@@ -76,7 +76,19 @@ class Handler(PersistentHandler):
             with self.server.admit(values[0][7:], stage) as identity:
                 subject = identity["principal"]
                 allowed = self.server.policy.decide(subject, workload, target, action)
+                authority = getattr(self.server, 'agent_authority', None)
+                task_decision = None
+                if authority is not None:
+                    task_allowed, reason, task_context, task_revision = authority.decide(
+                        self.headers.get_all('X-Chakra-Task-Proof', []), identity, workload, target, action)
+                    task_decision = dict(role_allowed=allowed, task_allowed=task_allowed,
+                        reason=reason, context=task_context, revision=task_revision)
+                    allowed = allowed and task_allowed
                 correlation = self.record(subject, workload, target, stage, action, 200 if allowed else 403)
+                if task_decision is not None:
+                    authority.record(correlation=correlation, identity=identity, stage=stage,
+                        workload=workload, resource=target, action=action,
+                        policy_revision=self.server.policy.revision, **task_decision)
                 if not allowed:
                     return self.respond(403, {"error": "policy denied", "evidence_correlation_id": correlation}, correlation)
                 if stage == "edge":
@@ -164,7 +176,22 @@ class Handler(PersistentHandler):
                     self.server.registry.finish_operation(operation)
                 if self.server.resources and action == "update" and status == 200:
                     value["record"] = body
-                if status != 200:
+                if authority is not None:
+                    # A task may expire or be retired while its bounded read is
+                    # in flight. Recheck before releasing the protected output;
+                    # the same native session guard is still held here.
+                    task_allowed, reason, task_context, task_revision = authority.decide(
+                        self.headers.get_all('X-Chakra-Task-Proof', []), identity, workload, target, action)
+                    role_allowed = self.server.policy.decide(subject, workload, target, action)
+                    final_status = status if role_allowed and task_allowed else 403
+                    correlation = self.record(subject, workload, target, stage, action, final_status)
+                    authority.record(correlation=correlation, identity=identity, stage='output',
+                        workload=workload, resource=target, action=action,
+                        policy_revision=self.server.policy.revision, role_allowed=role_allowed,
+                        task_allowed=task_allowed, reason=reason, context=task_context, revision=task_revision)
+                    if final_status == 403:
+                        return self.respond(403, {"error": "policy denied", "evidence_correlation_id": correlation}, correlation)
+                elif status != 200:
                     correlation = self.record(subject, workload, target, stage, action, status)
                 return self.respond(status, dict(value, evidence_correlation_id=correlation), correlation)
         except Denied:
@@ -258,6 +285,14 @@ if __name__ == "__main__":
     server.registry = Registry({"host": "/run/pg", "dbname": "chakra", "user": "session_service",
         "password": Path("/run/keys/session.password").read_text().strip()}, config["instance"], pool_size=8)
     atexit.register(server.registry.pool.close)
+    server.agent_authority = None
+    if 'agent_authority' in config:
+        if config['agent_authority'] != 'task-grants-v1':
+            raise ValueError('unsupported agent authority profile')
+        from chakravyuh.agent_authority_runtime import TaskAuthority
+        server.agent_authority = TaskAuthority('/run/agent-policy', config['instance'],
+            '/run/agent-journal/decisions.sqlite', registry=server.registry)
+        atexit.register(server.agent_authority.close)
     if server.pressure:
         server.hints = ConnectionPool(kwargs=server.registry._connection_options(), min_size=1, max_size=1,
             num_workers=1, timeout=.1, max_waiting=8, open=True)

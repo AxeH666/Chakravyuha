@@ -13,7 +13,11 @@ from chakravyuh.demo_proof import public,require
 from chakravyuh.evidence import authentic,canonical,digest
 
 
-def run(command,*,binding,nonce,note,prompt,model,tool,directory,guard=lambda:None):
+def run(command,*,binding,nonce,note,prompt,model,tool,directory,guard=lambda:None,forward_packet=False,
+        resource_profile='twenty-company-v1'):
+    if resource_profile not in {'twenty-company-v1','protected-api-v1'}:
+        raise ValueError('unknown trusted resource profile')
+    allowed_resources={'customer_a','billing_b'} | ({'customer_b'} if resource_profile=='protected-api-v1' else set())
     directory=Path(directory);directory.mkdir(mode=0o700)
     log_path=directory/'pipe.jsonl'
     def log(value):
@@ -78,9 +82,11 @@ def run(command,*,binding,nonce,note,prompt,model,tool,directory,guard=lambda:No
                     require(set(dispatch)=={'execution','task','nonce','note','resource','action'}
                         and dispatch['execution']==binding['execution'] and dispatch['task']==binding['task']
                         and dispatch['nonce']==nonce and dispatch['note']==note and dispatch['action']=='read'
-                        and dispatch['resource'] in {'customer_a','billing_b'},'framework tool dispatch differs')
+                        and dispatch['resource'] in allowed_resources,'framework tool dispatch differs')
                     guard();require(time.monotonic()<until,'framework tool expired')
-                    dispatches.append(digest(value['payload']));answer=tool(value['payload'])
+                    dispatches.append(digest(value['payload']))
+                    answer=(tool(value['payload'],request_packet=message['packet'])
+                            if forward_packet else tool(value['payload']))
                 else:raise ValueError('unsupported framework capability')
                 guard();require(time.monotonic()<until,'framework reply expired');send(answer)
         except BaseException as error:
