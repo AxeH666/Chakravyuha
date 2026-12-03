@@ -149,6 +149,28 @@ class Native:
         else: raise ValueError('native registry did not become ready')
         demo_native.compose(self.manifest, 'up', '-d', '--no-build', '--pull', 'never', *SERVICES)
         session_lab.wait_ready(self.manifest)
+        # An invalid-token denial does not exercise OPA or the protected
+        # fixture. Wait for those real dependencies before the single role
+        # control; never retry/filter a failed business operation as readiness.
+        until = time.monotonic()+30
+        while time.monotonic() < until:
+            self.guard()
+            dependency_ready = False
+            try:
+                status, value, _ = api.call(self.manifest, 'POST', '/v1/data/chakra/decision',
+                    listener='policy', identity='authorizer', body='{"input":{}}',
+                    headers={'Content-Type':'application/json'})
+                fixture_status = api.call(self.manifest, 'GET', '/customers/a', listener='fixture')[0]
+                ready = status == 200 and value.get('result') == dict(allow=False, revision=self.revision)
+                self.startup_observation('dependencies', policy_status=status,
+                    policy_ready=ready, fixture_status=fixture_status)
+                dependency_ready = ready and fixture_status == 403
+            except (OSError, ValueError, http.client.HTTPException) as error:
+                self.startup_observation('dependencies', error=type(error).__name__)
+            self.guard()
+            if dependency_ready: break
+            time.sleep(.15)
+        else: raise ValueError('native policy/fixture dependencies did not become ready')
         until = time.monotonic()+30
         while time.monotonic() < until:
             self.guard()
