@@ -37,15 +37,15 @@ def digest(value: object) -> str:
     return hashlib.sha256(canonical(value)).hexdigest()
 
 
-def signed(value: dict, key: Ed25519PrivateKey) -> dict:
-    return {"value": value, "signature": key.sign(DOMAIN + canonical(value)).hex()}
+def signed(value: dict, key: Ed25519PrivateKey, *, domain: bytes = DOMAIN) -> dict:
+    return {"value": value, "signature": key.sign(domain + canonical(value)).hex()}
 
 
-def authentic(envelope: dict, key: Ed25519PublicKey) -> dict:
+def authentic(envelope: dict, key: Ed25519PublicKey, *, domain: bytes = DOMAIN) -> dict:
     try:
         if set(envelope) != {"value", "signature"} or not isinstance(envelope["value"], dict):
             raise EvidenceFailure("invalid signature envelope")
-        key.verify(bytes.fromhex(envelope["signature"]), DOMAIN + canonical(envelope["value"]))
+        key.verify(bytes.fromhex(envelope["signature"]), domain + canonical(envelope["value"]))
         return envelope["value"]
     except (InvalidSignature, TypeError, KeyError, ValueError, RecursionError) as exc:
         raise EvidenceFailure("invalid signature envelope") from exc

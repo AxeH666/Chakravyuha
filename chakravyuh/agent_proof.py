@@ -6,12 +6,14 @@ from chakravyuh.demo_proof import public, require
 from chakravyuh.evidence import authentic, digest
 
 
-def verify(binding, dispatch, completion, transcript):
+def verify(binding, dispatch, completion, transcript, *, resource_profile='twenty-company-v1'):
     """Join the owner-pinned worker context to its signed actual tool dispatch.
 
     Model-request hashes identify unsigned local-model observations separately;
     the signatures alone do not attest the inference provider or its response.
     """
+    require(resource_profile in {'twenty-company-v1','protected-api-v1'}, 'known evidence resource profile required')
+    resources = {'customer_a','billing_b'} | ({'customer_b'} if resource_profile == 'protected-api-v1' else set())
     key = public(binding['key'])
     call = authentic(dispatch, key)
     final = authentic(completion, key)
@@ -47,7 +49,7 @@ def verify(binding, dispatch, completion, transcript):
             raise ValueError('unsupported framework transcript capability')
     require(set(call) == {'execution', 'task', 'nonce', 'note', 'resource', 'action'}
             and call['execution'] == binding['execution'] and call['task'] == binding['task']
-            and call['action'] == 'read' and call['resource'] in {'customer_a', 'billing_b'},
+            and call['action'] == 'read' and call['resource'] in resources,
             'framework dispatch context differs')
     require(set(final) == {'schema', 'framework', 'version', 'binding', 'execution', 'task',
                            'nonce', 'state', 'model_calls', 'framework_run_id', 'tool_dispatches',
