@@ -45,3 +45,39 @@ For the published verification bundle, take the owner public key, registration a
 This is the read-model/reporting portion of component 1.3. The complete two-cycle physical protocol, 100 revoked refusals, 100 exact sibling reads, both committed-revocation latency samples, recovery, negative authority, lifecycle and removal remain BLOCKED/NOT TESTED under CPP-01. The current basic join verifies three client rows, native counter deltas and the final matching request path. It does not manufacture individual phone records for the other paths or qualify all 50 requests from a batch. Complete per-request native correlation and the full protocol before closing 1.3. Camera/native management gates remain separate. Current reader/iPhone fixture certificates expire at 06:55 UTC on 3 December; a later native run must use valid reviewed trust material without restarting the existing file integration.
 
 Stage 1 is not passed. Completing the authorized nonblocked work does not remove native qualification, custody, portability or the original thresholds. Preserve [the frozen protocol and six-stage register](ANDROID_WIRELESS_STAGE_1_PLAN.md#proposed-frozen-acceptance-protocol), and stop before Stage 4 implementation at the owner's operating-model requirements checkpoint.
+
+## Individual 50-request cohort tooling
+
+The additional cohort implementation reuses the existing named client, signed native observer and exact laptop control. It introduces no phone API, APK change, installation or management privilege. An owner-signed manifest fixes 50 cases, one enrolled file/client, the original separately approved REVOKE ticket and writer receipt, expected revision, declared source/APK hashes, cycle, 3-second pacing and 5-second observation deadline. Those hashes declare the candidate to qualify; the manifest alone does not attest the installed binary. Valid native trust and the already reviewed separate denial counters are prerequisites. The corrected 1.6 counter APK remains uninstalled.
+
+The read-only collector requires a recent successful five-minute passive continuity preflight and an actual signed revocation receipt before constructing its observer. Its own live epoch remains guarded throughout. It polls the existing named-denial count, captures each exact request path and an independent laptop read, and stops on skipped/overlapping counts, session changes, authority loss or deadline failure. The baseline laptop read is separate from the 50 cohort controls. Failed and partial attempts remain in an exclusive private directory, with no retry/filtering to replace failed slots. The paced iPhone client measures actual TLS EOF within five seconds and retains every slot, including failures. Closing an HTTP response with declared length zero without actual EOF is not a successful denial.
+
+After the owner independently exports the iPhone JSONL, the public-key verifier requires all 50 ordered unique paths, 403/zero-body observations, deadlines, signed native records, exact sibling digests and unchanged unrelated counters. A distinct verifier signs the recomputed source proof. `verify_two_cycles` rechecks both full bundles, with fresh enrollment/file commitments and the same declared source/APK; totals alone are refused. This proves only matched source counts when real inputs exist. It never certifies committed-revocation latency, recovery, lifecycle or full physical acceptance. Synthetic contract fixtures retain `OFF_DEVICE_FIXTURE` and `INCOMPLETE` labels.
+
+Use only after the blocked native prerequisites are resolved and each mutation has its separate approval. The collector itself cannot grant, revoke or recover:
+
+```sh
+.venv/bin/python -m tools.android_file_cohort prepare --report-directory "$FILE_VIEW" \
+  --fixture "$FILE_FIXTURE" --ticket "$REVOKE_TICKET" --receipt "$WRITER_RECEIPT" \
+  --cycle 1 --source-revision "$REVIEWED_HEAD" --apk-sha256 "$REVIEWED_APK_SHA256" --output "$COHORT_MANIFEST"
+.venv/bin/python -m tools.android_file_cohort collect --report-directory "$FILE_VIEW" \
+  --fixture "$FILE_FIXTURE" --ticket "$REVOKE_TICKET" --receipt "$WRITER_RECEIPT" \
+  --manifest "$COHORT_MANIFEST" --clock-preflight "$SUCCESSFUL_PASSIVE_PREFLIGHT" \
+  --directory "$NEW_ATTEMPT_DIRECTORY" --address "$PHONE_ADDRESS" --windows-python "$WINDOWS_PYTHON"
+```
+
+Only after the collector reports ready, run the reviewed updated client on the iPhone:
+
+```sh
+python3 chakra-file-grants.pyz --expect denied --count 50 --interval-seconds 3
+```
+
+The already transferred archive predates pacing; do not assume it contains this implementation. A future native run needs a reviewed regenerated client, valid trust and owner-approved transfer. After exporting its raw receipt:
+
+```sh
+.venv/bin/python -m tools.android_file_cohort seal --report-directory "$FILE_VIEW" \
+  --fixture "$FILE_FIXTURE" --directory "$ATTEMPT_DIRECTORY" --iphone "$IPHONE_RECEIPT" --output "$SEALED_COHORT"
+.venv/bin/python -m tools.android_file_view --directory "$FILE_VIEW" import-cohort --file "$SEALED_COHORT"
+```
+
+The existing bounded signed capture stores each original source separately and a reference join. The report/download verifier reconstructs and rechecks the complete bundle. A missing or contradictory source fails integrity even if the outer capture is re-signed. ChakraView shows matched counts, source mode and the incomplete physical protocol; no new response control or claim of live current authority is added. No native 50-case run has been executed. CPP-01 retains the original physical thresholds and permits continued Stages 1–3 implementation.
