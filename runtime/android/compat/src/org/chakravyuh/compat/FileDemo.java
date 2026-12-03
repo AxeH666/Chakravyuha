@@ -19,7 +19,7 @@ final class FileDemo {
     private final LongSupplier elapsed;
     private final String session = Probe.randomHex(16);
     final FilePolicyChannel policy;
-    private int denied, anonymousDenials, iphoneDenials, reads, iphoneReads, laptopReads;
+    private int denied, anonymousDenials, iphoneDenials, laptopDenials, otherDenials, reads, iphoneReads, laptopReads;
     private String lastIphoneRead = "";
     private String lastDeniedPath = "", lastDeniedClient = "";
 
@@ -36,7 +36,8 @@ final class FileDemo {
         synchronized (this) {
             return "{\"session\":\"" + session + "\",\"binding\":\"" + trust.binding
                     + "\",\"policy_revision\":\"" + trust.policyRevision
-                    + "\",\"iphone_denials\":" + iphoneDenials + ",\"last_denied_client\":\"" + lastDeniedClient
+                    + "\",\"iphone_denials\":" + iphoneDenials + ",\"laptop_denials\":" + laptopDenials
+                    + ",\"other_denials\":" + otherDenials + ",\"last_denied_client\":\"" + lastDeniedClient
                     + "\",\"last_denied_path\":\"" + lastDeniedPath + "\"," + authority + ",\"iphone_reads\":" + iphoneReads + ",\"laptop_reads\":" + laptopReads
                     + ",\"last_iphone_read_path\":\"" + lastIphoneRead + "\",\"reads\":" + reads + ",\"denials\":" + denied + ",\"anonymous_denials\":" + anonymousDenials + "}";
         }
@@ -125,7 +126,9 @@ final class FileDemo {
         lastDeniedPath = path;
         lastDeniedClient = client;
         if ("iphone".equals(client)) iphoneDenials++;
-        else anonymousDenials++;
+        else if ("main-laptop".equals(client)) laptopDenials++;
+        else if ("anonymous".equals(client)) anonymousDenials++;
+        else otherDenials++;
     }
 
     private void controlledRead(String path, String client, OutputStream out, Consumer<String> observed, String requestedGrant)

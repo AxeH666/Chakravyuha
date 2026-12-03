@@ -1,0 +1,107 @@
+{
+  "schema": "android-file-grant-qualification-attempts-v1",
+  "date": "2026-12-03",
+  "component": "1.2",
+  "result": "BLOCKED_HOST_CLOCK",
+  "tested_runtime": "ff7dc627cc7cc0d515369af713f187a3af11daa9",
+  "reviewed_documentation_head": "8fcf8a871535666fc7553403d115a51979e36d3a",
+  "package": "org.chakravyuh.compat",
+  "version": "1.6 (7)",
+  "apk_sha256": "5113e0a5d7e451ba8172d3b5e71c400bc3c2e2eb1617efd5c361bbccc1a6ce92",
+  "file_sha256": "c3efce0a684026a636595379f0dddc2bd801d9a492ae67bbda760ebf70f77e36",
+  "observations": {
+    "update_verified": true,
+    "personal_profile_only": true,
+    "fresh_installation_proof_matches": true,
+    "exact_laptop_reads": 2,
+    "unverified_or_failed_laptop_controls": 1,
+    "grant_changes": 0,
+    "revocations": 0,
+    "recoveries": 0,
+    "policy_revision": 0,
+    "policy_allowed": false,
+    "iphone_component_1_2_receipt_count": 0
+  },
+  "blocker": {
+    "scope": "Current Windows/WSL authority-host clock continuity",
+    "observed_wall_minus_monotonic_jump_ns": [
+      918471915,
+      980540793
+    ],
+    "independent_passive_failure_after_seconds": 16.671,
+    "independent_passive_successful_checks": 332,
+    "independent_passive_extra_wall_time_ms": 938,
+    "exact_clock_setter": "UNKNOWN",
+    "windows_time_status": "not synchronized",
+    "ubuntu_time_status": "NTPSynchronized=yes; insufficient to prove continuity"
+  },
+  "review": {
+    "reviewer": "separate Codex agent consolidation_pr_review",
+    "verdict": "Clock-continuity blocker independently reproduced; stop native retries; no freshness relaxation"
+  },
+  "retained_attempts": [
+    {
+      "attempt": "qualification-1796276937727904601",
+      "events": 10,
+      "exact_laptop_reads": 1,
+      "channel_loss_events": 2,
+      "failed_controls": 1,
+      "artifacts": [
+        {
+          "file": "attempt.jsonl",
+          "sha256": "cbe4ed9019368b7559d1f887b0034d6378d3a9fb03fb079755d9d885f3464927"
+        },
+        {
+          "file": "baseline-1796276971836569865.json",
+          "sha256": "f32ddd699acc0484875df859ca6238480433fbc53f86d5be467ebbcf22f91436"
+        },
+        {
+          "file": "fresh-installation-1796276971835938468.json",
+          "sha256": "e56e6e684d59dffae39087ad213dff321f73ec4724de1e717b649acb1bd56f95"
+        }
+      ]
+    },
+    {
+      "attempt": "qualification-1796277065667240652",
+      "events": 5,
+      "exact_laptop_reads": 1,
+      "channel_loss_events": 1,
+      "failed_controls": 0,
+      "artifacts": [
+        {
+          "file": "attempt.jsonl",
+          "sha256": "0fb0e2d8dfdb618ae37f420d2ce49794b8150e0f2c2cd8992b863e9d8859ccac"
+        },
+        {
+          "file": "baseline-1796277075628501226.json",
+          "sha256": "94f2db33247c8e179369aa47c4669615e816cfc60e51dfb784f3d63d318360ee"
+        },
+        {
+          "file": "channel-timing.jsonl",
+          "sha256": "623cda22187865c1869d27764b47519f96a18816cb7c5c6d8eaa46919221e651"
+        }
+      ]
+    }
+  ],
+  "clock_artifacts": [
+    {
+      "file": "android-file-grants-clock-diagnosis-20261203.md",
+      "sha256": "8a0a0463d1e16c1210b7b10bf922337815d00ef46adb5e453076f0498a90dacf"
+    },
+    {
+      "file": "clock-passive-20261203.json",
+      "sha256": "e06b8b249dfa048303a4712a0133eaced2746c516f6ea096c70917dcd7483c77"
+    },
+    {
+      "file": "passive-clock-20261203.jsonl",
+      "sha256": "9d1724d45515c70d516ca61704255cdf033948415dbc0df2c2bf56d2cdb7ce6b"
+    }
+  ],
+  "reporting_finding": "Installed 1.6 incorrectly increments anonymous_denials for a named main-laptop denial. last_denied_client remains main-laptop. Source counter correction requires new reviewed APK/native validation; do not reinterpret the old counter.",
+  "limits": [
+    "No native iPhone grant, revocation or recovery result.",
+    "No latency, full-cycle, lifecycle, idle, managed-app or Stage 1 acceptance.",
+    "No grant is manufactured from a run squeezed between clock changes.",
+    "Owner-local evidence; independent off-host custody remains unqualified."
+  ]
+}

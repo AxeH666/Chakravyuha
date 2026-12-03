@@ -396,6 +396,16 @@ class WirelessCompatibilityTest(unittest.TestCase):
                     thread.join(2)
                     self.assertEqual((403,b''),read('iphone'))
                     self.assertEqual((403,b''),read('reader'))
+                    with socket.create_connection(('127.0.0.1',int(port)),timeout=4) as raw:
+                        with context('reader').wrap_socket(raw,server_hostname='localhost') as peer:
+                            request(peer,'localhost','/demo-status')
+                            status,body=response(peer,1024,terminal=True)
+                    self.assertEqual(200,status)
+                    observed=json.loads(body)
+                    self.assertEqual(1,observed['laptop_denials'])
+                    self.assertEqual(0,observed['anonymous_denials'])
+                    self.assertEqual(0,observed['other_denials'])
+                    self.assertEqual('main-laptop',observed['last_denied_client'])
                 finally:
                     stop.set()
                     if control is not None:control.close()
