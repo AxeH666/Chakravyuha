@@ -1,6 +1,6 @@
 # Enrolled Android file evidence in ChakraView
 
-Component 1.3 extends the existing signed incident export, scoped OperatorAPI and ChakraView Android panel. It adds no phone-management authority, grant endpoint, provider call or graph infrastructure. PR #191's implementation merged at `99c8af9` under [CPP-01 v1.0](../../pending_answers.md#3-december-2026--cpp-01-progression-disposition-v10). Android native qualification remains incomplete.
+PR #192 implements the reporting portion of component 1.3 through the existing signed incident export, scoped OperatorAPI and ChakraView Android panel. Separate reviewer consolidation_pr_review cleared runtime `d7dc514` with 29 independently passing tests, public source/tail verification and an authenticated historical UI rehearsal. Final status-only head review is retained with the PR. It adds no phone-management authority, grant endpoint, provider call or graph infrastructure. PR #191's implementation merged at `99c8af9` under [CPP-01 v1.0](../../pending_answers.md#3-december-2026--cpp-01-progression-disposition-v10). Android native qualification remains incomplete.
 
 ## What is functional
 

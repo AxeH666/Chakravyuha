@@ -35,5 +35,12 @@
     "Capture/import timestamp is distinct from original observation time.",
     "Native full per-request correlation, two cycles, 100 refusals/100 sibling reads, timing/lifecycle/native-management gates remain open under CPP-01.",
     "Independent off-host custody is not qualified."
-  ]
+  ],
+  "independent_review": {
+    "reviewer": "separate Codex agent consolidation_pr_review",
+    "reviewed_runtime": "d7dc51464afa35c11ae70f0b3177cead8de2402c",
+    "tests": 29,
+    "verdict": "READY TO MERGE REPORTING IMPLEMENTATION UNDER CPP-01",
+    "native_qualification": "INCOMPLETE"
+  }
 }
