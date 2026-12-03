@@ -75,6 +75,9 @@ class TaskLab(IngressLab):
     def client_keys(self):
         return {'client-a': ('target',), 'client-b': ('sibling',)}
 
+    def worker_configuration(self,actor,worker):
+        return {k:worker[k] for k in ('execution','task','resource')}
+
     def configure_binding(self):
         self.binding.update(schema='twenty-task-binding-v1', incident=self.presentation_id, tasks={})
         deadline = time.time_ns() + 900_000_000_000
@@ -102,7 +105,7 @@ class TaskLab(IngressLab):
             files = self.state / actor
             files.mkdir(mode=0o700)
             write(files / 'dispatch.key', signing_key.private_bytes_raw())
-            write(files / 'task.json', {k: worker[k] for k in ('execution', 'task', 'resource')})
+            write(files / 'task.json', self.worker_configuration(actor,worker))
 
     def start_workers(self):
         for actor in ACTORS:

@@ -85,6 +85,32 @@ class FrameworkTests(unittest.TestCase):
 
 
 class LocalModelTests(unittest.TestCase):
+    def test_native_configuration_is_created_once_and_legacy_shape_is_preserved(self):
+        import json
+        from datetime import datetime,timedelta,timezone
+        from tools.agent_twenty_lab import AgentTaskLab
+        from tools.twenty_task_lab import TaskLab
+        for kind in (TaskLab,AgentTaskLab):
+            with self.subTest(kind=kind.__name__),tempfile.TemporaryDirectory(dir=Path('.local').resolve()) as temporary:
+                lab=object.__new__(kind);lab.state=Path(temporary);lab.owner=Ed25519PrivateKey.generate()
+                lab.package_proof=dict(files=1,tree_sha256='a'*64);lab.presentation_id='b'*32;lab.binding={}
+                expires=(datetime.now(timezone.utc)+timedelta(hours=1)).isoformat()
+                lab.enrollment=dict(deployment=dict(deployment_id='c'*32),keys={name:dict(id=str(index),expiresAt=expires)
+                    for index,name in enumerate(('target','sibling'),1)})
+                lab.records={name:dict(id=str(index)) for index,name in enumerate(('customer_a','billing_b'),1)}
+                lab.roles={'client-a':'d'*32,'client-b':'e'*32}
+                lab.configure_binding()
+                self.assertEqual(2,len(lab.binding['tasks']))
+                for actor,binding in lab.workers.items():
+                    stored=json.loads((lab.state/actor/'task.json').read_text())
+                    if kind is TaskLab:self.assertEqual({'execution','task','resource'},set(stored))
+                    else:
+                        self.assertEqual(binding,stored)
+                        self.assertEqual('twenty-company-read-v1',stored['audience'])
+                        self.assertEqual(lab.package_proof,stored['packages'])
+                    private=Ed25519PrivateKey.from_private_bytes((lab.state/actor/'dispatch.key').read_bytes())
+                    self.assertEqual(binding['key'],private.public_key().public_bytes_raw().hex())
+
     def test_changed_model_pin_prevents_inference(self):
         from unittest.mock import patch
         from tools.agent_local_model import LocalModel,MODEL

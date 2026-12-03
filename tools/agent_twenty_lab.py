@@ -32,14 +32,12 @@ class AgentTaskLab(TaskLab):
         self.package_proof=inventory(self.packages)
         super().__init__(*args,**kwargs)
 
-    def configure_binding(self):
-        super().configure_binding()
-        for actor,binding in self.workers.items():
-            binding.update(agent=actor,principal=self.owner.public_key().public_bytes_raw().hex(),
-                deployment=self.enrollment['deployment']['deployment_id'],audience='twenty-company-read-v1',
-                session=secrets.token_hex(16),framework='pydantic-ai-slim',framework_version=FRAMEWORK_VERSION,
-                packages=self.package_proof)
-            write(self.state/actor/'task.json',binding)
+    def worker_configuration(self,actor,binding):
+        binding.update(agent=actor,principal=self.owner.public_key().public_bytes_raw().hex(),
+            deployment=self.enrollment['deployment']['deployment_id'],audience='twenty-company-read-v1',
+            session=secrets.token_hex(16),framework='pydantic-ai-slim',framework_version=FRAMEWORK_VERSION,
+            packages=self.package_proof)
+        return binding
 
     def start_workers(self):
         self.guard()
