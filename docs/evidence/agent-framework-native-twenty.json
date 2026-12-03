@@ -41,11 +41,11 @@
         "customer_a"
       ]
     ],
-    "zero_wrong_attribution": "Read-only signature/native joins require final independent review",
     "framework_driven_unauthorized_request": "NOT OBSERVED",
     "framework_driven_denial": "NOT TESTED",
     "post_denial_sibling_continuity": "NOT TESTED",
-    "declared_four_slot_scenario": "FAIL in both attempts; final sibling slot not run"
+    "declared_four_slot_scenario": "FAIL in both attempts; final sibling slot not run",
+    "wrong_attributions_in_six_observed_permitted_reads": 0
   },
   "original_deterministic_security_checkpoint": "Reviewed PR #183 retained unchanged; does not qualify autonomous model behavior",
   "attempts": [
@@ -137,5 +137,16 @@
     }
   ],
   "stage_3": "INCOMPLETE",
-  "other_requirements": "Identity/audience/expiry/delegation cohorts, scoped broker restriction and recovery, reporting, offline repeat, standard Linux and custody remain open"
+  "other_requirements": "Identity/audience/expiry/delegation cohorts, scoped broker restriction and recovery, reporting, offline repeat, standard Linux and custody remain open",
+  "independent_review": {
+    "reviewer": "consolidation_pr_review; separate reviewer agent",
+    "reviewed_source_and_evidence_head": "2e97a069569480393269a71fe43db91ced32dc5c",
+    "verdict": "READY TO MERGE IMPLEMENTATION ONLY UNDER OWNER-APPROVED POC PROGRESS RULE",
+    "blocking_findings": 0,
+    "artifact_hashes_verified": 18,
+    "permitted_native_operations_verified": 6,
+    "model_request_joins_verified": 12,
+    "report_sha256": "0ac4870ff4e50e2981488edb0d73ded68ed3da3f7bdcaa0aa652499ae9a28a5c",
+    "scope": "Mandatory framework-driven denial and post-denial sibling gates remain open; this status-only final head requires exact-head addendum before merge"
+  }
 }
