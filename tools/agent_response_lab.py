@@ -28,7 +28,12 @@ from tools.qualify_docker_observation import write
 
 HOST_INPUTS=(*IMAGE_SOURCES,'chakravyuh/agent_response.py','chakravyuh/agent_recovery.py',
              'chakravyuh/response_broker.py','tools/agent_response_lab.py',
+             'tools/agent_local_model.py','tools/agent_pipe.py','tools/agent_packages.py','tools/qualification_clock.py',
              'docs/adapters/AGENT_SCOPED_RESPONSE.md')
+
+
+def response_model():
+    return LocalModel(limit=16,profile='scoped-response-v1')
 
 
 class RevokeTransport:
@@ -301,10 +306,11 @@ def qualifies(args):
             keys={k:v.public_key().public_bytes_raw().hex() for k,v in initial_keys.items()},
             expected_checks=expected,expected_business_http=11 if partial else 25,
             expected_genuine_framework_runs=0 if partial else 7,max_local_model_calls=0 if partial else 16,
+            local_model_budget_profile=None if partial else 'scoped-response-v1',
             scripted_approvals=True,product_acceptance='INCOMPLETE'),native.owner)
         write(output/'response-enrollment.json',enrollment)
-        if not partial:model=LocalModel(limit=16)
         check('P01' if partial else 'C01',native.native_control['observation']['value']['status']==200)
+        if not partial:model=response_model()
         runs=[]
         for case,name,resource,delegated in (
                 ('P02' if partial else 'C02','service-a','customer_a',False),

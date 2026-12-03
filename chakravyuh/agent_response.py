@@ -224,6 +224,21 @@ class AgentBroker(Broker):
         self.clock.check(self.challenge, stamp+30_000_000_000)
         return stamp
 
+    def agent_public_keys(self):
+        """Current and signed incident-archived agent keys remain untrusted roles."""
+        with self.store.guard(), self.lock:
+            keys=set(self._roots()['agents'].values())
+            rows=self.db.execute('SELECT scope FROM agent_incident_scopes LIMIT 257').fetchall()
+            if len(rows)>256:
+                raise BrokerDenied('bounded agent-key history required')
+            for row in rows:
+                if len(row['scope'])>32768:
+                    raise BrokerDenied('bounded archived agent scope required')
+                scope=authentic(_decode(row['scope']),self.key.public_key(),domain=SCOPE_DOMAIN)
+                roots=self._roots(scope['registry'])
+                keys.update(roots['agents'].values())
+            return keys
+
     def _automatic(self, payload, event):
         return False
 
@@ -335,7 +350,7 @@ class AgentBroker(Broker):
             return super().execute(request_id)
 
     def reconcile(self, request_id):
-        with self.lock:
+        with self.store.guard(), self.lock:
             row = self.db.execute('SELECT * FROM requests WHERE id=?', (request_id,)).fetchone()
             if not row or row['state'] not in {'executing','executed','verified'}:
                 return self.get(request_id)

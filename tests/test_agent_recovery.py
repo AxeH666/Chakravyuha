@@ -163,5 +163,53 @@ class AgentRecoveryTests(unittest.TestCase):
         for name in ('token','csrf','dispatch_key'):
             self.assertNotIn(secret[name].encode(),public_material)
 
+    def assert_agent_control_aliases_refused(self,agent_key,label):
+        f=self.fixture
+        for role in ('issuer','broker','operator'):
+            directory=f.directory/(label+'-receiver-'+role);directory.mkdir(mode=0o700)
+            arguments=dict(key=self.issuer_key,broker_key=self.key.public_key(),operator_key=f.operator.public_key(),
+                store=f.store,registry=f.registry,restriction=f.broker)
+            arguments[{'issuer':'key','broker':'broker_key','operator':'operator_key'}[role]]=(
+                agent_key if role=='issuer' else agent_key.public_key())
+            with self.subTest(label=label,receiver_role=role),self.assertRaisesRegex(BrokerDenied,'agent key.*control key'):
+                recovery.RecoveryIssuer(directory,**arguments)
+            self.assertEqual([],list(directory.iterdir()))
+        for role in ('issuer','broker','verifier','operator'):
+            path=f.directory/(label+'-broker-'+role+'.sqlite')
+            arguments=dict(key=self.key,issuer_key=self.issuer_key.public_key(),operator_key=f.operator.public_key(),
+                verifier_key=f.verifier.public_key(),store=f.store,restriction=f.broker,transport=self.transport,verify_effect=self.proof)
+            arguments[{'issuer':'issuer_key','broker':'key','verifier':'verifier_key','operator':'operator_key'}[role]]=(
+                agent_key if role=='broker' else agent_key.public_key())
+            with self.subTest(label=label,broker_role=role),self.assertRaisesRegex(BrokerDenied,'agent key.*control key'):
+                recovery.RecoveryBroker(path,**arguments)
+            self.assertFalse(path.exists())
+
+    def test_current_a_and_b_cannot_sign_for_any_recovery_control_role(self):
+        self.assert_agent_control_aliases_refused(self.fixture.a,'current-a')
+        self.assert_agent_control_aliases_refused(self.fixture.b,'current-b')
+
+    def test_retired_incident_agent_key_remains_excluded_after_owner_rotation(self):
+        f=self.fixture;value=copy.deepcopy(f.envelope['value'])
+        key=Ed25519PrivateKey.generate()
+        root=dict(f.root,key=key.public_key().public_bytes_raw().hex(),family='a'*32,session='b'*32,
+                  task='c'*32,execution='e'*32,delegates=[])
+        del value['roots'][f.root['task']];value['roots'][root['task']]=root
+        value['agents'][root['agent']]=root['key']
+        with f.store.guard():f.store.replace(digest(f.envelope),signed(value,f.owner,domain=authority.ROOT_DOMAIN))
+        self.assertNotIn(f.root['key'],f.store.read()['value']['agents'].values())
+        self.assertIn(f.root['key'],f.broker.agent_public_keys())
+        self.assert_agent_control_aliases_refused(f.a,'archived-a')
+
+    def test_unverified_archived_agent_history_cannot_be_skipped_at_enrollment(self):
+        f=self.fixture;row=f.broker.db.execute('SELECT evidence,scope FROM agent_incident_scopes').fetchone()
+        envelope=json.loads(row['scope']);envelope['value']['registry']['value']['agents']['agent-a']='f'*64
+        f.broker.db.execute('UPDATE agent_incident_scopes SET scope=? WHERE evidence=?',(json.dumps(envelope),row['evidence']))
+        path=f.directory/'unverified-history.sqlite'
+        with self.assertRaises(ValueError):
+            recovery.RecoveryBroker(path,key=self.key,issuer_key=self.issuer_key.public_key(),
+                operator_key=f.operator.public_key(),verifier_key=f.verifier.public_key(),store=f.store,
+                restriction=f.broker,transport=self.transport,verify_effect=self.proof)
+        self.assertFalse(path.exists())
+
 
 if __name__=='__main__':unittest.main()

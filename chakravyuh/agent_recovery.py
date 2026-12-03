@@ -69,6 +69,8 @@ def control_binding(*,owner,issuer,broker,operator,verifier,restriction):
     for keys in roles.values():
         if keys & seen:raise BrokerDenied('different recovery control roles require distinct keys')
         seen.update(keys)
+    if seen & restriction.agent_public_keys():
+        raise BrokerDenied('a current or archived agent key cannot be a recovery control key')
     return {name:sorted(keys) for name,keys in roles.items()}
 
 
@@ -473,7 +475,7 @@ class RecoveryBroker(Broker):
             return self.reconcile(request_id)
 
     def reconcile(self,request_id):
-        with self.lock:
+        with self.store.guard(),self.lock:
             row=self.db.execute('SELECT * FROM requests WHERE id=?',(request_id,)).fetchone()
             if not row or row['state'] not in {'executing','executed','verified'}:return self.get(request_id)
             try:
