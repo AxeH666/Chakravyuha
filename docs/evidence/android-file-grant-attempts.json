@@ -29,11 +29,11 @@
       980540793
     ],
     "independent_passive_failure_after_seconds": 16.671,
-    "independent_passive_successful_checks": 332,
     "independent_passive_extra_wall_time_ms": 938,
     "exact_clock_setter": "UNKNOWN",
     "windows_time_status": "not synchronized",
-    "ubuntu_time_status": "NTPSynchronized=yes; insufficient to prove continuity"
+    "ubuntu_time_status": "NTPSynchronized=yes; insufficient to prove continuity",
+    "independent_passive_recorded_samples": 332
   },
   "review": {
     "reviewer": "separate Codex agent consolidation_pr_review",
@@ -95,6 +95,26 @@
     {
       "file": "passive-clock-20261203.jsonl",
       "sha256": "9d1724d45515c70d516ca61704255cdf033948415dbc0df2c2bf56d2cdb7ce6b"
+    },
+    {
+      "file": "host-time-resync-result.log",
+      "sha256": "2a9eaf04b3102f1012acbb1a5bb720d694a296df0948e6643c58afa2ab6d2872"
+    },
+    {
+      "file": "post-resync-clock-preflight.json",
+      "sha256": "8f9350729de83f0a36076fbf64e26df6d3e51dbade97b235cac42810b534edd1"
+    },
+    {
+      "file": "post-resync-clock-preflight.jsonl",
+      "sha256": "f2cbb607d4aa436d6a118d9f91322bed2ad270b4bdf8cbdc827d0e0a00583837"
+    },
+    {
+      "file": "usb-control-cleanup.json",
+      "sha256": "7cc3bee653daa8c2627bf628ba71e5992f4eb281ffd6c59e9c1d0bd12e2daab3"
+    },
+    {
+      "file": "usb-key-retirement.json",
+      "sha256": "10723265307c6f48518bc54abf0c935354571185f46f654356ba8700a45ee71f"
     }
   ],
   "reporting_finding": "Installed 1.6 incorrectly increments anonymous_denials for a named main-laptop denial. last_denied_client remains main-laptop. Source counter correction requires new reviewed APK/native validation; do not reinterpret the old counter.",
@@ -103,5 +123,54 @@
     "No latency, full-cycle, lifecycle, idle, managed-app or Stage 1 acceptance.",
     "No grant is manufactured from a run squeezed between clock changes.",
     "Owner-local evidence; independent off-host custody remains unqualified."
-  ]
+  ],
+  "single_owner_approved_resync": {
+    "command": "w32tm /resync /rediscover",
+    "attempts": 1,
+    "exit_code": 0,
+    "windows_status_after": "synchronized, leap indicator 0, stratum 5",
+    "configured_source_changed": false,
+    "passive_preflight": {
+      "result": "FAIL",
+      "requested_seconds": 300,
+      "elapsed_seconds": 18.474468768,
+      "wall_elapsed_seconds": 19.407918493,
+      "samples": 185,
+      "failure": {
+        "type": "BrokerDenied",
+        "detail": "clock continuity lost; fresh owner grant required"
+      },
+      "phone_calls": false,
+      "scope": "Passive DeadlineEpoch continuity after one owner-approved Windows resync; not native component qualification"
+    },
+    "successful_checks": 184,
+    "failed_checks": 1,
+    "further_repairs": "NOT AUTHORIZED; stopped after first continuity failure"
+  },
+  "client_transfer": {
+    "oppo_source_sha256": "caded5f9b90be2141e1637db718a2a95d1c1600bb9349cf6438817f7d9acf58e",
+    "recipient": "owner iPhone via existing LocalSend",
+    "recipient_received": "owner confirmed",
+    "client_execution": "NOT RUN",
+    "temporary_oppo_archive": "hash-checked and removed"
+  },
+  "cleanup": {
+    "authority_roles_stopped": true,
+    "compat_app_stopped": true,
+    "owned_adb_server_stopped": true,
+    "explicit_task_adb_private_key_retired": true,
+    "automatic_usb_debugging_disable": "REFUSED: shell lacks WRITE_SECURE_SETTINGS",
+    "usb_debugging_off": "owner confirmed",
+    "broader_trust_removal": "NOT QUALIFIED",
+    "native_management_qualification": false
+  },
+  "corrected_candidate": {
+    "runtime_source": "728f1558b607f92c084b745cc51cbab7dd883205",
+    "version": "1.6 (7)",
+    "apk_sha256": "ac00b3e190d9ae6659858c0df558958e62ef6a016d956d2214eadff45769ac2f",
+    "built": true,
+    "installed": false,
+    "delivered": false,
+    "qualification": "PENDING; no new installation consent requested while clock blocked"
+  }
 }
