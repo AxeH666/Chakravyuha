@@ -1,0 +1,89 @@
+{
+  "schema": "agent-framework-native-readiness-index-v1",
+  "kind": "UNSIGNED_RECONCILIATION_INDEX",
+  "date": "2026-12-03",
+  "owner_authority": "One existing Docker Desktop startup and one five-minute passive check; no restart, clock-setting change or phone interaction",
+  "engine": {
+    "state": "AVAILABLE_AFTER_APPROVED_STARTUP",
+    "version": "29.9.3",
+    "endpoint": "unix:///var/run/docker.sock"
+  },
+  "passive_clock": {
+    "result": "PASS",
+    "requested_seconds": 300,
+    "elapsed_seconds": 300.069332255,
+    "wall_elapsed_seconds": 300.069395723,
+    "samples": 2985,
+    "failure": null,
+    "phone_calls": false,
+    "application_calls": 0,
+    "model_calls": 0,
+    "clock_setting_changes": false
+  },
+  "passive_clock_scope": "One observed 300-second window only; not proof of a root-cause repair or Android qualification. Freshness expires after 600 seconds.",
+  "isolated_runtime": {
+    "state": "PASS_RUNTIME_ONLY",
+    "source": "31d0ecb4818430535d4a2cbe74a6aa25835bc1c7",
+    "framework_executions": 2,
+    "local_model_calls": 4,
+    "native_crm_operations": 0,
+    "worker_isolation": "native configuration checked",
+    "cleanup_errors": [],
+    "private_worker_key_files_removed": true,
+    "api_security_qualification": "NOT TESTED"
+  },
+  "native_twenty": {
+    "attempt": "twenty-native-qualification-01",
+    "state": "FAIL_STARTUP",
+    "source": "31d0ecb4818430535d4a2cbe74a6aa25835bc1c7",
+    "framework_executions": 0,
+    "framework_tool_calls": 0,
+    "local_model_calls": 0,
+    "reason": "Duplicate exclusive task.json creation in framework subclass after base configuration",
+    "native_positive_controls": "Fresh synthetic deployment prepared; two normal native Company reads and the same target key cross-read succeeded before ingress startup failed",
+    "ingress_cleanup": "complete",
+    "fixture_cleanup": {
+      "network": [],
+      "storage": [],
+      "workload": []
+    },
+    "correction": "b2ce18e: prepare framework context through one configuration hook before the single exclusive write",
+    "corrected_native_result": "NOT TESTED"
+  },
+  "stage_3": "INCOMPLETE",
+  "android_qualification": "UNCHANGED; original failures and mandatory gates retained",
+  "sources": {
+    "passive_clock": {
+      "path": ".local/consolidation-resume/agent-native-clock-preflight-20261203.json",
+      "sha256": "76d9274461a9ab2d6fc31e8aa13fd8f890847553b31a00214c8be1185ee80054"
+    },
+    "isolated_runtime": {
+      "path": ".local/agent-framework/native-runtime-after-approved-startup/result.json",
+      "sha256": "eb720dfb7d07d0dbff47ae55be69dcad74dfc8da56e0be82a147c1dd87de5e94"
+    },
+    "runtime_manifest": {
+      "path": ".local/agent-framework/native-runtime-after-approved-startup/manifest.json",
+      "sha256": "68157c86da67c237131e0663ba1b3a8151a5fd19b78f1a3a08c44dfd00b7ac0d"
+    },
+    "runtime_attempt": {
+      "path": ".local/agent-framework/native-runtime-after-approved-startup/attempts/664d2db42742409486d681d332df88b4.json",
+      "sha256": "e5d34229245c68b2268193662ebd33a31ec559176b3f83cac538281884375aa7"
+    },
+    "twenty_startup_failure": {
+      "path": ".local/consolidation-resume/agent-twenty-native-01-disposition.json",
+      "sha256": "09070978aa437ffd1dcca7d0964528e06ee60b0fbb420e3d0b67e000b2e0a6aa"
+    },
+    "first_native_attempt": {
+      "path": ".local/agent-framework/twenty-native-qualification-01/evidence/attempts/bf79ba16270942fcb99e3ea76dd6dfdb.json",
+      "sha256": "bc622777ee4f05d28d0e75e27cd0752219d32d0da3ed0b9741a1e78bd2dda039"
+    },
+    "first_fixture_cleanup": {
+      "path": ".local/agent-framework/twenty-native-qualification-01/fixture-cleanup.json",
+      "sha256": "2983da488f9da587fd0831f1c4f2dd11bf5726cd8963a45e3d1ce7ba67bf2d4a"
+    },
+    "helper_restoration": {
+      "path": ".local/agent-framework/helper-restoration/receipt.json",
+      "sha256": "1641fff32d97363940c0d14cd2c4b9451f38e6a93c7f5273f42f4b038c590da9"
+    }
+  }
+}

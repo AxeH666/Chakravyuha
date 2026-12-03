@@ -70,6 +70,7 @@ def qualify(directory,*,host_only=False):
                 '--entrypoint','python',IMAGE,'-c','import time; time.sleep(600)')
             containers.append(cid);creation_unknown=False;attempt.update(containers=containers)
             info=runtime_owned(directory,cid,instance)
+            write(directory/(actor+'-native.json'),info)
             require(info['Image']==IMAGE and info['State']['Running'] and info['HostConfig']['NetworkMode']=='none'
                 and info['HostConfig']['ReadonlyRootfs'] and not info['HostConfig']['Privileged']
                 and info['HostConfig']['CapDrop']==['ALL']
