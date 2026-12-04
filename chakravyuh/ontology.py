@@ -170,18 +170,20 @@ def agent_snapshot(identity, reporter, report):
     for envelope in reporter.verifier.registrations.values():
         reference = digest(envelope)
         for grant in envelope["value"]["roots"].values():
-            agent = snapshot.node("agent", grant["agent"])
-            task = snapshot.node("task", grant["task"])
+            agent = snapshot.node("agent", grant["key"])
+            task = snapshot.node("task", (grant["task"], grant["execution"]))
             target = snapshot.node("resource", grant["resource"])
             snapshot.relate(agent, "part_of", snapshot.system, reference)
-            snapshot.relate(task, "part_of", agent, reference)
+            snapshot.relate(task, "part_of", agent, reference,
+                            valid_from_ns=grant["issued_ns"],
+                            valid_until_ns=grant["expires_ns"])
             snapshot.relate(task, "authorized_for", target, reference,
                             valid_from_ns=grant["issued_ns"],
                             valid_until_ns=grant["expires_ns"], operation="read")
     for row in value["requests"]:
         if row["native_attribution"] != "VERIFIED_NATIVE" or row["status"] != 200:
             continue
-        task = snapshot.node("task", row["task"])
+        task = snapshot.node("task", (row["task"], row["execution"]))
         target = snapshot.node("resource", row["resource"])
         snapshot.relate(task, "invokes_tool", tool, row["native_receipt_sha256"],
                         provenance="observed", observed_ns=row["observed_ns"])

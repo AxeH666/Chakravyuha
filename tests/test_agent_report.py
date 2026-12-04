@@ -79,6 +79,24 @@ class Fixture:
 
 
 class AgentReportTests(Fixture,unittest.TestCase):
+    def test_projection_keeps_distinct_runs_when_signed_task_id_is_reused(self):
+        from chakravyuh.ontology import agent_snapshot
+
+        roots = copy.deepcopy(self.registration['value'])
+        reassigned = dict(self.b, task=self.a['task'], execution='e' * 32)
+        roots['roots'][self.a['task']] = reassigned
+        self.args['registrations'].append(signed(roots,self.keys['owner'],domain=tasks.ROOT_DOMAIN))
+        verifier,report,_=self.build()
+        reporter=reports.Reporter(verifier,self.snapshots,self.keys['report'])
+        snapshot=agent_snapshot(('a'*64,verifier.system_id),reporter,report)
+        observed=next(fact.subject for fact in snapshot.facts if fact.predicate=='invokes_tool')
+        by_task={fact.subject:fact.object for fact in snapshot.facts
+                 if fact.predicate=='part_of' and snapshot.nodes[fact.subject]['kind']=='task'}
+        original=snapshot.node('task',(self.a['task'],self.a['execution']))
+        replacement=snapshot.node('task',(reassigned['task'],reassigned['execution']))
+        self.assertEqual(observed,original)
+        self.assertNotEqual(by_task[original],by_task[replacement])
+
     def test_original_signatures_and_effect_joins_roundtrip_without_native_call(self):
         verifier,report,tails=self.build();result=verifier.verify_download(report,tails)
         self.assertEqual(result['integrity'],'VERIFIED');counts=result['agent']['counts']
