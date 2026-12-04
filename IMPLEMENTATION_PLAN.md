@@ -4544,3 +4544,7 @@ The candidate and release manifests now use their recorded roots, `914f76d` and 
 ## 4 December 2026 · Stage 4.1 entry foundations
 
 The owner-authorized Stage 4.1 progression disposition and the pre-Stage 4 assessment are recorded in [Stage 4 entry foundations](docs/adapters/STAGE4_ENTRY_FOUNDATIONS.md). PRs #202 and #203 independently passed and merged; the inherited #200 assessment independently passed within the historical report scope. Keep all outstanding mandatory results and Stage 4.1 design approval requirements.
+
+## 4 December 2026 · Stage 4 design approval and system inventory
+
+The owner approved proceeding with the design reviewed in PR #205. The reviewed SQLite direction and the Stage 4 bounds now govern this implementation. The first 4.2 slice adds an authenticated inventory read with independent owner/system grants and separate historical and current registration status. Docker active enrollment uses the original signed registry on each read. Existing pinned software and agent captures provide historical entries. No registration, approval or writer capability is exposed. The Stage 4 Q-01/Q-02 denominators still require object/relationship projections and native qualification. Four live feeds remain part of 4.3.

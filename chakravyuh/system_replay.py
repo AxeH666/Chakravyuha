@@ -21,6 +21,7 @@ from chakravyuh import runtime
 from chakravyuh.adapters.report import AdapterVerifier, AdapterView
 from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import canonical, digest
+from chakravyuh.inventory import Inventory, historical
 from chakravyuh.operator_api import Account, Incident, OperatorAPI
 
 
@@ -106,14 +107,18 @@ def present(
     windows_desktop=False,
 ):
     token = secrets.token_hex(32)
+    sources = [historical(item.report, kind="docker") for item in incidents
+               if isinstance(item.report, SystemCapture)]
     account = Account('historical-viewer', hashlib.sha256(token.encode()).hexdigest(), 'viewer',
-                      frozenset(item.id for item in incidents), time.time_ns() + 3_600_000_000_000)
+                      frozenset(item.id for item in incidents), time.time_ns() + 3_600_000_000_000,
+                      system_grants=frozenset(source.identity for source in sources))
     pki = browser_pki(directory)
     cert = x509.load_pem_x509_certificate((pki / 'server.crt').read_bytes())
     spki = cert.public_key().public_bytes(serialization.Encoding.DER,
                                           serialization.PublicFormat.SubjectPublicKeyInfo)
     pin = base64.b64encode(hashlib.sha256(spki).digest()).decode()
     api = OperatorAPI(directory, accounts=[account], incidents=incidents, dashboard=True,
+                      inventory=Inventory(sources),
                       audit_key=Ed25519PrivateKey.generate(), certificate=str(pki / 'server.crt'),
                       private_key=str(pki / 'server.key'))
     api.start()

@@ -21,6 +21,7 @@ from chakravyuh import backup_store as files
 from chakravyuh.drona import decode
 from chakravyuh.evidence import canonical
 from chakravyuh.incident_report import html_report, digest
+from chakravyuh.inventory import Inventory
 from chakravyuh.response_broker import BrokerDenied, identifier
 from runtime.transport import TLSServer
 
@@ -38,6 +39,7 @@ class Account:
     role: str
     incidents: frozenset
     expires_ns: int
+    system_grants: frozenset = frozenset()
 
 
 @dataclass(frozen=True)
@@ -79,9 +81,11 @@ def validate_incidents(incidents):
 
 
 class OperatorAPI:
-    def __init__(self, directory, *, accounts, incidents, audit_key, certificate, private_key, port=0, dashboard=False):
+    def __init__(self, directory, *, accounts, incidents, audit_key, certificate, private_key, port=0, dashboard=False, inventory=None):
         self.directory = files.private(Path(directory).absolute(), directory=True)
         self.accounts = tuple(accounts); self.incidents = validate_incidents(incidents)
+        self.inventory = Inventory() if inventory is None else inventory
+        if not isinstance(self.inventory, Inventory): raise ValueError("inventory source registry")
         self.assets = {}
         if dashboard:
             root = Path(__file__).resolve().parents[1] / 'web'
@@ -96,6 +100,7 @@ class OperatorAPI:
             if (not re.fullmatch('[a-zA-Z0-9_.-]{1,64}', a.name) or not identifier(a.token_sha256,64)
                     or a.token_sha256 in seen or a.role not in {'viewer','operator'}
                     or not isinstance(a.incidents,frozenset) or not a.incidents <= self.incidents.keys()
+                    or not self.inventory.permits(a.system_grants)
                     or type(a.expires_ns) is not int): raise ValueError("account registry")
             seen.add(a.token_sha256)
         self.key = audit_key; self.lock = threading.RLock(); self.mutation = threading.Lock()
@@ -135,7 +140,8 @@ class OperatorAPI:
                         if not length.isdecimal() or not 0 < int(length) <= 16384: raise APIError(400,'body bound')
                         body = decode(self.rfile.read(int(length)),16384)
                     elif self.headers.get('Content-Length') not in (None,'0'): raise APIError(400,'unexpected body')
-                    if self.command=='GET' or account.role=='operator': self.server.extend_export(self.connection)
+                    if self.path != '/api/inventory' and (self.command=='GET' or account.role=='operator'):
+                        self.server.extend_export(self.connection)
                     status, value, content_type = api.dispatch(account,self.command,self.path,body)
                 except APIError as error:
                     status,value,content_type=error.status,{'state':'unknown' if error.status==503 else 'denied','reason':error.reason},'application/json'
@@ -205,6 +211,8 @@ class OperatorAPI:
         return report
 
     def dispatch(self,account,method,path,body):
+        if method == 'GET' and path == '/api/inventory':
+            return 200, self.inventory.describe(account.system_grants), 'application/json'
         if method == 'GET' and path == '/api/systems':
             systems = {}
             for incident_id in sorted(account.incidents):
