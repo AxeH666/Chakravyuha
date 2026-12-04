@@ -7,6 +7,7 @@ from dataclasses import dataclass
 import hashlib
 import re
 import sqlite3
+import time
 from typing import Callable
 
 from chakravyuh.adapters import registry
@@ -16,6 +17,14 @@ from chakravyuh.incident_report import ReportDenied
 
 
 MAX_SYSTEMS = 64
+READ_SECONDS = 1.75
+
+
+def remaining(deadline):
+    seconds = deadline - time.monotonic()
+    if seconds <= 0:
+        raise TimeoutError("inventory deadline")
+    return seconds
 
 
 @dataclass(frozen=True)
@@ -25,19 +34,20 @@ class System:
     label: str
     kind: str
     mode: str
-    binding: Callable[[], str]
+    binding: Callable[[float], str]
 
     @property
     def identity(self):
         return self.owner, self.id
 
-    def describe(self):
+    def describe(self, deadline):
         try:
-            binding = self.binding()
+            binding = self.binding(deadline)
             if not registry.identifier(binding, 64):
                 raise ValueError("inventory source binding")
         except (OSError, RouterFailure, ReportDenied, ValueError, sqlite3.Error):
             binding = None
+        remaining(deadline)
         if binding is None:
             enrollment = "unknown"
         elif self.mode == "historical":
@@ -60,8 +70,14 @@ def registered_docker(control, system_id, label):
     if not isinstance(control, registry.Registry):
         raise TypeError("Docker registry required")
     owner = hashlib.sha256(control.owner_public.public_bytes_raw()).hexdigest()
-    return System(owner, system_id, label, "docker", "registered",
-                  lambda: digest(control.current(system_id)))
+
+    def binding(deadline):
+        envelope = registry.read_current(control.path, control.owner_public,
+                                        system_id, verify=control.verify,
+                                        timeout=remaining(deadline))
+        return digest(envelope)
+
+    return System(owner, system_id, label, "docker", "registered", binding)
 
 
 def historical(report, *, kind):
@@ -69,7 +85,7 @@ def historical(report, *, kind):
     owner = hashlib.sha256(report.system_owner).hexdigest()
     binding = digest(report())
     return System(owner, report.system_id, report.system_label, kind, "historical",
-                  lambda: binding)
+                  lambda _: binding)
 
 
 class Inventory:
@@ -93,7 +109,8 @@ class Inventory:
     def describe(self, grants):
         if not self.permits(grants):
             raise ValueError("invalid inventory grant")
+        deadline = time.monotonic() + READ_SECONDS
         return {
             "schema": "system-inventory-v1",
-            "systems": [self._systems[identity].describe() for identity in sorted(grants)],
+            "systems": [self._systems[identity].describe(deadline) for identity in sorted(grants)],
         }

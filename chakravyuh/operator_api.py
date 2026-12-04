@@ -140,7 +140,8 @@ class OperatorAPI:
                         if not length.isdecimal() or not 0 < int(length) <= 16384: raise APIError(400,'body bound')
                         body = decode(self.rfile.read(int(length)),16384)
                     elif self.headers.get('Content-Length') not in (None,'0'): raise APIError(400,'unexpected body')
-                    if self.command=='GET' or account.role=='operator': self.server.extend_export(self.connection)
+                    if self.path != '/api/inventory' and (self.command=='GET' or account.role=='operator'):
+                        self.server.extend_export(self.connection)
                     status, value, content_type = api.dispatch(account,self.command,self.path,body)
                 except APIError as error:
                     status,value,content_type=error.status,{'state':'unknown' if error.status==503 else 'denied','reason':error.reason},'application/json'

@@ -204,13 +204,15 @@ def _active(db, owner_public, system, verify):
     return envelope
 
 
-def read_current(path, owner_public, system, *, verify=verified):
+def read_current(path, owner_public, system, *, verify=verified, timeout=2):
     """Read-only helper view. Retirement/revision changes are checked each call."""
     path = Path(path).absolute()
     _private(path)
+    if path.stat().st_size > 32 * 1024 * 1024:
+        raise RegistrationDenied('registry capacity')
     if not identifier(system):
         raise RegistrationDenied('system identity')
-    db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=2)
+    db = sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=timeout)
     try:
         return _active(db, owner_public, system, verify)
     finally:

@@ -4,6 +4,7 @@ import hashlib
 import http.client
 import json
 from pathlib import Path
+import sqlite3
 import ssl
 import tempfile
 import time
@@ -56,6 +57,20 @@ class InventoryTests(unittest.TestCase):
         row, = inventory.describe(frozenset({self.source_a.identity}))["systems"]
         self.assertEqual(row["enrollment"], "unknown")
         self.assertIsNone(row["binding_sha256"])
+
+    def test_busy_registry_cannot_spend_multiple_read_budgets(self):
+        inventory = Inventory([self.source_a, self.source_b])
+        first = min(self.a, self.b, key=lambda source: hashlib.sha256(
+            source.owner_public.public_bytes_raw()).hexdigest())
+        lock = sqlite3.connect(first.path)
+        try:
+            lock.execute("BEGIN EXCLUSIVE")
+            started = time.monotonic()
+            with self.assertRaises(TimeoutError):
+                inventory.describe(frozenset({self.source_a.identity, self.source_b.identity}))
+            self.assertLess(time.monotonic() - started, 2.1)
+        finally:
+            lock.close()
 
     def test_tls_inventory_grant_does_not_need_incident_or_fall_through(self):
         pki = browser_pki(self.root)

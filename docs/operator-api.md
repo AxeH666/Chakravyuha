@@ -110,3 +110,8 @@ viewer publish historical inventory with unknown current protection. The
 agent viewer's `--inventory-only` mode grants the inventory without registering
 an incident. The current UI is focused on incident views. The inventory API is
 available through its existing authenticated TLS service.
+
+An inventory read shares one 1.75-second lookup budget across its granted
+sources. A busy SQLite registry waits at most the remaining budget. Inventory
+reads use the ordinary TLS request timeout, and an exhausted lookup budget
+returns unavailable.
