@@ -2,6 +2,22 @@
 
 The [30 November roadmap amendment](../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) supersedes the sequence recorded in the earlier sweep below. Implementation evidence remains dated to its tested revision.
 
+## Reconciliation on 4 December 2026
+
+The current documentation sweep is PR #201, based on merged PR #200 at `1f089c03c90a40c92bc42b7528e2821807634f64`. This section supersedes the current-status wording of the dated sweeps below. The [six-stage register](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) remains authoritative; the [1 December component reconciliation](product-consolidation-execution-plan-2026-12-01.md) remains the approved planning snapshot.
+
+| Area | Current verified scope and remaining work |
+|---|---|
+| Android | Named iPhone denial checkpoint passed with independently checked client evidence; grants, broker revocation/recovery, physical cohorts/lifecycle and native management remain open under CPP-01. Earlier clock failures remain retained. Subsequent finite host/container continuity passes do not qualify new phone behavior. |
+| Software | PR #194 reverified scoped Twenty/Paperless effects on equivalent historical inputs. Fresh-host onboarding, wider read-path coverage, confidentiality failures, performance thresholds and custody remain open. |
+| Genuine agents | PR #198 qualified bounded protected-API task authority. PR #199 independently verified bounded restriction/recovery and partial-publication UNKNOWN. The original genuine Twenty external-note scenario remains failed; deterministic Twenty worker results are a separate scope. |
+| Reporting and fault qualification | PR #200 merged under the owner's bounded non-independent review exception. The primary repeat passed 30 checks/25 business responses, seven framework runs/14 local-model calls, 17 reporting checks and 16 browser views. The separate fault fixture failed at F05: six attempted, five verified, one failed and fourteen unexecuted. The combined required 50-check/45-response cohort is incomplete. |
+| Full suite | OpenCode ran 1,448 tests: six failures and seventeen skips. The same six failed on pre-PR #200 main `e3ac387`. Historical source-pin/source-root failures remain open; no fixture was silently re-pinned and no assertion was weakened. Candidate/release historical-root diagnostics do not turn the current full suite green. |
+| Reviewer attribution | Read-only OpenCode message records identify DeepSeek/OpenRouter when the PR #200 source and final-head notes were written, and Ergo/OpenRouter when the later consistency sweep ran. The sweep's correction projecting Ergo backward onto those reviews was incorrect. A new addendum preserves the old correction and original notes; both PR #200 reviews remain non-independent. These are recorded routing identities, not independent provider attestations. |
+| Checkpoint and owner inputs | Stage 3 remains incomplete and Stage 4 implementation has not begun. Finish or explicitly disposition the remaining Stage 3 gates, then perform the owner's operating-model checkpoint. The received `BlackKrait_ChakraVyuh_Product_Decision_Record_v0.2.md` calls itself a proposed baseline, not an approved implementation specification. It and the owner's roadmap draft remain unchanged and untracked; receipt does not authorize adoption or Stage 4 implementation. |
+
+The [machine-readable sweep](evidence/consistency-sweep-2026-12-04.json) retains original measurements and the follow-up's verification scope. The [native index](evidence/agent-reporting-native.json) distinguishes protocol targets from actual attempts and retains F05. Current navigation, the public overview and status banners now reflect these results. Historical verdicts, signed evidence, original protocols and locked requirements remain unchanged. No native fixture, model/provider call, phone action, installation or Stage 4 work ran during this follow-up.
+
 ## Reconciliation on 30 November 2026
 
 The implementation baseline is merged PR #177, `be8b68f4fb7e53d993a5dcfa252415e973283acc`. This sweep updates current guidance and distinguishes the revision that produced each observation. The [six-stage progress table](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) owns stage status, evidence, remaining requirements and next actions.
