@@ -1,0 +1,1427 @@
+{
+  "schema": "stage4-local-storage-experiment-v1",
+  "baseline_commit": "9df51f67fe307588091d2da48ed881118fe640b4",
+  "scope": "Synthetic read projection, isolated single-process engine runs on WSL2. No native control, customer performance, custody or product qualification.",
+  "environment": {
+    "platform": "Linux",
+    "kernel": "6.6.87.2-microsoft-standard-WSL2",
+    "python": "3.12.3",
+    "sqlite": "3.45.1",
+    "graph": "Ladybug 0.23.1, one execution thread, 64 MiB buffer budget, 1 s query timeout"
+  },
+  "source_hashes": {
+    "graph_adapter.py": "53a06f603fd52cb027f2c39ecb643837822603de497afac9f3d059d4c270d811",
+    "ladybug-requirement.txt": "7b843d867078cdc58d7b00cc7b71ca39e5ae00c87e6466867e15b09e72329022",
+    "networkx_adapter.py": "d52bb48c96f380e520578fb26bd273a624b0df3c24d79566f4da4a7a9e88a29c",
+    "protocol.md": "b6eca275ac2275a90d2abfabe77c84a0e3f39f128c8e6c7469836f55637a3d60",
+    "storage_experiment.py": "4b0f1663b3798d12d1c0712da9842e37492a6f89ccb0e30b589f5d9d8f86a5ef"
+  },
+  "normalized_input_sha256": {
+    "1": "c8d83016ce5e610fcb669dfeafe3846804600f74d9be947698a9472ac5917a85",
+    "100": "1d3c986f003e28bf39328ff67c63dd431f27a3ba58e37e33095f0f34a69ae90f",
+    "1000": "687267e496d78d1568faead7de49fec6ea34b0b2e1c39c5576bf348f337acbdf"
+  },
+  "runs": [
+    {
+      "method": "fixed",
+      "sites_per_owner": 1,
+      "rows": 20,
+      "input_sha256": "c8d83016ce5e610fcb669dfeafe3846804600f74d9be947698a9472ac5917a85",
+      "oracle_cases": 16,
+      "load_ms": 18.757672,
+      "copy_reopen_ms": 1.319815,
+      "persisted_bytes": 16384,
+      "export_ms": 0.084633,
+      "logical_migration_ms": 15.625382,
+      "warm_query_cpu_ms": 66.921556,
+      "peak_rss_kib": 20376,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.128171,
+          "p95_ms": 0.185851,
+          "max_ms": 0.341544,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.188509
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.168223
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.174881
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.148172
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.12330050000000001,
+          "p95_ms": 0.203092,
+          "max_ms": 0.433363,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.224079
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.198883
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.263026
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.136905
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.12329,
+          "p95_ms": 0.206545,
+          "max_ms": 0.518863,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.206545
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.233804
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.252399
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.148899
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "fixed",
+      "sites_per_owner": 100,
+      "rows": 2000,
+      "input_sha256": "1d3c986f003e28bf39328ff67c63dd431f27a3ba58e37e33095f0f34a69ae90f",
+      "oracle_cases": 1600,
+      "load_ms": 19.907515,
+      "copy_reopen_ms": 1.390811,
+      "persisted_bytes": 278528,
+      "export_ms": 3.212278,
+      "logical_migration_ms": 25.80564,
+      "warm_query_cpu_ms": 71.287531,
+      "peak_rss_kib": 23112,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.13059300000000001,
+          "p95_ms": 0.196646,
+          "max_ms": 0.443123,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.239136
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.156674
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.16408
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.149607
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.1311615,
+          "p95_ms": 0.220197,
+          "max_ms": 0.363878,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.239559
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.2096
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.19704
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.17099
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.128938,
+          "p95_ms": 0.229332,
+          "max_ms": 0.588866,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.246572
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.235874
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.152399
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.197647
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "fixed",
+      "sites_per_owner": 1000,
+      "rows": 20000,
+      "input_sha256": "687267e496d78d1568faead7de49fec6ea34b0b2e1c39c5576bf348f337acbdf",
+      "oracle_cases": 16000,
+      "load_ms": 74.643022,
+      "copy_reopen_ms": 2.223352,
+      "persisted_bytes": 2686976,
+      "export_ms": 34.025351,
+      "logical_migration_ms": 81.020604,
+      "warm_query_cpu_ms": 14.580801,
+      "peak_rss_kib": 46208,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.022956999999999998,
+          "p95_ms": 0.034831,
+          "max_ms": 0.16245,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.035829
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.033132
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.033995
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.030588
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.022881,
+          "p95_ms": 0.042453,
+          "max_ms": 0.24821,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.050458
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.025071
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.02729
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.045575
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.022940500000000003,
+          "p95_ms": 0.036364,
+          "max_ms": 0.138276,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.036364
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.030118
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.02787
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.06827
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "graph",
+      "sites_per_owner": 1,
+      "rows": 20,
+      "input_sha256": "c8d83016ce5e610fcb669dfeafe3846804600f74d9be947698a9472ac5917a85",
+      "oracle_cases": 16,
+      "load_ms": 78.96095,
+      "copy_reopen_ms": 21.740896,
+      "persisted_bytes": 471040,
+      "export_ms": 3.061446,
+      "logical_migration_ms": 86.586137,
+      "warm_query_cpu_ms": 1202.258003,
+      "peak_rss_kib": 113540,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 2.240525,
+          "p95_ms": 3.068508,
+          "max_ms": 4.619262,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 2.856893
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 3.538961
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 3.707483
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 3.068508
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 2.275048,
+          "p95_ms": 2.971641,
+          "max_ms": 4.373649,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 3.012119
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 2.8662
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 2.971641
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 2.86008
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 2.3598809999999997,
+          "p95_ms": 3.044556,
+          "max_ms": 3.85715,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 2.985402
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 3.197585
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 2.763054
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 2.901104
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "graph",
+      "sites_per_owner": 100,
+      "rows": 2000,
+      "input_sha256": "1d3c986f003e28bf39328ff67c63dd431f27a3ba58e37e33095f0f34a69ae90f",
+      "oracle_cases": 1600,
+      "load_ms": 122.64759,
+      "copy_reopen_ms": 24.172469,
+      "persisted_bytes": 3055616,
+      "export_ms": 9.03082,
+      "logical_migration_ms": 129.051833,
+      "warm_query_cpu_ms": 1253.657342,
+      "peak_rss_kib": 120780,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 2.4754135,
+          "p95_ms": 3.061638,
+          "max_ms": 5.478724,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 3.061638
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 3.392828
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 2.92271
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 2.953115
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 2.3382335000000003,
+          "p95_ms": 3.165501,
+          "max_ms": 4.375112,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 3.165501
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 3.467135
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 2.845173
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 4.153328
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 2.390349,
+          "p95_ms": 3.400934,
+          "max_ms": 4.4627,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 3.328439
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 3.223947
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 3.55909
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 3.825888
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "graph",
+      "sites_per_owner": 1000,
+      "rows": 20000,
+      "input_sha256": "687267e496d78d1568faead7de49fec6ea34b0b2e1c39c5576bf348f337acbdf",
+      "oracle_cases": 16000,
+      "load_ms": 348.505089,
+      "copy_reopen_ms": 26.895346,
+      "persisted_bytes": 7049216,
+      "export_ms": 63.840031,
+      "logical_migration_ms": 349.248819,
+      "warm_query_cpu_ms": 1206.517013,
+      "peak_rss_kib": 156380,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 2.317036,
+          "p95_ms": 2.932732,
+          "max_ms": 3.382557,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 2.932732
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 2.854848
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 3.107091
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 2.740967
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 2.361371,
+          "p95_ms": 3.145646,
+          "max_ms": 4.831615,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 3.145646
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 3.157501
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 3.242934
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 2.874757
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 2.3218949999999996,
+          "p95_ms": 2.941785,
+          "max_ms": 4.000646,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 2.777304
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 3.106673
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 3.033652
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 2.879832
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "recursive",
+      "sites_per_owner": 1,
+      "rows": 20,
+      "input_sha256": "c8d83016ce5e610fcb669dfeafe3846804600f74d9be947698a9472ac5917a85",
+      "oracle_cases": 16,
+      "load_ms": 15.403688,
+      "copy_reopen_ms": 0.934722,
+      "persisted_bytes": 16384,
+      "export_ms": 0.087767,
+      "logical_migration_ms": 16.999073,
+      "warm_query_cpu_ms": 23.6864,
+      "peak_rss_kib": 20096,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.038891999999999996,
+          "p95_ms": 0.052299,
+          "max_ms": 0.102948,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.055661
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.043916
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.049735
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.042909
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.038901000000000005,
+          "p95_ms": 0.059598,
+          "max_ms": 0.352719,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.055167
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.049624
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.05716
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.059863
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.039455000000000004,
+          "p95_ms": 0.051806,
+          "max_ms": 0.15361,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.055442
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.063707
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.044241
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.044128
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "recursive",
+      "sites_per_owner": 100,
+      "rows": 2000,
+      "input_sha256": "1d3c986f003e28bf39328ff67c63dd431f27a3ba58e37e33095f0f34a69ae90f",
+      "oracle_cases": 1600,
+      "load_ms": 20.419822,
+      "copy_reopen_ms": 3.062644,
+      "persisted_bytes": 278528,
+      "export_ms": 3.231711,
+      "logical_migration_ms": 25.393817,
+      "warm_query_cpu_ms": 120.485006,
+      "peak_rss_kib": 22856,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.123443,
+          "p95_ms": 0.669626,
+          "max_ms": 0.998707,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.709102
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.224821
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.178264
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.155705
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.1229345,
+          "p95_ms": 0.64342,
+          "max_ms": 0.921355,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.655102
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.385471
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.165252
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.184588
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.1214625,
+          "p95_ms": 0.609152,
+          "max_ms": 0.882913,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.617288
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.227863
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.154714
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.139035
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "recursive",
+      "sites_per_owner": 1000,
+      "rows": 20000,
+      "input_sha256": "687267e496d78d1568faead7de49fec6ea34b0b2e1c39c5576bf348f337acbdf",
+      "oracle_cases": 16000,
+      "load_ms": 83.242295,
+      "copy_reopen_ms": 14.530432,
+      "persisted_bytes": 2686976,
+      "export_ms": 33.063199,
+      "logical_migration_ms": 84.670588,
+      "warm_query_cpu_ms": 1122.776687,
+      "peak_rss_kib": 45940,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 1.160155,
+          "p95_ms": 6.210424,
+          "max_ms": 6.762458,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 6.372875
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 2.569554
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 1.333981
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 1.2935
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 1.1464885,
+          "p95_ms": 6.242286,
+          "max_ms": 7.173629,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 6.395692
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 2.243652
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 1.322899
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 1.343531
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 1.1353965000000001,
+          "p95_ms": 6.039678,
+          "max_ms": 10.988393,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 6.189763
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 2.146362
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 1.559742
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 1.32674
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    }
+  ],
+  "sqlite_frontier_first_sensitivity": [
+    {
+      "method": "recursive",
+      "sites_per_owner": 1,
+      "rows": 20,
+      "input_sha256": "c8d83016ce5e610fcb669dfeafe3846804600f74d9be947698a9472ac5917a85",
+      "oracle_cases": 16,
+      "load_ms": 16.032864,
+      "copy_reopen_ms": 0.81417,
+      "persisted_bytes": 16384,
+      "export_ms": 0.090281,
+      "logical_migration_ms": 17.34965,
+      "warm_query_cpu_ms": 34.99916,
+      "peak_rss_kib": 20096,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.0663395,
+          "p95_ms": 0.091492,
+          "max_ms": 0.256023,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.092513
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.077761
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.086534
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.080265
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.067494,
+          "p95_ms": 0.090354,
+          "max_ms": 0.180554,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.087808
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.076158
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.099727
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.090381
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.0670605,
+          "p95_ms": 0.107516,
+          "max_ms": 0.401337,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.086788
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.156297
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.114289
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.088451
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "recursive",
+      "sites_per_owner": 100,
+      "rows": 2000,
+      "input_sha256": "1d3c986f003e28bf39328ff67c63dd431f27a3ba58e37e33095f0f34a69ae90f",
+      "oracle_cases": 1600,
+      "load_ms": 20.794806,
+      "copy_reopen_ms": 1.054031,
+      "persisted_bytes": 278528,
+      "export_ms": 3.354712,
+      "logical_migration_ms": 22.308407,
+      "warm_query_cpu_ms": 35.468732,
+      "peak_rss_kib": 22848,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.067084,
+          "p95_ms": 0.082565,
+          "max_ms": 0.214834,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.082565
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.083776
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.07743
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.080676
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.06883900000000001,
+          "p95_ms": 0.089148,
+          "max_ms": 0.15841,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.088991
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.090015
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.102586
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.078266
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.0708105,
+          "p95_ms": 0.103425,
+          "max_ms": 0.194165,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.103425
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.166526
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.092257
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.113032
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "recursive",
+      "sites_per_owner": 1000,
+      "rows": 20000,
+      "input_sha256": "687267e496d78d1568faead7de49fec6ea34b0b2e1c39c5576bf348f337acbdf",
+      "oracle_cases": 16000,
+      "load_ms": 79.651527,
+      "copy_reopen_ms": 2.189533,
+      "persisted_bytes": 2686976,
+      "export_ms": 33.550581,
+      "logical_migration_ms": 75.859574,
+      "warm_query_cpu_ms": 10.794428,
+      "peak_rss_kib": 45928,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.016864999999999998,
+          "p95_ms": 0.030347,
+          "max_ms": 0.190358,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.029401
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.030347
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.077995
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.026412
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.016163999999999998,
+          "p95_ms": 0.023722,
+          "max_ms": 0.037115,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.02424
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.018281
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.018853
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.020627
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.0165835,
+          "p95_ms": 0.030151,
+          "max_ms": 0.226387,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.032093
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.023178
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.022817
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.022193
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    }
+  ],
+  "sqlite_frontier_first_source_sha256": "e61414a299f9060bcfd0906ab2afdce09d850fbc0b63ca6721def79923b8e076",
+  "preliminary_networkx_snapshots": [
+    {
+      "method": "graph",
+      "sites_per_owner": 1,
+      "rows": 20,
+      "input_sha256": "c8d83016ce5e610fcb669dfeafe3846804600f74d9be947698a9472ac5917a85",
+      "oracle_cases": 16,
+      "load_ms": 0.739306,
+      "copy_reopen_ms": 1.903537,
+      "persisted_bytes": 3556,
+      "warm_query_cpu_ms": 4.360865,
+      "peak_rss_kib": 39688,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.0068665,
+          "p95_ms": 0.011568,
+          "max_ms": 0.027915,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.011631
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.008633
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.008258
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.007197
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.0071195,
+          "p95_ms": 0.012721,
+          "max_ms": 0.091495,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.012765
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.009541
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.00845
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.035996
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.0069619999999999994,
+          "p95_ms": 0.01161,
+          "max_ms": 0.090303,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.011616
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.008546
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.00888
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.007286
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "graph",
+      "sites_per_owner": 100,
+      "rows": 2000,
+      "input_sha256": "1d3c986f003e28bf39328ff67c63dd431f27a3ba58e37e33095f0f34a69ae90f",
+      "oracle_cases": 1600,
+      "load_ms": 10.62255,
+      "copy_reopen_ms": 13.055006,
+      "persisted_bytes": 356626,
+      "warm_query_cpu_ms": 4.663918,
+      "peak_rss_kib": 45452,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.007579,
+          "p95_ms": 0.012099,
+          "max_ms": 0.013842,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.012311
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.009469
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.008691
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.010007
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.0075595,
+          "p95_ms": 0.012681,
+          "max_ms": 0.081157,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.012681
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.012864
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.017718
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.008761
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.007758,
+          "p95_ms": 0.012794,
+          "max_ms": 0.091858,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.013623
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.009531
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.012794
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.008377
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    },
+    {
+      "method": "graph",
+      "sites_per_owner": 1000,
+      "rows": 20000,
+      "input_sha256": "687267e496d78d1568faead7de49fec6ea34b0b2e1c39c5576bf348f337acbdf",
+      "oracle_cases": 16000,
+      "load_ms": 155.591546,
+      "copy_reopen_ms": 169.829906,
+      "persisted_bytes": 3648826,
+      "warm_query_cpu_ms": 5.298946,
+      "peak_rss_kib": 111788,
+      "batches": [
+        {
+          "samples": 180,
+          "p50_ms": 0.00816,
+          "p95_ms": 0.013228,
+          "max_ms": 0.026012,
+          "by_mode": {
+            "known": {
+              "samples": 113,
+              "p95_ms": 0.013648
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.010609
+            },
+            "observed": {
+              "samples": 22,
+              "p95_ms": 0.009234
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.009467
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.008563000000000001,
+          "p95_ms": 0.014722,
+          "max_ms": 0.19463,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.016161
+            },
+            "configured": {
+              "samples": 22,
+              "p95_ms": 0.011893
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.010001
+            },
+            "historical": {
+              "samples": 23,
+              "p95_ms": 0.012962
+            }
+          }
+        },
+        {
+          "samples": 180,
+          "p50_ms": 0.008008999999999999,
+          "p95_ms": 0.013391,
+          "max_ms": 0.104676,
+          "by_mode": {
+            "known": {
+              "samples": 112,
+              "p95_ms": 0.013888
+            },
+            "configured": {
+              "samples": 23,
+              "p95_ms": 0.010301
+            },
+            "observed": {
+              "samples": 23,
+              "p95_ms": 0.01004
+            },
+            "historical": {
+              "samples": 22,
+              "p95_ms": 0.009284
+            }
+          }
+        }
+      ],
+      "rollback": "PASS",
+      "restore_samples": 3,
+      "sqlite_version": "3.45.1",
+      "foreign_rows_refused": 1
+    }
+  ],
+  "retained_trial_limits": [
+    {
+      "observed": "Initial named-numbered SQLite parameter warning under CPython 3.12",
+      "disposition": "Named parameter dict in the final fixture; preserve initial measurements privately"
+    },
+    {
+      "observed": "Graph parameter inside recursive predicate hit internal parser assertion on smallest fixture",
+      "log_sha256": "4dcbf5c1cbd5789ba689fd0258db07d481517e847075b3584263adf730fbd294",
+      "disposition": "Fixture-owned allowlisted owner/state literals only inside that expression. Keep start identity parameterized. No production query design adopted."
+    }
+  ],
+  "data_inputs": [
+    "Signed Docker system and application report shapes",
+    "Qualified protected API agent task/tool and native read receipts",
+    "Historical Android foreground file receipt",
+    "Deterministic synthetic repetitions with duplicate local IDs across two owners"
+  ],
+  "cost": {
+    "paid_services_usd": 0,
+    "download_bytes_graph_wheel": 10400550,
+    "scope": "Existing local WSL2 and an isolated hash-pinned benchmark package"
+  }
+}
