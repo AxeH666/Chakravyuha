@@ -115,3 +115,13 @@ An inventory read shares one 1.75-second lookup budget across its granted
 sources. A busy SQLite registry waits at most the remaining budget. Inventory
 reads use the ordinary TLS request timeout, and an exhausted lookup budget
 returns unavailable.
+
+`GET /api/inventory/<owner_id>/<system_id>/relationships` returns typed facts
+from that granted system. The optional `start` selects an opaque object ID and
+follows recorded outgoing edges up to three steps. The response includes at
+most 64 combined nodes and edges, with a truncation flag. It gives the
+registration or report digest, available native wire or task receipt digests,
+and historical or configured provenance. Raw task tokens, native instance IDs
+and protected records stay out of this projection. A retired Docker registration
+cannot return a current relationship view. Cross-system correlation, monitored
+freshness and effective policy claims require further qualification.

@@ -79,6 +79,26 @@ class Fixture:
 
 
 class AgentReportTests(Fixture,unittest.TestCase):
+    def test_projection_keeps_distinct_runs_when_signed_task_id_is_reused(self):
+        from chakravyuh.ontology import agent_snapshot
+
+        roots = copy.deepcopy(self.registration['value'])
+        reassigned = dict(self.b, task=self.a['task'], execution=self.a['execution'])
+        roots['roots'][self.a['task']] = reassigned
+        self.args['registrations'].append(signed(roots,self.keys['owner'],domain=tasks.ROOT_DOMAIN))
+        verifier,report,_=self.build()
+        reporter=reports.Reporter(verifier,self.snapshots,self.keys['report'])
+        snapshot=agent_snapshot(('a'*64,verifier.system_id),reporter,report)
+        observed=next(fact.subject for fact in snapshot.facts if fact.predicate=='invokes_tool')
+        by_task={fact.subject:fact.object for fact in snapshot.facts
+                 if fact.predicate=='part_of' and snapshot.nodes[fact.subject]['kind']=='task'}
+        original=snapshot.node('task',(digest(self.registration['value']),self.a['agent'],
+                                       self.a['task'],self.a['execution']))
+        replacement=snapshot.node('task',(digest(roots),reassigned['agent'],
+                                          reassigned['task'],reassigned['execution']))
+        self.assertEqual(observed,original)
+        self.assertNotEqual(by_task[original],by_task[replacement])
+
     def test_original_signatures_and_effect_joins_roundtrip_without_native_call(self):
         verifier,report,tails=self.build();result=verifier.verify_download(report,tails)
         self.assertEqual(result['integrity'],'VERIFIED');counts=result['agent']['counts']
@@ -99,9 +119,11 @@ class AgentReportTests(Fixture,unittest.TestCase):
         self.assertEqual(len(report['value']['common']['value']['artifacts']['agent_native']['entries']),2)
 
     def test_no_native_receipt_does_not_infer_agent_from_matching_principal(self):
-        self.events.pop();_,report,_=self.build();row=report['value']['agent']['requests'][1]
+        self.events.pop();verifier,report,_=self.build();row=report['value']['agent']['requests'][1]
         self.assertIsNone(row['agent']);self.assertEqual(row['native_attribution'],'UNKNOWN')
         self.assertEqual(row['status'],403);self.assertEqual(row['protected_bytes'],0)
+        reporter=reports.Reporter(verifier,self.snapshots,self.keys['report'])
+        self.assertEqual(reporter.view()['recommendations'],[])
 
     def test_validly_resigned_projection_cannot_change_counts_or_attribution(self):
         verifier,report,tails=self.build();report['value']['agent']['counts']['refused']=0

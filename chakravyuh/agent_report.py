@@ -563,6 +563,8 @@ class Reporter:
             agent=value,report_digest=digest(report),analysis_mode='UNAVAILABLE',
             freshness=dict(status='historical',observed_ns=last,age_ns=max(0,now-last) if last else None,
                 stale=not last or now-last>60_000_000_000,current_authority='UNKNOWN'),
-            recommendations=['Review the verified task denial and scoped native response evidence.']
-                if any(r['status']==403 for r in value['requests']) else [],
+            recommendations=['Review the verified denied tool request and scoped native response evidence.']
+                if any(r['status']==403 and r['native_attribution']=='VERIFIED_NATIVE'
+                       and r['policy_decision']=='denied' and r['protected_bytes']==0
+                       for r in value['requests']) else [],
             product_acceptance='INCOMPLETE')

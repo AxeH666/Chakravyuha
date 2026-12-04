@@ -1,0 +1,192 @@
+"""Read projections from already verified, single-system source material."""
+
+from collections import defaultdict
+from dataclasses import dataclass
+import time
+
+from chakravyuh.agent_authority import AUDIENCE
+from chakravyuh.evidence import digest
+
+
+RESULT_LIMIT = 64
+VISIT_LIMIT = 256
+SOURCE_LIMIT = 2048
+
+ENDPOINTS = {
+    "part_of": {("workload", "system"), ("network", "system"), ("resource", "system"),
+                ("task", "agent"), ("agent", "system"), ("tool", "system")},
+    "depends_on": {("workload", "workload"), ("workload", "network"), ("workload", "resource")},
+    "attached_to": {("workload", "network"), ("workload", "resource")},
+    "authorized_for": {("task", "resource")},
+    "invokes_tool": {("task", "tool")},
+    "observed_using": {("task", "resource")},
+}
+
+
+@dataclass(frozen=True)
+class Fact:
+    subject: str
+    predicate: str
+    object: str
+    provenance: str
+    evidence: str
+    observed_ns: int | None = None
+    valid_from_ns: int | None = None
+    valid_until_ns: int | None = None
+    operation: str | None = None
+
+    def export(self):
+        return {
+            "subject": self.subject,
+            "predicate": self.predicate,
+            "object": self.object,
+            "provenance": self.provenance,
+            "evidence_sha256": self.evidence,
+            "observed_ns": self.observed_ns,
+            "valid_from_ns": self.valid_from_ns,
+            "valid_until_ns": self.valid_until_ns,
+            "operation": self.operation,
+        }
+
+
+class Snapshot:
+    def __init__(self, identity, source, observation):
+        self.identity = identity
+        self.source = source
+        self.observation = observation
+        self.nodes = {}
+        self.facts = set()
+        self.unsupported = 0
+        self.system = self.node("system", identity[1])
+
+    def node(self, kind, native_reference, *, revision=None):
+        logical = digest([*self.identity, kind, native_reference])
+        value = {"id": logical, "kind": kind}
+        if revision is not None:
+            value["instance"] = digest([logical, revision])
+        previous = self.nodes.get(logical)
+        if previous is not None and previous != value:
+            raise ValueError("contradictory object binding")
+        self.nodes[logical] = value
+        if len(self.nodes) > SOURCE_LIMIT:
+            raise ValueError("relationship source capacity")
+        return logical
+
+    def relate(self, subject, predicate, target, evidence, *, provenance="configured",
+               observed_ns=None, valid_from_ns=None, valid_until_ns=None, operation=None):
+        types = self.nodes[subject]["kind"], self.nodes[target]["kind"]
+        if types not in ENDPOINTS.get(predicate, ()):
+            raise ValueError("unsupported relationship endpoints")
+        self.facts.add(Fact(subject, predicate, target, provenance, evidence,
+                            observed_ns, valid_from_ns, valid_until_ns, operation))
+        if len(self.facts) > SOURCE_LIMIT:
+            raise ValueError("relationship source capacity")
+
+    def export(self, *, start=None, deadline):
+        if start is not None and start not in self.nodes:
+            raise LookupError("object unavailable")
+        facts = sorted(self.facts, key=lambda fact: (
+            fact.subject, fact.predicate, fact.object, fact.provenance, fact.evidence,
+            fact.observed_ns or 0, fact.valid_from_ns or 0, fact.valid_until_ns or 0,
+            fact.operation or ""))
+        if start is None:
+            candidates, truncated = facts, False
+        else:
+            adjacency = defaultdict(list)
+            for fact in facts:
+                adjacency[fact.subject].append(fact)
+            frontier = [start]
+            visited = {start}
+            candidates = []
+            visits = 0
+            truncated = False
+            for _ in range(3):
+                next_frontier = []
+                for subject in frontier:
+                    for fact in adjacency[subject]:
+                        visits += 1
+                        if visits > VISIT_LIMIT:
+                            truncated = True
+                            break
+                        if fact.object not in visited:
+                            next_frontier.append(fact.object)
+                            visited.add(fact.object)
+                        candidates.append(fact)
+                    if truncated:
+                        break
+                if truncated or not next_frontier:
+                    break
+                frontier = next_frontier
+        references = {start or self.system}
+        selected = []
+        for fact in candidates:
+            updated = references | {fact.subject, fact.object}
+            if len(updated) + len(selected) + 1 > RESULT_LIMIT:
+                truncated = True
+                break
+            references = updated
+            selected.append(fact)
+        if time.monotonic() >= deadline:
+            raise TimeoutError("relationship query deadline")
+        return {
+            "schema": "system-relationships-v1",
+            "owner_id": self.identity[0],
+            "system_id": self.identity[1],
+            "observation": self.observation,
+            "source_sha256": self.source,
+            "nodes": [self.nodes[ref] for ref in sorted(references)],
+            "relationships": [fact.export() for fact in selected],
+            "truncated": truncated,
+            "depth_limit": 3,
+            "unsupported_relationships": self.unsupported,
+            "current_authority": "unknown",
+        }
+
+
+def docker_snapshot(identity, envelope, observation):
+    value = envelope["value"]
+    binding = digest(envelope)
+    snapshot = Snapshot(identity, binding, observation)
+    nodes = {}
+    for item in value["components"]:
+        kind = {"workload": "workload", "storage": "resource", "network": "network"}[item["kind"]]
+        node = nodes[item["id"]] = snapshot.node(kind, item["id"], revision=item["binding_sha256"])
+        snapshot.relate(node, "part_of", snapshot.system, binding)
+    for item in value["relationships"]:
+        subject, target = nodes[item["subject"]], nodes[item["object"]]
+        types = snapshot.nodes[subject]["kind"], snapshot.nodes[target]["kind"]
+        if types in ENDPOINTS[item["relation"]]:
+            snapshot.relate(subject, item["relation"], target, binding)
+        else:
+            snapshot.unsupported += 1
+    return snapshot
+
+
+def agent_snapshot(identity, reporter, report):
+    value = report["value"]["agent"]
+    snapshot = Snapshot(identity, digest(report), "historical")
+    tool = snapshot.node("tool", AUDIENCE, revision=reporter.verifier.policy_revision)
+    snapshot.relate(tool, "part_of", snapshot.system, snapshot.source)
+    for revision, envelope in reporter.verifier.registrations.items():
+        reference = digest(envelope)
+        for grant in envelope["value"]["roots"].values():
+            agent = snapshot.node("agent", grant["key"])
+            task = snapshot.node("task", (revision, grant["agent"], grant["task"], grant["execution"]))
+            target = snapshot.node("resource", grant["resource"])
+            snapshot.relate(agent, "part_of", snapshot.system, reference)
+            snapshot.relate(task, "part_of", agent, reference,
+                            valid_from_ns=grant["issued_ns"],
+                            valid_until_ns=grant["expires_ns"])
+            snapshot.relate(task, "authorized_for", target, reference,
+                            valid_from_ns=grant["issued_ns"],
+                            valid_until_ns=grant["expires_ns"], operation="read")
+    for row in value["requests"]:
+        if row["native_attribution"] != "VERIFIED_NATIVE" or row["status"] != 200:
+            continue
+        task = snapshot.node("task", (row["task_revision"], row["agent"], row["task"], row["execution"]))
+        target = snapshot.node("resource", row["resource"])
+        snapshot.relate(task, "invokes_tool", tool, row["native_receipt_sha256"],
+                        provenance="observed", observed_ns=row["observed_ns"])
+        snapshot.relate(task, "observed_using", target, row["wire_receipt_sha256"],
+                        provenance="observed", observed_ns=row["observed_ns"], operation="read")
+    return snapshot
