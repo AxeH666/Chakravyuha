@@ -140,7 +140,7 @@ class OperatorAPI:
                         if not length.isdecimal() or not 0 < int(length) <= 16384: raise APIError(400,'body bound')
                         body = decode(self.rfile.read(int(length)),16384)
                     elif self.headers.get('Content-Length') not in (None,'0'): raise APIError(400,'unexpected body')
-                    if self.path != '/api/inventory' and (self.command=='GET' or account.role=='operator'):
+                    if not self.path.startswith('/api/inventory') and (self.command=='GET' or account.role=='operator'):
                         self.server.extend_export(self.connection)
                     status, value, content_type = api.dispatch(account,self.command,self.path,body)
                 except APIError as error:
@@ -213,6 +213,18 @@ class OperatorAPI:
     def dispatch(self,account,method,path,body):
         if method == 'GET' and path == '/api/inventory':
             return 200, self.inventory.describe(account.system_grants), 'application/json'
+        relationships = re.fullmatch(
+            r'/api/inventory/([a-f0-9]{64})/([a-f0-9]{32})/relationships(?:\?start=([a-f0-9]{64}))?',
+            path)
+        if method == 'GET' and relationships:
+            owner, system, start = relationships.groups()
+            try:
+                result = self.inventory.relationship_view(account.system_grants, (owner, system), start)
+            except PermissionError as error:
+                raise APIError(403, 'inventory system denied') from error
+            except LookupError as error:
+                raise APIError(404, 'relationship view unavailable') from error
+            return 200, result, 'application/json'
         if method == 'GET' and path == '/api/systems':
             systems = {}
             for incident_id in sorted(account.incidents):

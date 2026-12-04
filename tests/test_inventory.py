@@ -18,6 +18,7 @@ from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import digest
 from chakravyuh.inventory import Inventory, registered_docker
 from chakravyuh.operator_api import Account, OperatorAPI
+from chakravyuh.ontology import Snapshot
 from tests.test_docker_adapter import FakeEngine
 
 
@@ -109,3 +110,39 @@ class InventoryTests(unittest.TestCase):
         self.assertNotIn(self.source_b.owner, json.dumps(payload))
         self.assertNotIn("owned-engine", json.dumps(payload))
         self.assertEqual(read("/api/systems", first)[1], {"systems": {}})
+        prefix = "/api/inventory"
+        own = f"{prefix}/{self.source_a.owner}/{self.system_id}/relationships"
+        foreign = f"{prefix}/{self.source_b.owner}/{self.system_id}/relationships"
+        self.assertEqual(read(foreign, first)[0], 403)
+        self.assertEqual(read(own, second)[0], 403)
+        self.assertEqual(read(own + "?start=" + "f" * 64, first)[0], 404)
+        status, relationships = read(own, first)
+        self.assertEqual(status, 200)
+        self.assertEqual(relationships["observation"], "configured")
+        self.assertEqual(relationships["current_authority"], "unknown")
+        self.assertEqual([row["predicate"] for row in relationships["relationships"]], ["part_of"])
+        self.assertNotIn("owned-engine", json.dumps(relationships))
+        self.a.retire(self.system_id, 1)
+        self.assertEqual(read(own, first)[0], 503)
+
+
+class RelationshipTests(unittest.TestCase):
+    def test_closed_endpoints_and_combined_record_limit(self):
+        snapshot = Snapshot(("a" * 64, "b" * 32), "c" * 64, "configured")
+        for index in range(100):
+            child = snapshot.node("workload", str(index))
+            snapshot.relate(child, "part_of", snapshot.system, snapshot.source)
+        with self.assertRaises(ValueError):
+            snapshot.relate(snapshot.system, "authorized_for", child, snapshot.source)
+        result = snapshot.export(deadline=time.monotonic() + 1)
+        self.assertTrue(result["truncated"])
+        self.assertLessEqual(len(result["nodes"]) + len(result["relationships"]), 64)
+
+    def test_impact_traversal_stops_at_third_edge(self):
+        snapshot = Snapshot(("a" * 64, "b" * 32), "c" * 64, "configured")
+        chain = [snapshot.node("workload", str(index)) for index in range(5)]
+        for before, after in zip(chain, chain[1:]):
+            snapshot.relate(before, "depends_on", after, snapshot.source)
+        result = snapshot.export(start=chain[0], deadline=time.monotonic() + 1)
+        self.assertEqual([item["object"] for item in result["relationships"]], chain[1:4])
+        self.assertNotIn(chain[4], {item["id"] for item in result["nodes"]})

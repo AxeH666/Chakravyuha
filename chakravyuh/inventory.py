@@ -14,6 +14,7 @@ from chakravyuh.adapters import registry
 from chakravyuh.decision_log import RouterFailure
 from chakravyuh.evidence import digest
 from chakravyuh.incident_report import ReportDenied
+from chakravyuh.ontology import Snapshot, agent_snapshot, docker_snapshot
 
 
 MAX_SYSTEMS = 64
@@ -35,6 +36,7 @@ class System:
     kind: str
     mode: str
     binding: Callable[[float], str]
+    relationships: Callable[[float], Snapshot] | None = None
 
     @property
     def identity(self):
@@ -71,21 +73,35 @@ def registered_docker(control, system_id, label):
         raise TypeError("Docker registry required")
     owner = hashlib.sha256(control.owner_public.public_bytes_raw()).hexdigest()
 
-    def binding(deadline):
-        envelope = registry.read_current(control.path, control.owner_public,
+    def enrollment(deadline):
+        return registry.read_current(control.path, control.owner_public,
                                         system_id, verify=control.verify,
                                         timeout=remaining(deadline))
-        return digest(envelope)
 
-    return System(owner, system_id, label, "docker", "registered", binding)
+    def binding(deadline):
+        return digest(enrollment(deadline))
+
+    def relationships(deadline):
+        return docker_snapshot((owner, system_id), enrollment(deadline), "configured")
+
+    return System(owner, system_id, label, "docker", "registered", binding, relationships)
 
 
 def historical(report, *, kind):
     """Describe the verified snapshot selected by local startup."""
     owner = hashlib.sha256(report.system_owner).hexdigest()
-    binding = digest(report())
+    verified = report()
+    binding = digest(verified)
+    identity = owner, report.system_id
+    if kind == "agent":
+        snapshot = agent_snapshot(identity, report, verified)
+    elif kind == "docker":
+        enrollment = max(report.registrations.values(), key=lambda item: item["value"]["revision"])
+        snapshot = docker_snapshot(identity, enrollment, "historical")
+    else:
+        raise ValueError("unsupported historical projection kind")
     return System(owner, report.system_id, report.system_label, kind, "historical",
-                  lambda _: binding)
+                  lambda _: binding, lambda _: snapshot)
 
 
 class Inventory:
@@ -99,6 +115,7 @@ class Inventory:
                     or system.kind not in {"docker", "agent"}
                     or system.mode not in {"registered", "historical"}
                     or not callable(system.binding)
+                    or (system.relationships is not None and not callable(system.relationships))
                     or system.identity in self._systems):
                 raise ValueError("invalid inventory source")
             self._systems[system.identity] = system
@@ -114,3 +131,18 @@ class Inventory:
             "schema": "system-inventory-v1",
             "systems": [self._systems[identity].describe(deadline) for identity in sorted(grants)],
         }
+
+    def relationship_view(self, grants, identity, start=None):
+        if not self.permits(grants) or identity not in grants:
+            raise PermissionError("inventory system denied")
+        deadline = time.monotonic() + READ_SECONDS
+        loader = self._systems[identity].relationships
+        if loader is None:
+            raise LookupError("relationship source unavailable")
+        try:
+            snapshot = loader(deadline)
+        except (OSError, RouterFailure, ReportDenied, ValueError, sqlite3.Error) as error:
+            raise TimeoutError("relationship source unavailable") from error
+        if snapshot.identity != identity:
+            raise TimeoutError("relationship source scope differs")
+        return snapshot.export(start=start, deadline=deadline)

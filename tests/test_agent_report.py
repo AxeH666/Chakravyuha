@@ -99,9 +99,11 @@ class AgentReportTests(Fixture,unittest.TestCase):
         self.assertEqual(len(report['value']['common']['value']['artifacts']['agent_native']['entries']),2)
 
     def test_no_native_receipt_does_not_infer_agent_from_matching_principal(self):
-        self.events.pop();_,report,_=self.build();row=report['value']['agent']['requests'][1]
+        self.events.pop();verifier,report,_=self.build();row=report['value']['agent']['requests'][1]
         self.assertIsNone(row['agent']);self.assertEqual(row['native_attribution'],'UNKNOWN')
         self.assertEqual(row['status'],403);self.assertEqual(row['protected_bytes'],0)
+        reporter=reports.Reporter(verifier,self.snapshots,self.keys['report'])
+        self.assertEqual(reporter.view()['recommendations'],[])
 
     def test_validly_resigned_projection_cannot_change_counts_or_attribution(self):
         verifier,report,tails=self.build();report['value']['agent']['counts']['refused']=0
