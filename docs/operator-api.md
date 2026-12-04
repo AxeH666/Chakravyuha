@@ -150,3 +150,18 @@ requires an independently administered checkpoint and remains open.
 A restored receipt remains historical until the same local journal instance
 that serves the read commits a fresh signed feed head. A duplicate of the
 persisted head cannot establish activity after restart or wall-clock correction.
+
+The local `DockerFeedCollector` uses the existing read-only helper with the
+observer's mTLS credentials. Bind it to one approved component, an owner-signed
+registration and separate pinned observer and feed keys. The collector verifies
+the exact signed native receipt against that binding and requires a fresh
+observation from the request window. It records a digest reference to the native
+helper journal. Denied or unavailable observation becomes an explicit unknown
+health state. Run one writer per feed, using the next signed epoch on restart,
+and give the collector the same journal instance the API uses for its feed view.
+Only the helper has daemon socket access. The collector cannot administer or
+execute a response. [Repeat the isolated one-feed scope](../tools/qualify_docker_feed.py).
+
+At four feeds and one heartbeat every five seconds per feed, an empty 8,192-entry
+journal reaches its cap in about 2 hours 51 minutes before conflicts are counted.
+Plan a reviewed retention and recovery procedure before long-running operation.
