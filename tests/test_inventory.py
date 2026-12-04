@@ -1,5 +1,6 @@
 """Inventory projection and TLS boundary checks using signed registrations."""
 
+from dataclasses import replace
 import hashlib
 import http.client
 import json
@@ -10,14 +11,16 @@ import tempfile
 import time
 import unittest
 
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 from chakravyuh import runtime
 from chakravyuh.adapters import docker, registry
+from chakravyuh.adapters.android_file_report import FileVerifier
 from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import digest, signed
 from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
-from chakravyuh.inventory import Inventory, registered_docker
+from chakravyuh.incident_report import ReportDenied
+from chakravyuh.inventory import Inventory, historical_android_file, registered_docker
 from chakravyuh.operator_api import Account, OperatorAPI
 from chakravyuh.ontology import Snapshot
 from tests.test_docker_adapter import FakeEngine
@@ -59,6 +62,37 @@ class InventoryTests(unittest.TestCase):
         row, = inventory.describe(frozenset({self.source_a.identity}))["systems"]
         self.assertEqual(row["enrollment"], "unknown")
         self.assertIsNone(row["binding_sha256"])
+
+    def test_retained_android_file_is_historical_and_never_a_current_feed_source(self):
+        directory = runtime.ROOT / 'docs/evidence/android-file-reporting'
+        owner_value = json.loads((directory / 'owner-public.json').read_bytes())
+        owner = Ed25519PublicKey.from_public_bytes(bytes.fromhex(owner_value['public_key']))
+        registration = json.loads((directory / 'registration.json').read_bytes())
+        document = json.loads((directory / 'report.json').read_bytes())
+        pins = json.loads((directory / 'pins.json').read_bytes())
+        verifier = FileVerifier(registration, owner)
+        source = historical_android_file(verifier, document, pins)
+        inventory = Inventory([source, self.source_a])
+        grants = frozenset({source.identity})
+        item, = inventory.describe(grants)['systems']
+        self.assertEqual((item['kind'], item['enrollment'], item['protection']), ('android', 'historical', 'unknown'))
+        actual = inventory.relationship_view(grants, source.identity)
+        self.assertEqual((actual['observation'], actual['current_authority']), ('historical', 'unknown'))
+        self.assertEqual({node['kind'] for node in actual['nodes']}, {'system', 'device', 'resource'})
+        self.assertEqual([fact['predicate'] for fact in actual['relationships']], ['part_of', 'part_of'])
+        payload = json.dumps(actual)
+        self.assertNotIn(verifier.binding['installation_key_sha256'], payload)
+        self.assertNotIn(verifier.binding['resource_id'], payload)
+        with self.assertRaises(PermissionError):
+            inventory.relationship_view(frozenset({self.source_a.identity}), source.identity)
+        with self.assertRaises(TimeoutError):
+            inventory.require_current_registration(source.identity, time.monotonic() + 1)
+        with self.assertRaises(ValueError):
+            Inventory([replace(source, mode='registered')])
+        with self.assertRaises(ReportDenied):
+            historical_android_file(verifier, document, pins | {'registration_sha256': '0' * 64})
+        with self.assertRaises(ReportDenied):
+            historical_android_file(verifier, document, pins | {'tails': {}})
 
     def test_busy_registry_cannot_spend_multiple_read_budgets(self):
         inventory = Inventory([self.source_a, self.source_b])

@@ -126,6 +126,16 @@ and protected records stay out of this projection. A retired Docker registration
 cannot return a current relationship view. Cross-system correlation, monitored
 freshness and effective policy claims require further qualification.
 
+The historical Android file viewer can grant a signed archived system entry
+when started with `show --pins` and a separately retained registration and
+source-tail pin file.
+Its relationship view contains only the enrolled installation and the one
+registered file with their system membership. The entry exposes opaque IDs and
+reports historical enrollment and unknown current authority. Archives cannot
+activate a live registration or supply collector health. The existing
+`tools.android_file_view show --pins PATH --check` exercises these routes over
+authenticated local HTTPS. The original incident viewer works without pins.
+
 `GET /api/inventory/<owner_id>/<system_id>/feeds` reports signed collector
 health for the expressly granted active registration. Local collector code
 submits the closed `feed-heartbeat-v1` envelope to `FeedHealth.record` using an

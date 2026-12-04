@@ -14,7 +14,7 @@ SOURCE_LIMIT = 2048
 
 ENDPOINTS = {
     "part_of": {("workload", "system"), ("network", "system"), ("resource", "system"),
-                ("task", "agent"), ("agent", "system"), ("tool", "system")},
+                ("task", "agent"), ("agent", "system"), ("tool", "system"), ("device", "system")},
     "depends_on": {("workload", "workload"), ("workload", "network"), ("workload", "resource")},
     "attached_to": {("workload", "network"), ("workload", "resource")},
     "authorized_for": {("task", "resource")},
@@ -159,6 +159,15 @@ def docker_snapshot(identity, envelope, observation):
             snapshot.relate(subject, item["relation"], target, binding)
         else:
             snapshot.unsupported += 1
+    return snapshot
+
+
+def android_file_snapshot(identity, resource_id, registration_digest, report_digest):
+    snapshot = Snapshot(identity, report_digest, "historical")
+    device = snapshot.node("device", "enrolled-installation", revision=registration_digest)
+    resource = snapshot.node("resource", resource_id, revision=registration_digest)
+    snapshot.relate(device, "part_of", snapshot.system, registration_digest)
+    snapshot.relate(resource, "part_of", snapshot.system, registration_digest)
     return snapshot
 
 

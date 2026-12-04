@@ -11,10 +11,11 @@ import time
 from typing import Callable
 
 from chakravyuh.adapters import registry
+from chakravyuh.adapters.android_file_report import FileVerifier
 from chakravyuh.decision_log import RouterFailure
 from chakravyuh.evidence import digest
 from chakravyuh.incident_report import ReportDenied
-from chakravyuh.ontology import Snapshot, agent_snapshot, docker_snapshot
+from chakravyuh.ontology import Snapshot, agent_snapshot, android_file_snapshot, docker_snapshot
 
 
 MAX_SYSTEMS = 64
@@ -107,6 +108,26 @@ def historical(report, *, kind):
                   lambda _: binding, relationships)
 
 
+def historical_android_file(verifier, document, pins):
+    """Read the scoped historical file envelope and immutable source tails."""
+    if (not isinstance(verifier, FileVerifier) or verifier.value["mode"] != "HISTORICAL_REPLAY"
+            or set(pins) != {"registration_sha256", "tails"}
+            or pins["registration_sha256"] != digest(verifier.envelope)):
+        raise ReportDenied("historical Android file registration required")
+    verifier.verify_download(document, pins["tails"])
+    owner = hashlib.sha256(verifier.owner.public_bytes_raw()).hexdigest()
+    identity = owner, verifier.system_id
+    binding = digest(document)
+    resource = verifier.binding["resource_id"]
+    registration = digest(verifier.value["file_registration"])
+
+    def relationships(_):
+        return android_file_snapshot(identity, resource, registration, binding)
+
+    return System(owner, verifier.system_id, verifier.system_label, "android", "historical",
+                  lambda _: binding, relationships)
+
+
 class Inventory:
     def __init__(self, systems=()):
         self._systems = {}
@@ -115,8 +136,9 @@ class Inventory:
                     or not registry.identifier(system.owner, 64)
                     or not registry.identifier(system.id)
                     or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,79}", system.label)
-                    or system.kind not in {"docker", "agent"}
+                    or system.kind not in {"docker", "agent", "android"}
                     or system.mode not in {"registered", "historical"}
+                    or (system.kind == "android" and system.mode != "historical")
                     or not callable(system.binding)
                     or (system.relationships is not None and not callable(system.relationships))
                     or system.identity in self._systems):
