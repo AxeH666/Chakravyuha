@@ -1,6 +1,6 @@
 # ChakraVyuh agent framework qualification · 3 December 2026
 
-Stage 3 reuses the existing separately authenticated worker transports, signed task bindings, native Twenty ingress, independent wire receipts and relationship projection. The optional framework implementation now runs Pydantic AI with the existing local Qwen model. **Framework runtime verification is partial; native agent security qualification is BLOCKED/NOT TESTED.** No genuine-framework CRM outcome, delegation, restriction or recovery has passed yet. The stable deterministic demonstrations remain separate.
+Stage 3 reuses the existing separately authenticated worker transports, signed task bindings, native Twenty ingress, independent wire receipts and relationship projection. The optional framework implementation now runs Pydantic AI with the existing local Qwen model. **Genuine framework runtime and six permitted CRM reads are verified in native attempts 02/03; the original fixed external-note denial and post-denial sibling checks remain unqualified.** The separate protected-API task-authority, restriction and recovery results keep their own scope and do not convert these Twenty scenario failures into passes. The stable deterministic demonstrations remain separate.
 
 ## AIG-10 framework and model research
 
