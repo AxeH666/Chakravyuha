@@ -125,3 +125,28 @@ and historical or configured provenance. Raw task tokens, native instance IDs
 and protected records stay out of this projection. A retired Docker registration
 cannot return a current relationship view. Cross-system correlation, monitored
 freshness and effective policy claims require further qualification.
+
+`GET /api/inventory/<owner_id>/<system_id>/feeds` reports signed collector
+health for the expressly granted active registration. Local collector code
+submits the closed `feed-heartbeat-v1` envelope to `FeedHealth.record` using an
+individually pinned key. No HTTP ingestion route is exposed. The existing local
+startup must supply the feed journal explicitly.
+
+A ready heartbeat carries its signed observation time, sequence, epoch, current
+registration digest and evidence reference. The journal records conflicting
+envelopes and retains late arrivals without filling an assumed gap. A source
+restarts forward from its next epoch. Duplicate delivery cannot postpone
+staleness. Registration replacement, stale or delayed input, denied access,
+clock discontinuity and capacity yield unknown. A fresh authentic heartbeat can
+establish collector health. Verified protection still requires its own native
+evidence. Journal storage is bounded at 8,192 records for this implementation.
+
+The local monitor latches clock discontinuity until its process restarts and
+receives a fresh signed observation. A record retained during lost continuity
+keeps the source degraded until its next signed epoch. The signed head checks
+detect mismatches in the local projection. Whole-database rollback resistance
+requires an independently administered checkpoint and remains open.
+
+A restored receipt remains historical until the same local journal instance
+that serves the read commits a fresh signed feed head. A duplicate of the
+persisted head cannot establish activity after restart or wall-clock correction.

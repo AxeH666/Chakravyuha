@@ -149,3 +149,10 @@ class Inventory:
         if snapshot.identity != identity:
             raise TimeoutError("relationship source scope differs")
         return snapshot.export(start=start, deadline=deadline)
+
+    def require_current_registration(self, identity, deadline):
+        source = self._systems[identity]
+        registration = source.describe(deadline)
+        if registration["enrollment"] != "registered":
+            raise TimeoutError("active feed registration unavailable")
+        return registration["binding_sha256"]

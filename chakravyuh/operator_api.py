@@ -20,8 +20,9 @@ import time
 from chakravyuh import backup_store as files
 from chakravyuh.drona import decode
 from chakravyuh.evidence import canonical
+from chakravyuh.feed_health import FeedHealth
 from chakravyuh.incident_report import html_report, digest
-from chakravyuh.inventory import Inventory
+from chakravyuh.inventory import Inventory, READ_SECONDS, remaining
 from chakravyuh.response_broker import BrokerDenied, identifier
 from runtime.transport import TLSServer
 
@@ -81,11 +82,14 @@ def validate_incidents(incidents):
 
 
 class OperatorAPI:
-    def __init__(self, directory, *, accounts, incidents, audit_key, certificate, private_key, port=0, dashboard=False, inventory=None):
+    def __init__(self, directory, *, accounts, incidents, audit_key, certificate, private_key, port=0, dashboard=False, inventory=None, feed_health=None):
         self.directory = files.private(Path(directory).absolute(), directory=True)
         self.accounts = tuple(accounts); self.incidents = validate_incidents(incidents)
         self.inventory = Inventory() if inventory is None else inventory
         if not isinstance(self.inventory, Inventory): raise ValueError("inventory source registry")
+        if feed_health is not None and not isinstance(feed_health, FeedHealth):
+            raise ValueError("invalid feed health journal")
+        self.feed_health = feed_health
         self.assets = {}
         if dashboard:
             root = Path(__file__).resolve().parents[1] / 'web'
@@ -224,6 +228,18 @@ class OperatorAPI:
                 raise APIError(403, 'inventory system denied') from error
             except LookupError as error:
                 raise APIError(404, 'relationship view unavailable') from error
+            return 200, result, 'application/json'
+        feed_path = re.fullmatch(r'/api/inventory/([a-f0-9]{64})/([a-f0-9]{32})/feeds', path)
+        if method == 'GET' and feed_path:
+            identity = feed_path.groups()
+            if identity not in account.system_grants:
+                raise APIError(403, 'inventory system denied')
+            if self.feed_health is None:
+                raise APIError(503, 'feed health unavailable')
+            deadline = time.monotonic() + READ_SECONDS
+            binding = self.inventory.require_current_registration(identity, deadline)
+            result = self.feed_health.describe(identity, binding, timeout=remaining(deadline))
+            remaining(deadline)
             return 200, result, 'application/json'
         if method == 'GET' and path == '/api/systems':
             systems = {}

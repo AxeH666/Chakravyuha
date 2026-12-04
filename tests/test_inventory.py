@@ -15,7 +15,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh import runtime
 from chakravyuh.adapters import docker, registry
 from chakravyuh.dashboard_lab import browser_pki
-from chakravyuh.evidence import digest
+from chakravyuh.evidence import digest, signed
+from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
 from chakravyuh.inventory import Inventory, registered_docker
 from chakravyuh.operator_api import Account, OperatorAPI
 from chakravyuh.ontology import Snapshot
@@ -81,8 +82,17 @@ class InventoryTests(unittest.TestCase):
                             system_grants=grants)
                     for token, grants in [(first, frozenset({self.source_a.identity})),
                                           (second, frozenset())]]
+        key = Ed25519PrivateKey.generate()
+        feed = Feed(*self.source_a.identity, "0" * 32, key.public_key())
+        feed_health = FeedHealth(self.root / "feeds.sqlite", [feed])
+        payload = dict(schema="feed-heartbeat-v1", owner_id=feed.owner_id,
+                       system_id=feed.system_id, source_id=feed.source_id,
+                       epoch=1, sequence=1, observed_ns=time.time_ns(), state="ready",
+                       binding_sha256=digest(self.enrollment), evidence_sha256=digest(self.enrollment))
+        feed_health.record(signed(payload, key, domain=DOMAIN))
         api = OperatorAPI(self.root, accounts=accounts, incidents=[],
                           inventory=Inventory([self.source_a, self.source_b]),
+                          feed_health=feed_health,
                           audit_key=Ed25519PrivateKey.generate(),
                           certificate=pki / "server.crt", private_key=pki / "server.key")
         api.start()
@@ -122,8 +132,15 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(relationships["current_authority"], "unknown")
         self.assertEqual([row["predicate"] for row in relationships["relationships"]], ["part_of"])
         self.assertNotIn("owned-engine", json.dumps(relationships))
+        feed_path = f"{prefix}/{self.source_a.owner}/{self.system_id}/feeds"
+        self.assertEqual(read(feed_path, second)[0], 403)
+        status, health = read(feed_path, first)
+        self.assertEqual(status, 200)
+        self.assertEqual(health["feeds"][0]["state"], "healthy")
+        self.assertEqual(health["current_protection"], "unknown")
         self.a.retire(self.system_id, 1)
         self.assertEqual(read(own, first)[0], 503)
+        self.assertEqual(read(feed_path, first)[0], 503)
 
 
 class RelationshipTests(unittest.TestCase):
