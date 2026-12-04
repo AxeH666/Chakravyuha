@@ -48,6 +48,8 @@ class FeedHealth:
         self.clock = clock
         self.monotonic = monotonic
         self._clock_lock = threading.Lock()
+        self._admission_lock = threading.Lock()
+        self._admitted = {}
         self.started_ns = clock()
         self._start_monotonic = self.monotonic()
         self._wall_high = self.started_ns
@@ -195,6 +197,10 @@ class FeedHealth:
             db.execute("INSERT OR REPLACE INTO head VALUES (?,?,?,?,?,?,?,?,?)",
                        (*cursor, received, observed, value["state"], issue))
             db.commit()
+        with self._admission_lock:
+            current = self._admitted.get(identity)
+            if current is None or (epoch, sequence) > current[:2]:
+                self._admitted[identity] = (epoch, sequence, evidence)
         return "recorded"
 
     def describe(self, identity, binding_sha256, *, timeout=1.7):
@@ -232,13 +238,15 @@ class FeedHealth:
                         continue
                     item.update(epoch=epoch, sequence=sequence, observed_ns=observed,
                                 received_ns=received)
+                    with self._admission_lock:
+                        fresh = self._admitted.get((owner, system, source)) == (epoch, sequence, reference)
                     if not clock_valid:
                         item["reason"] = "clock_discontinuity"
                     elif original["binding_sha256"] != binding_sha256:
                         item["reason"] = "registration_changed"
                     elif issue is not None:
                         item["reason"] = issue
-                    elif received < self.started_ns:
+                    elif not fresh:
                         item["reason"] = "awaiting_observation_after_restart"
                     elif now < received:
                         item["reason"] = "clock_discontinuity"

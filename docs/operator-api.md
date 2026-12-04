@@ -146,3 +146,7 @@ receives a fresh signed observation. A record retained during lost continuity
 keeps the source degraded until its next signed epoch. The signed head checks
 detect mismatches in the local projection. Whole-database rollback resistance
 requires an independently administered checkpoint and remains open.
+
+A restored receipt remains historical until the same local journal instance
+that serves the read commits a fresh signed feed head. A duplicate of the
+persisted head cannot establish activity after restart or wall-clock correction.

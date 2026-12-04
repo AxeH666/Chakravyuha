@@ -116,6 +116,17 @@ class FeedHealthTests(unittest.TestCase):
         restarted.record(self.sample(sequence=2))
         self.assertEqual(self.health(ledger=restarted)["state"], "healthy")
 
+    def test_restart_after_wall_correction_does_not_refresh_old_receipt(self):
+        original = self.sample()
+        self.ledger.record(original)
+        self.now -= 5 * SEC
+        restarted = FeedHealth(self.ledger.path, self.feeds, clock=self.clock, monotonic=self.clock)
+        self.now += 6 * SEC
+        self.assertEqual(restarted.record(original), "duplicate")
+        self.assertEqual(self.health(ledger=restarted)["reason"], "awaiting_observation_after_restart")
+        restarted.record(self.sample(sequence=2))
+        self.assertEqual(self.health(ledger=restarted)["state"], "healthy")
+
     def test_wrong_source_signature_and_tampered_projection(self):
         normal = self.sample()
         with self.assertRaises(ValueError):
