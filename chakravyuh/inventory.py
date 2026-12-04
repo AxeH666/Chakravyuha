@@ -94,14 +94,17 @@ def historical(report, *, kind):
     binding = digest(verified)
     identity = owner, report.system_id
     if kind == "agent":
-        snapshot = agent_snapshot(identity, report, verified)
+        def relationships(_):
+            return agent_snapshot(identity, report, verified)
     elif kind == "docker":
         enrollment = max(report.registrations.values(), key=lambda item: item["value"]["revision"])
-        snapshot = docker_snapshot(identity, enrollment, "historical")
+
+        def relationships(_):
+            return docker_snapshot(identity, enrollment, "historical")
     else:
         raise ValueError("unsupported historical projection kind")
     return System(owner, report.system_id, report.system_label, kind, "historical",
-                  lambda _: binding, lambda _: snapshot)
+                  lambda _: binding, relationships)
 
 
 class Inventory:
