@@ -23,11 +23,19 @@
   "drona": "UNAVAILABLE; no provider/client configured or called; local Qwen supplies agent tool selection only",
   "review": {
     "kind": "owner-authorized non-independent review",
-    "reviewer": "current CHAKRAVYUH continuation agent, Ergo 1.0 (amazon/ergo-1.0 via OpenRouter)",
+    "reviewer": "current CHAKRAVYUH continuation agent; OpenCode messages record DeepSeek V4.1 Flash 1017 (deepseek/deepseek-v4.1-flash-1017 via OpenRouter)",
     "reviewer_identity_correction": {
-      "note": ".local/consolidation-resume/agent-reporting-reviewer-identity-correction-20261204.md",
-      "sha256": "e1d7b581f9ab0ba9e328f97c60e7dca4a08aff1e5d97d43bb876c53df50e1a76",
-      "supersedes": "incorrect DeepSeek model metadata in the two original review notes"
+      "note": ".local/consolidation-resume/agent-reporting-reviewer-attribution-followup-20261204.md",
+      "sha256": "e67b8bb80cb7e59c5734e6a3c81173ce9c5ec902f377d85963a786fc6cdf0d0e",
+      "metadata_receipt": ".local/consolidation-resume/consistency-review-opencode-metadata-20261204.json",
+      "metadata_receipt_sha256": "5bdfed5233bcd90d542153eef037ac14c99219404914d50756459437ceefed3e",
+      "supersedes": "Ergo attribution in the initial consistency sweep; original PR #200 notes record DeepSeek",
+      "prior_correction_retained": {
+        "note": ".local/consolidation-resume/agent-reporting-reviewer-identity-correction-20261204.md",
+        "sha256": "e1d7b581f9ab0ba9e328f97c60e7dca4a08aff1e5d97d43bb876c53df50e1a76",
+        "supersedes": "incorrect DeepSeek model metadata in the two original review notes"
+      },
+      "limits": "Recorded OpenCode message routing metadata, not independent provider attestation; review remains non-independent"
     },
     "owner_decision": "pending_answers.md#4-december-2026--bounded-pr-200-reviewer-exception",
     "initial_review": {
