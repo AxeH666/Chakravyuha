@@ -164,10 +164,8 @@ def show(args):
     directory,_envelope,_owner,verifier=trust(args.directory);report=report_at(directory)
     document=report()  # fail on altered/missing proof before opening a presentation window
     sources=[]
-    if report.value['mode']=='HISTORICAL_REPLAY':
-        tails={name:item['tail'] for name,item in document['value']['artifacts'].items()}
-        sources.append(historical_android_file(verifier,document,
-            dict(registration_sha256=digest(verifier.envelope),tails=tails)))
+    if args.pins is not None:
+        sources.append(historical_android_file(verifier,document,load(args.pins)))
     session=directory/('view-'+secrets.token_hex(8));session.mkdir(mode=0o700)
     pki=browser_pki(session);token=secrets.token_hex(32)
     account=Account('android-file-viewer',sha256(token.encode()).hexdigest(),'viewer',frozenset({report.id}),
@@ -235,7 +233,8 @@ def main():
     for name in ('ticket','receipt','before','after','iphone','proof'):phase.add_argument('--'+name,type=Path,required=True)
     phase.add_argument('--revocation-ticket',type=Path);phase.add_argument('--checkpoint',type=Path);phase.set_defaults(run=import_phase)
     cohort=sub.add_parser('import-cohort');cohort.add_argument('--file',type=Path,required=True);cohort.set_defaults(run=import_cohort)
-    viewer=sub.add_parser('show');viewer.add_argument('--check',action='store_true');viewer.add_argument('--screenshot',type=Path);viewer.set_defaults(run=show)
+    viewer=sub.add_parser('show');viewer.add_argument('--check',action='store_true');viewer.add_argument('--screenshot',type=Path)
+    viewer.add_argument('--pins',type=Path,help='separately retained historical report pins for inventory');viewer.set_defaults(run=show)
     for name,action in (('export',export),('verify-export',verify_export)):
         option=sub.add_parser(name);option.add_argument('--report',type=Path,required=True);option.add_argument('--pins',type=Path,required=True);option.set_defaults(run=action)
     args=parser.parse_args();args.run(args)
