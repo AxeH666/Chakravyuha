@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import threading
 import time
 
 from chakravyuh.adapters.registry import identifier
@@ -20,11 +21,13 @@ DOMAIN = b"CHAKRAVYUH-FEED-HEARTBEAT-v1\0"
 MAX_RECORDS = 8192
 LAG_NS = 5_000_000_000
 STALE_NS = 15_000_000_000
+CLOCK_TOLERANCE_NS = 250_000_000
 FIELDS = {
     "schema", "owner_id", "system_id", "source_id", "epoch", "sequence",
     "observed_ns", "state", "binding_sha256", "evidence_sha256",
 }
 SOURCE_STATES = {"ready", "permission_denied", "unavailable"}
+ISSUES = {None, "capacity", "conflicting", "sequence_gap", "clock_discontinuity"}
 
 
 @dataclass(frozen=True)
@@ -40,10 +43,15 @@ class Feed:
 
 
 class FeedHealth:
-    def __init__(self, path, feeds, *, clock=time.time_ns):
+    def __init__(self, path, feeds, *, clock=time.time_ns, monotonic=time.monotonic_ns):
         self.path = Path(path).absolute()
         self.clock = clock
+        self.monotonic = monotonic
+        self._clock_lock = threading.Lock()
         self.started_ns = clock()
+        self._start_monotonic = self.monotonic()
+        self._wall_high = self.started_ns
+        self._clock_valid = True
         self._feeds = {}
         keys = set()
         for feed in feeds:
@@ -103,7 +111,17 @@ class FeedHealth:
         finally:
             db.close()
 
-    def record(self, envelope):
+    def _sample_clock(self):
+        with self._clock_lock:
+            wall = self.clock()
+            elapsed = self.monotonic() - self._start_monotonic
+            if (elapsed < 0 or wall < self._wall_high
+                    or abs(wall - self.started_ns - elapsed) > CLOCK_TOLERANCE_NS):
+                self._clock_valid = False
+            self._wall_high = max(self._wall_high, wall)
+            return wall, self._clock_valid
+
+    def _verify(self, envelope):
         if len(canonical(envelope)) > 4096:
             raise ValueError("feed envelope capacity")
         payload = envelope["value"]
@@ -126,7 +144,11 @@ class FeedHealth:
                 or (value["evidence_sha256"] is not None
                     and not identifier(value["evidence_sha256"], 64))):
             raise ValueError("invalid heartbeat")
-        received = self.clock()
+        return identity, value
+
+    def record(self, envelope):
+        identity, value = self._verify(envelope)
+        received, clock_valid = self._sample_clock()
         epoch, sequence, observed = value["epoch"], value["sequence"], value["observed_ns"]
         cursor = (*identity, epoch, sequence)
         body, evidence = canonical(envelope).decode(), digest(envelope)
@@ -167,7 +189,7 @@ class FeedHealth:
                 issue = head[4]
                 if issue is None and sequence != head[1] + 1:
                     issue = "sequence_gap"
-            if observed > received or (head is not None and
+            if not clock_valid or observed > received or (head is not None and
                     (observed < head[3] or received < head[2])):
                 issue = "clock_discontinuity"
             db.execute("INSERT OR REPLACE INTO head VALUES (?,?,?,?,?,?,?,?,?)",
@@ -176,7 +198,7 @@ class FeedHealth:
         return "recorded"
 
     def describe(self, identity, binding_sha256, *, timeout=1.7):
-        now = self.clock()
+        now, clock_valid = self._sample_clock()
         results = []
         with self._db(only_read=True, timeout=timeout) as db:
             rows = db.execute("""
@@ -196,10 +218,12 @@ class FeedHealth:
                     epoch, sequence, received, observed, state, issue, body, reference, recorded_receipt = row
                     try:
                         envelope = json.loads(body)
-                        original = authentic(envelope, self._feeds[(owner, system, source)].key, domain=DOMAIN)
+                        original_identity, original = self._verify(envelope)
                         expected = dict(owner_id=owner, system_id=system, source_id=source,
                                         epoch=epoch, sequence=sequence, observed_ns=observed, state=state)
-                        if (digest(envelope) != reference or received != recorded_receipt
+                        if (original_identity != (owner, system, source)
+                                or issue not in ISSUES
+                                or digest(envelope) != reference or received != recorded_receipt
                                 or any(original[field] != value for field, value in expected.items())):
                             raise ValueError("feed projection differs from signed receipt")
                     except (TypeError, ValueError, KeyError):
@@ -208,7 +232,9 @@ class FeedHealth:
                         continue
                     item.update(epoch=epoch, sequence=sequence, observed_ns=observed,
                                 received_ns=received)
-                    if original["binding_sha256"] != binding_sha256:
+                    if not clock_valid:
+                        item["reason"] = "clock_discontinuity"
+                    elif original["binding_sha256"] != binding_sha256:
                         item["reason"] = "registration_changed"
                     elif issue is not None:
                         item["reason"] = issue

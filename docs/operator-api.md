@@ -140,3 +140,9 @@ staleness. Registration replacement, stale or delayed input, denied access,
 clock discontinuity and capacity yield unknown. A fresh authentic heartbeat can
 establish collector health. Verified protection still requires its own native
 evidence. Journal storage is bounded at 8,192 records for this implementation.
+
+The local monitor latches clock discontinuity until its process restarts and
+receives a fresh signed observation. A record retained during lost continuity
+keeps the source degraded until its next signed epoch. The signed head checks
+detect mismatches in the local projection. Whole-database rollback resistance
+requires an independently administered checkpoint and remains open.

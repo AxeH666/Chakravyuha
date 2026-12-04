@@ -23,7 +23,7 @@ class FeedHealthTests(unittest.TestCase):
         self.keys = [Ed25519PrivateKey.generate() for _ in range(4)]
         self.feeds = [Feed(owner * 64, str(index % 2) * 32, str(index) * 32, key.public_key())
                       for index, (owner, key) in enumerate(zip("aabb", self.keys))]
-        self.ledger = FeedHealth(self.root / "feeds.sqlite", self.feeds, clock=self.clock)
+        self.ledger = FeedHealth(self.root / "feeds.sqlite", self.feeds, clock=self.clock, monotonic=self.clock)
 
     def sample(self, feed=0, *, epoch=1, sequence=1, observed=None, state="ready"):
         item = self.feeds[feed]
@@ -49,6 +49,20 @@ class FeedHealthTests(unittest.TestCase):
                 self.assertEqual(self.ledger.record(self.sample(index, sequence=sequence)), "recorded")
                 self.assertEqual(self.health(index)["state"], "healthy")
         self.assertEqual(self.ledger.describe(("f" * 64, "0" * 32), "d" * 64)["feeds"], [])
+
+    def test_backward_wall_step_cannot_resurrect_a_stale_receipt(self):
+        boot = [self.now]
+        ledger = FeedHealth(self.root / "different-clocks.sqlite", self.feeds,
+                            clock=self.clock, monotonic=lambda: boot[0])
+        ledger.record(self.sample())
+        self.now += 16 * SEC
+        boot[0] += 16 * SEC
+        self.assertEqual(self.health(ledger=ledger)["reason"], "stale")
+        self.now -= 6 * SEC
+        boot[0] += SEC
+        self.assertEqual(self.health(ledger=ledger)["reason"], "clock_discontinuity")
+        self.now += 7 * SEC
+        self.assertEqual(self.health(ledger=ledger)["reason"], "clock_discontinuity")
 
     def test_replacement_cannot_inherit_health(self):
         self.ledger.record(self.sample())
@@ -97,7 +111,7 @@ class FeedHealthTests(unittest.TestCase):
     def test_restart_requires_fresh_observation(self):
         self.ledger.record(self.sample())
         self.now += SEC
-        restarted = FeedHealth(self.ledger.path, self.feeds, clock=self.clock)
+        restarted = FeedHealth(self.ledger.path, self.feeds, clock=self.clock, monotonic=self.clock)
         self.assertEqual(self.health(ledger=restarted)["reason"], "awaiting_observation_after_restart")
         restarted.record(self.sample(sequence=2))
         self.assertEqual(self.health(ledger=restarted)["state"], "healthy")
@@ -109,6 +123,9 @@ class FeedHealthTests(unittest.TestCase):
         self.ledger.record(normal)
         with sqlite3.connect(self.ledger.path) as db:
             db.execute("UPDATE head SET observed_ns=observed_ns+1")
+        self.assertEqual(self.health()["reason"], "integrity_failure")
+        with sqlite3.connect(self.ledger.path) as db:
+            db.execute("UPDATE head SET observed_ns=observed_ns-1, issue='untrusted text'")
         self.assertEqual(self.health()["reason"], "integrity_failure")
 
     def test_saturated_journal_surfaces_unknown(self):
@@ -127,7 +144,7 @@ class FeedHealthTests(unittest.TestCase):
         for index in range(4):
             for case, reason in cases.items():
                 with self.subTest(feed=index, case=case):
-                    ledger = FeedHealth(self.root / f"{index}-{case}.sqlite", self.feeds, clock=self.clock)
+                    ledger = FeedHealth(self.root / f"{index}-{case}.sqlite", self.feeds, clock=self.clock, monotonic=self.clock)
                     initial = self.sample(index)
                     ledger.record(initial)
                     self.now += 5 * SEC
