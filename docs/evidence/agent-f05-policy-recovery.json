@@ -1,0 +1,177 @@
+{
+  "schema": "agent-f05-policy-recovery-v1",
+  "scope": "Redacted index of the bounded native fault successor on the prepared Docker Desktop host",
+  "tested_source": "2bd5d0ad80dca357fc379f605b5e6bae53109a41",
+  "image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
+  "original_failure": "agent-reporting-native.json",
+  "diagnosis": {
+    "original_outage": "Two resolver futures timed out while policy was stopped",
+    "original_f05": "Resolver slot admission exhausted after direct policy readiness",
+    "isolated_docker_probe_ms": {
+      "initial_lookup": 24.446,
+      "missing_alias": 9.461,
+      "restored_alias": 8.308
+    }
+  },
+  "retained_launch_failures": [
+    {
+      "cause": "Package directory was outside the candidate checkout",
+      "business_http": 0,
+      "result_sha256": "ca1eb3201b9ec24bb6eb94ba8d3e1249d590f1a43d002bba456f63329c1ac62a"
+    },
+    {
+      "cause": "Native registry readiness failed in nested checkout with a 120-byte Unix socket pathname",
+      "business_http": 0,
+      "result_sha256": "ca1eb3201b9ec24bb6eb94ba8d3e1249d590f1a43d002bba456f63329c1ac62a"
+    }
+  ],
+  "passive_preflight": {
+    "samples": 2990,
+    "elapsed_seconds": 300.098212524,
+    "sha256": "a4be89ef8e2bf08bfe179ddebb2e18785697abc3c7dd20c22138132dad90b241"
+  },
+  "successor": {
+    "state": "PASS_BOUNDED_NATIVE_FAULTS",
+    "checks": [
+      {
+        "case": "F00",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F01",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F02",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F03",
+        "passed": true,
+        "status": 503
+      },
+      {
+        "case": "F04",
+        "passed": true,
+        "status": 503
+      },
+      {
+        "case": "F05",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F06",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F07",
+        "passed": true,
+        "status": 503
+      },
+      {
+        "case": "F08",
+        "passed": true,
+        "status": 503
+      },
+      {
+        "case": "F09",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F10",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F11",
+        "passed": true,
+        "status": 503
+      },
+      {
+        "case": "F12",
+        "passed": true,
+        "status": 503
+      },
+      {
+        "case": "F13",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F14",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F15",
+        "passed": true,
+        "status": 503
+      },
+      {
+        "case": "F16",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F17",
+        "passed": true,
+        "status": 200
+      },
+      {
+        "case": "F18",
+        "passed": true,
+        "status": 403
+      },
+      {
+        "case": "F19",
+        "passed": true,
+        "status": 200
+      }
+    ],
+    "unresolved": [],
+    "unexecuted": [],
+    "observed_status_counts": {
+      "200": 12,
+      "403": 1,
+      "503": 7
+    },
+    "completed_business_http_responses": 20,
+    "observed_legitimate_b_outage_cases": [
+      "F04",
+      "F08",
+      "F12"
+    ],
+    "cleanup_remaining": {
+      "containers": [],
+      "networks": []
+    },
+    "cleanup_errors": [],
+    "model_calls": 0,
+    "framework_runs": 0,
+    "resource_handle_fencing": "NOT CLAIMED"
+  },
+  "original_artifact_sha256": {
+    "fault-enrollment.json": "9532364ac5ca70993b47009beb41bd7009fae67686661f81466bf190e7621881",
+    "qualification-manifest.json": "736ae31ccd5126f115231cb2820f8a5e949b8d2fdcdf3b4a217ce23ecd3a608a",
+    "result.json": "3604e44b4c7fa9a59b4bece99d6307f960228c84aff834b9126a57a1415e26a8",
+    "F05.http": "069bee32ebe1fe155dbfd5e5cabccde1c9eeac9bbff50bf7d443ac3ba6476df9",
+    "session-audit-bundle.json": "8e017ef4fac14dedb8a7a91ecbb23e00775e1277c2f7defdb60a15edea809e59",
+    "F15-backend-positive-control.json": "9c6812a1050887467741de56c9f72f168a32d1cc6bcd2c0c8e44b5a8160b534e",
+    "observations.json": "1b32a43c813cb1252d1482be0caaddb1719d957d2ff712dc4257aa6c9e81cb37",
+    "native-agent-tail.json": "952f279d642bf5a3646bf2df7a065c0290183de2be4880f5d904b63009768604",
+    "fault-observations.jsonl": "af7f5ce0db4518f8385de0e879da2f3a5000acc46d3bc2f421ddac92115fbe30",
+    "image-source-check.json": "4b1310c40c394a09ee3ecd3519ab7e204875d67856ef3a76531a3f9fc17c783b"
+  },
+  "limits": [
+    "Stage 3 remains incomplete pending independent assessment of inherited PR #200 and the stage disposition.",
+    "Detector and policy availability qualification is limited to this fault fixture and Docker Desktop environment.",
+    "The prior primary/reporting cohort ran separately. The DNS change was measured on the same native API for the positive, denial and recovery cases with all 13 image source hashes matching.",
+    "Standard Linux, independent custody and full product acceptance remain open."
+  ]
+}
