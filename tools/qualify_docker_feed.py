@@ -9,6 +9,7 @@ from pathlib import Path
 import statistics
 import sys
 import time
+import traceback
 import uuid
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
@@ -52,11 +53,13 @@ def observe(config):
     responses = []
     started = time.monotonic()
     for sequence in range(1, config['samples'] + 1):
-        time.sleep(max(0, started + 5 * (sequence - 1) - time.monotonic()))
+        target = started + 5 * (sequence - 1)
+        time.sleep(max(0, target - time.monotonic()))
+        offset = time.monotonic() - target
         receipt = observer.sample(1, sequence)
         status = journal.record(receipt)
         view = journal.describe(feed.identity[:2], digest(registration))
-        responses.append({'receipt': receipt, 'record': status, 'view': view})
+        responses.append({'receipt': receipt, 'record': status, 'view': view, 'schedule_lag_s': offset})
     for offset, collector in enumerate((outsider, observer), start=1):
         receipt = collector.sample(1, config['samples'] + offset)
         status = journal.record(receipt)
@@ -83,7 +86,6 @@ def qualify(samples, report):
     registry_path = output / 'config/registry.sqlite'
     control = registry.Registry(registry_path, owner.public_key())
     system = uuid.uuid4().hex
-    network = None
     result = {'status': 'INCOMPLETE', 'source_revision': run('git', 'rev-parse', 'HEAD'),
               'source_dirty': bool(run('git', 'status', '--porcelain')), 'image': WORKLOAD_IMAGE,
               'requested_steady': samples, 'checks': {}}
@@ -134,32 +136,45 @@ def qualify(samples, report):
             '/opt/chakra/chakravyuh', '/opt/chakra/runtime', '/opt/chakra/tools', '/keys/observer', '/keys/outsider', '/journal'}
         result['checks']['helper_read_only'] = '--enable-stop' not in helper_info['Args']
         result['checks']['native_journal_verified'] = native_log.verify(producer.public_key())
-        result['checks']['one_native_observation_per_ready_sample'] = len(native) == samples + 1
         result['checks']['all_opportunities_retained'] = len(observed['responses']) == samples + 2
+        used_references = set()
         for index, response in enumerate(observed['responses'], start=1):
             value = authentic(response['receipt'], feed_key, domain=DOMAIN)
             health = response['view']['feeds'][0]
             reference = value['evidence_sha256']
             valid = (response['record'] == 'recorded' and response['view']['current_protection'] == 'unknown'
-                     and value['sequence'] == index and (value['owner_id'], value['system_id'], value['source_id']) ==
+                     and value['epoch'] == 1 and value['sequence'] == index
+                     and (value['owner_id'], value['system_id'], value['source_id']) ==
                      (config['owner_id'], system, config['source_id']) and value['binding_sha256'] == digest(registration))
             reason = 'permission_denied' if index == samples + 1 else None
             if reason is None and reference in native:
                 native_value = docker.verify_observation(native[reference], producer.public_key(), registration,
                     now_ns=health['received_ns'], max_age_seconds=5)
-                valid &= native_value['state'] == 'running' and native_value['identity'] == 'matched'
+                valid &= (reference not in used_references and native_value['component_id'] == 'workload'
+                          and native_value['state'] == 'running' and native_value['identity'] == 'matched'
+                          and value['observed_ns'] <= native_value['recorded_ns']
+                          <= native_value['received_ns'] <= health['received_ns'])
+                used_references.add(reference)
             else:
                 valid &= reason is not None and reference is None
             valid &= health['reason'] == reason and health['state'] == ('healthy' if reason is None else 'unknown')
             if index <= samples:
                 lag_ms = (health['received_ns'] - value['observed_ns']) / 1_000_000
-                result['steady'].append({'sequence': index, 'lag_ms': lag_ms, 'verified': valid})
+                schedule_lag_s = response['schedule_lag_s']
+                valid &= 0 <= schedule_lag_s < 5 and 0 <= lag_ms <= 5000
+                result['steady'].append({'sequence': index, 'lag_ms': lag_ms,
+                                         'schedule_lag_ms': schedule_lag_s * 1000, 'verified': valid})
             else:
                 result['checks']['role_denial' if reason else 'observer_recovery'] = valid
         lags = sorted(item['lag_ms'] for item in result['steady'])
         result['lag_ms'] = {'p50': statistics.median(lags), 'p95': lags[(95 * len(lags) + 99) // 100 - 1], 'max': max(lags)}
         result['checks']['steady_verified'] = len(lags) == samples and all(item['verified'] for item in result['steady'])
+        result['checks']['one_native_observation_per_ready_sample'] = (
+            len(used_references) == samples + 1 and used_references == native.keys())
         result['status'] = 'PASS' if all(result['checks'].values()) else 'FAIL'
+    except Exception as error:
+        result['error_type'] = type(error).__name__
+        fixture.write(output / 'qualification-failure.txt', traceback.format_exc().encode())
     finally:
         errors = []
         for cid in run('docker', 'ps', '-aq', '--no-trunc', '--filter', 'label=io.chakravyuh.instance=' + instance).split():
@@ -168,12 +183,16 @@ def qualify(samples, report):
                 run('docker', 'rm', '-f', cid)
             except RuntimeError:
                 errors.append('container_cleanup')
-        if network:
-            info = json.loads(run('docker', 'network', 'inspect', network))[0]
-            if info['Labels'].get('io.chakravyuh.instance') == instance and info['Labels'].get('io.chakravyuh.owner') == 'local-poc':
-                run('docker', 'network', 'rm', network)
-            else:
-                errors.append('network_ownership')
+        for network_id in run('docker', 'network', 'ls', '-q', '--no-trunc',
+                              '--filter', 'label=io.chakravyuh.instance=' + instance).split():
+            try:
+                info = json.loads(run('docker', 'network', 'inspect', network_id))[0]
+                if info['Id'] != network_id or info['Labels'].get('io.chakravyuh.instance') != instance \
+                        or info['Labels'].get('io.chakravyuh.owner') != 'local-poc':
+                    raise RuntimeError('network ownership differs')
+                run('docker', 'network', 'rm', network_id)
+            except RuntimeError:
+                errors.append('network_cleanup')
         counts = {key: len(run('docker', *args, '--filter', 'label=io.chakravyuh.instance=' + instance).split())
                   for key, args in {'containers': ('ps', '-aq'), 'networks': ('network', 'ls', '-q')}.items()}
         result['cleanup'] = {'errors': errors, **counts}
