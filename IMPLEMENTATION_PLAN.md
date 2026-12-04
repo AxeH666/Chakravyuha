@@ -4556,3 +4556,11 @@ The scoped inventory now projects typed, source-backed relationships from the or
 ## 4 December 2026 · Stage 4.3 signed feed-health journal
 
 The owner-authorized Stage 4 implementation now has a signed local feed-health journal and an authenticated read route. Health is pinned to the current owner/system registration. The controlled-clock cohort exercised 240 steady heartbeats and 36 fault/control scenarios across four signed local fixtures. TLS checks exercise explicit system grants and registration retirement. These are off-device contract and transport observations. The four real software/agent feeds still need native collector wiring and the frozen wall-time Q-03 qualification, including independent readback and continuity. The Q-01/Q-02 entity/path and native denominators remain open. Incoming health has no enforcement or broker authority.
+
+## 4 December 2026 · Stage 4.3 native Docker feed
+
+The read-only collector checks a fresh signed observation over the existing Docker helper's authenticated TLS route. It pins the owner, current registration, exact component and distinct native and feed keys. The observer sees finite health evidence. The helper retains the native receipts, and the native, account and broker authority paths remain independent.
+
+The prepared local Docker Desktop fixture verified 60/60 steady observations at five-second nominal cadence, one observer-role denial, and recovery. Delivery lag was 84.141 ms p50, 100.416 ms p95 and 106.241 ms maximum. An offline replay independently verified 62 signed heartbeats against the persisted collector observations and an exact one-to-one set of 61 signed native receipts. The first launch could not enroll an image addressed by local ID alone; it left zero owned resources. The corrected run used the prepared image's repository digest and `--pull never`. The smoke of the revised verifier included the cadence measurements omitted by the original harness.
+
+These results qualify the one-workload local sampling path. The original run did not record per-slot scheduling lag and did not exercise the worker's continuous scheduling loop. Full Q-01–03, native live agent feeds, monitored retention and cross-boundary custody are still open. [Redacted evidence and source binding](docs/evidence/stage4-docker-feed.json).

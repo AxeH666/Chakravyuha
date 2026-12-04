@@ -1,0 +1,480 @@
+{
+  "schema": "stage4-docker-feed-evidence-v1",
+  "date_utc": "2026-12-04",
+  "environment": "Prepared WSL2 / Docker Desktop Linux engine 29.9.3 API 1.56, one synthetic owned workload on isolated local infrastructure",
+  "scope": "Signed read-only monitoring of one enrolled workload via the Docker helper",
+  "qualification": {
+    "single_workload_cadenced_sample_path": "PASS",
+    "Q-01": "OPEN",
+    "Q-02": "OPEN",
+    "Q-03": "OPEN",
+    "standard_linux": "NOT TESTED",
+    "independent_custody": "NOT TESTED",
+    "native_android": "NOT TESTED HERE",
+    "continuous_worker_loop": "FOCUSED TESTS ONLY",
+    "product": "INCOMPLETE"
+  },
+  "original_bootstrap": {
+    "sha256": "a5b02c74742c3f87b641dfe0b0bf22b4e4ecc1a5ae4ba44a1c895b5721a0f82d",
+    "record": {
+      "checks": {},
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "requested_steady": 3,
+      "source_dirty": false,
+      "source_revision": "c56831077a6caa2dea7cd02a536ad33bfff879a7",
+      "status": "INCOMPLETE"
+    }
+  },
+  "bootstrap_reason": "An image addressed by a local ID alone did not meet the existing workload enrollment requirement for a repository digest",
+  "scoped_recovery_smoke": {
+    "sha256": "dcdd4c8bd1bed418a6e1a4d72c60d9a1c511ee2c2f2424c22a647dd5f90bbc55",
+    "record": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "lag_ms": {
+        "max": 89.550866,
+        "p50": 76.014272,
+        "p95": 89.550866
+      },
+      "requested_steady": 3,
+      "source_dirty": false,
+      "source_revision": "b7ebd6f2a01647c7fbde31913bfa77ffad38c1b9",
+      "status": "PASS",
+      "steady": [
+        {
+          "lag_ms": 68.841443,
+          "sequence": 1,
+          "verified": true
+        },
+        {
+          "lag_ms": 76.014272,
+          "sequence": 2,
+          "verified": true
+        },
+        {
+          "lag_ms": 89.550866,
+          "sequence": 3,
+          "verified": true
+        }
+      ]
+    }
+  },
+  "steady": {
+    "sha256": "e77381445c70a7c90368b90876ad08a1837a2e6be3b6923a6126b84f1c0673c8",
+    "record": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "lag_ms": {
+        "max": 106.240702,
+        "p50": 84.140891,
+        "p95": 100.415826
+      },
+      "requested_steady": 60,
+      "source_dirty": false,
+      "source_revision": "b7ebd6f2a01647c7fbde31913bfa77ffad38c1b9",
+      "status": "PASS",
+      "steady": [
+        {
+          "lag_ms": 73.429315,
+          "sequence": 1,
+          "verified": true
+        },
+        {
+          "lag_ms": 85.984942,
+          "sequence": 2,
+          "verified": true
+        },
+        {
+          "lag_ms": 75.70004,
+          "sequence": 3,
+          "verified": true
+        },
+        {
+          "lag_ms": 85.49928,
+          "sequence": 4,
+          "verified": true
+        },
+        {
+          "lag_ms": 84.194441,
+          "sequence": 5,
+          "verified": true
+        },
+        {
+          "lag_ms": 83.47926,
+          "sequence": 6,
+          "verified": true
+        },
+        {
+          "lag_ms": 88.72859,
+          "sequence": 7,
+          "verified": true
+        },
+        {
+          "lag_ms": 96.900152,
+          "sequence": 8,
+          "verified": true
+        },
+        {
+          "lag_ms": 92.775895,
+          "sequence": 9,
+          "verified": true
+        },
+        {
+          "lag_ms": 90.113017,
+          "sequence": 10,
+          "verified": true
+        },
+        {
+          "lag_ms": 86.341211,
+          "sequence": 11,
+          "verified": true
+        },
+        {
+          "lag_ms": 74.321407,
+          "sequence": 12,
+          "verified": true
+        },
+        {
+          "lag_ms": 100.725375,
+          "sequence": 13,
+          "verified": true
+        },
+        {
+          "lag_ms": 82.081215,
+          "sequence": 14,
+          "verified": true
+        },
+        {
+          "lag_ms": 79.041801,
+          "sequence": 15,
+          "verified": true
+        },
+        {
+          "lag_ms": 104.845628,
+          "sequence": 16,
+          "verified": true
+        },
+        {
+          "lag_ms": 87.239553,
+          "sequence": 17,
+          "verified": true
+        },
+        {
+          "lag_ms": 89.361419,
+          "sequence": 18,
+          "verified": true
+        },
+        {
+          "lag_ms": 106.240702,
+          "sequence": 19,
+          "verified": true
+        },
+        {
+          "lag_ms": 93.046073,
+          "sequence": 20,
+          "verified": true
+        },
+        {
+          "lag_ms": 99.131859,
+          "sequence": 21,
+          "verified": true
+        },
+        {
+          "lag_ms": 84.374082,
+          "sequence": 22,
+          "verified": true
+        },
+        {
+          "lag_ms": 87.187287,
+          "sequence": 23,
+          "verified": true
+        },
+        {
+          "lag_ms": 75.643965,
+          "sequence": 24,
+          "verified": true
+        },
+        {
+          "lag_ms": 100.415826,
+          "sequence": 25,
+          "verified": true
+        },
+        {
+          "lag_ms": 85.784526,
+          "sequence": 26,
+          "verified": true
+        },
+        {
+          "lag_ms": 79.280001,
+          "sequence": 27,
+          "verified": true
+        },
+        {
+          "lag_ms": 84.424603,
+          "sequence": 28,
+          "verified": true
+        },
+        {
+          "lag_ms": 93.530983,
+          "sequence": 29,
+          "verified": true
+        },
+        {
+          "lag_ms": 71.366755,
+          "sequence": 30,
+          "verified": true
+        },
+        {
+          "lag_ms": 77.32564,
+          "sequence": 31,
+          "verified": true
+        },
+        {
+          "lag_ms": 89.562233,
+          "sequence": 32,
+          "verified": true
+        },
+        {
+          "lag_ms": 86.995671,
+          "sequence": 33,
+          "verified": true
+        },
+        {
+          "lag_ms": 94.806922,
+          "sequence": 34,
+          "verified": true
+        },
+        {
+          "lag_ms": 76.767405,
+          "sequence": 35,
+          "verified": true
+        },
+        {
+          "lag_ms": 87.197963,
+          "sequence": 36,
+          "verified": true
+        },
+        {
+          "lag_ms": 93.528723,
+          "sequence": 37,
+          "verified": true
+        },
+        {
+          "lag_ms": 81.291707,
+          "sequence": 38,
+          "verified": true
+        },
+        {
+          "lag_ms": 79.42455,
+          "sequence": 39,
+          "verified": true
+        },
+        {
+          "lag_ms": 83.849426,
+          "sequence": 40,
+          "verified": true
+        },
+        {
+          "lag_ms": 83.402571,
+          "sequence": 41,
+          "verified": true
+        },
+        {
+          "lag_ms": 77.099173,
+          "sequence": 42,
+          "verified": true
+        },
+        {
+          "lag_ms": 75.243494,
+          "sequence": 43,
+          "verified": true
+        },
+        {
+          "lag_ms": 84.087341,
+          "sequence": 44,
+          "verified": true
+        },
+        {
+          "lag_ms": 79.295435,
+          "sequence": 45,
+          "verified": true
+        },
+        {
+          "lag_ms": 72.725979,
+          "sequence": 46,
+          "verified": true
+        },
+        {
+          "lag_ms": 79.446937,
+          "sequence": 47,
+          "verified": true
+        },
+        {
+          "lag_ms": 67.237984,
+          "sequence": 48,
+          "verified": true
+        },
+        {
+          "lag_ms": 85.562198,
+          "sequence": 49,
+          "verified": true
+        },
+        {
+          "lag_ms": 77.264921,
+          "sequence": 50,
+          "verified": true
+        },
+        {
+          "lag_ms": 71.362909,
+          "sequence": 51,
+          "verified": true
+        },
+        {
+          "lag_ms": 84.967197,
+          "sequence": 52,
+          "verified": true
+        },
+        {
+          "lag_ms": 78.645162,
+          "sequence": 53,
+          "verified": true
+        },
+        {
+          "lag_ms": 80.120511,
+          "sequence": 54,
+          "verified": true
+        },
+        {
+          "lag_ms": 81.398751,
+          "sequence": 55,
+          "verified": true
+        },
+        {
+          "lag_ms": 90.505835,
+          "sequence": 56,
+          "verified": true
+        },
+        {
+          "lag_ms": 67.505737,
+          "sequence": 57,
+          "verified": true
+        },
+        {
+          "lag_ms": 72.12166,
+          "sequence": 58,
+          "verified": true
+        },
+        {
+          "lag_ms": 74.258747,
+          "sequence": 59,
+          "verified": true
+        },
+        {
+          "lag_ms": 88.588218,
+          "sequence": 60,
+          "verified": true
+        }
+      ]
+    }
+  },
+  "steady_receipt_revalidation": {
+    "sha256": "a4d9c803a5c7d5ea2c38326f66d6485113965689d3c7d51f270d6c2a24556231",
+    "record": {
+      "one_to_one_native_receipts": 61,
+      "sampled_source": "b7ebd6f2a01647c7fbde31913bfa77ffad38c1b9",
+      "status": "PASS",
+      "summary_sha256": "e77381445c70a7c90368b90876ad08a1837a2e6be3b6923a6126b84f1c0673c8",
+      "verified_signed_heartbeats": 62
+    }
+  },
+  "revised_verifier_smoke": {
+    "sha256": "640f5c89608614f1c03ea5d0bb154b62a84ccda0d72e482d4c635a323285bd02",
+    "record": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "lag_ms": {
+        "max": 83.936231,
+        "p50": 81.957797,
+        "p95": 83.936231
+      },
+      "requested_steady": 3,
+      "source_dirty": false,
+      "source_revision": "47708033fe4121b0da25981a328b118e480678b9",
+      "status": "PASS",
+      "steady": [
+        {
+          "lag_ms": 65.979293,
+          "schedule_lag_ms": 0.13000998296774924,
+          "sequence": 1,
+          "verified": true
+        },
+        {
+          "lag_ms": 81.957797,
+          "schedule_lag_ms": 0.3770600014831871,
+          "sequence": 2,
+          "verified": true
+        },
+        {
+          "lag_ms": 83.936231,
+          "schedule_lag_ms": 0.30639799661003053,
+          "sequence": 3,
+          "verified": true
+        }
+      ]
+    }
+  },
+  "limitations": [
+    "The sixty scheduled samples call the sampler directly. Their retained measurements cover poll start to signed heartbeat admission. The original harness did not instrument schedule lag.",
+    "Four authenticated feeds, all 36 wall-time controls, strict transport deadline and lifecycle supervision, sustained retention, independent custody and native agent feeds remain open.",
+    "Health attests source observation. It confers no enforcement, management or response authority. The test did not measure business overhead."
+  ],
+  "collector_source_sha256": "5fdcad1fe1d50d22e341be1eb64966ba22ae51bb4273a0d6c2367a852c548259",
+  "incremental_paid_spend": 0
+}
