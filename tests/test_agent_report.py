@@ -83,7 +83,7 @@ class AgentReportTests(Fixture,unittest.TestCase):
         from chakravyuh.ontology import agent_snapshot
 
         roots = copy.deepcopy(self.registration['value'])
-        reassigned = dict(self.b, task=self.a['task'], execution='e' * 32)
+        reassigned = dict(self.b, task=self.a['task'], execution=self.a['execution'])
         roots['roots'][self.a['task']] = reassigned
         self.args['registrations'].append(signed(roots,self.keys['owner'],domain=tasks.ROOT_DOMAIN))
         verifier,report,_=self.build()
@@ -92,8 +92,10 @@ class AgentReportTests(Fixture,unittest.TestCase):
         observed=next(fact.subject for fact in snapshot.facts if fact.predicate=='invokes_tool')
         by_task={fact.subject:fact.object for fact in snapshot.facts
                  if fact.predicate=='part_of' and snapshot.nodes[fact.subject]['kind']=='task'}
-        original=snapshot.node('task',(self.a['task'],self.a['execution']))
-        replacement=snapshot.node('task',(reassigned['task'],reassigned['execution']))
+        original=snapshot.node('task',(digest(self.registration['value']),self.a['agent'],
+                                       self.a['task'],self.a['execution']))
+        replacement=snapshot.node('task',(digest(roots),reassigned['agent'],
+                                          reassigned['task'],reassigned['execution']))
         self.assertEqual(observed,original)
         self.assertNotEqual(by_task[original],by_task[replacement])
 

@@ -167,11 +167,11 @@ def agent_snapshot(identity, reporter, report):
     snapshot = Snapshot(identity, digest(report), "historical")
     tool = snapshot.node("tool", AUDIENCE, revision=reporter.verifier.policy_revision)
     snapshot.relate(tool, "part_of", snapshot.system, snapshot.source)
-    for envelope in reporter.verifier.registrations.values():
+    for revision, envelope in reporter.verifier.registrations.items():
         reference = digest(envelope)
         for grant in envelope["value"]["roots"].values():
             agent = snapshot.node("agent", grant["key"])
-            task = snapshot.node("task", (grant["task"], grant["execution"]))
+            task = snapshot.node("task", (revision, grant["agent"], grant["task"], grant["execution"]))
             target = snapshot.node("resource", grant["resource"])
             snapshot.relate(agent, "part_of", snapshot.system, reference)
             snapshot.relate(task, "part_of", agent, reference,
@@ -183,7 +183,7 @@ def agent_snapshot(identity, reporter, report):
     for row in value["requests"]:
         if row["native_attribution"] != "VERIFIED_NATIVE" or row["status"] != 200:
             continue
-        task = snapshot.node("task", (row["task"], row["execution"]))
+        task = snapshot.node("task", (row["task_revision"], row["agent"], row["task"], row["execution"]))
         target = snapshot.node("resource", row["resource"])
         snapshot.relate(task, "invokes_tool", tool, row["native_receipt_sha256"],
                         provenance="observed", observed_ns=row["observed_ns"])
