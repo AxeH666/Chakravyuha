@@ -1,0 +1,107 @@
+{
+  "schema": "pre-stage-4-consistency-sweep-v1",
+  "date": "2026-12-04",
+  "scope": "Git/PR state, current status records, native evidence hashes, source/image binding, local links, JSON and unit tests. No Stage 4 implementation.",
+  "base_main": "1f089c03c90a40c92bc42b7528e2821807634f64",
+  "sweep_branch": "docs/pre-stage4-consistency",
+  "checks": {
+    "pr_200_tree_match": true,
+    "pr_200_parents": [
+      "e3ac387cd987d0895d6a9f739d34b8a608a96929",
+      "c79827bb2fdd23c2273ac5843a60c2bfeda60f93"
+    ],
+    "native_count_assertions": 32,
+    "native_count_failures": 0,
+    "native_evidence_hashes_checked": 31,
+    "native_evidence_hash_mismatches": 0,
+    "image_source_hashes_checked": 13,
+    "image_source_hash_mismatches": 0,
+    "json_documents_parsed": 610,
+    "json_documents_invalid": 0,
+    "changed_document_local_link_targets_missing": 0,
+    "focused_report_fault_response_recovery_tests": {
+      "tests": 48,
+      "result": "PASS",
+      "log": ".local/consolidation-resume/agent-reporting-final-head-tests-c79827b.log",
+      "log_sha256": "5fb10cc518ce4e5d4963d2afb3e2bf905bd12bc74334ac7fc0d0d8d71392e3f6"
+    }
+  },
+  "full_suite": {
+    "command": "PYTHONPATH=. .venv/bin/python -m unittest discover -s tests -p 'test_*.py'",
+    "tests": 1448,
+    "failures": 6,
+    "skipped": 17,
+    "result": "FAILED",
+    "log": ".local/consolidation-resume/full-consistency-unittest.log",
+    "log_sha256": "cf508e21f5b0f6f68d10eab220217799e502b3f33de5f6fcdef75fa82b71047c",
+    "rerun_at_pre_pr200_main": {
+      "revision": "e3ac387cd987d0895d6a9f739d34b8a608a96929",
+      "tests": 6,
+      "failures": 6,
+      "result": "FAILED",
+      "log": ".local/consolidation-resume/full-consistency-e3ac-six-tests.log",
+      "log_sha256": "fab8b68e69060c75818e541379a671ed80b691884ff7cde140dff689336e70af",
+      "interpretation": "all six failures pre-date PR #200 and the consistency sweep"
+    },
+    "failing_tests": [
+      {
+        "test": "tests.test_adversarial_v1.CommittedEvidenceTests.test_committed_source_inputs_match_recorded_revision",
+        "category": "historical fixture current-tree pin drift",
+        "detail": "chakravyuh/authorization_lab.py and chakravyuh/evidence.py no longer match the qualified current-fixture pins"
+      },
+      {
+        "test": "tests.test_adversarial_v2.CommittedEvidenceTests.test_committed_source_inputs_match_recorded_revision",
+        "category": "historical fixture current-tree pin drift",
+        "detail": "eight current files differ from the qualified pins; no silent re-pin applied"
+      },
+      {
+        "test": "tests.test_adversarial_v3.CommittedArtifactTests.test_committed_source_inputs_match_recorded_revision",
+        "category": "historical fixture current-tree pin drift",
+        "detail": "chakravyuh/evidence.py no longer matches its historical fixture digest"
+      },
+      {
+        "test": "tests.test_candidate_pack.CommittedCandidatePackTests.test_candidate_manifest_verifies",
+        "category": "historical manifest checked against moving root",
+        "detail": "current repository files no longer match the candidate manifest configuration"
+      },
+      {
+        "test": "tests.test_candidate_pack.CommittedCandidatePackTests.test_fresh_worktree_reproduces_without_local_state",
+        "category": "historical manifest checked against moving root",
+        "detail": "fresh worktree uses HEAD rather than the candidate manifest source commit"
+      },
+      {
+        "test": "tests.test_release_manifest.CommittedManifestTests.test_committed_manifest_verifies_with_documented_pins",
+        "category": "historical manifest checked against moving root",
+        "detail": "current repository files no longer match the release manifest configuration"
+      }
+    ]
+  },
+  "manual_historical_root_reproduction": {
+    "candidate": {
+      "source_commit": "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb",
+      "result_with_current_manifest_and_historical_source_root": "PASS"
+    },
+    "release": {
+      "source_commit": "ef91bda73519c652b34e68e20180356e64612734",
+      "result_with_current_manifest_and_historical_source_root": "PASS"
+    },
+    "scope": "read-only diagnostic only; no test or historical manifest was changed"
+  },
+  "disposition": "Do not silently update historical source pins or rewrite the six tests during a documentation sweep. The historical V1–V3 fixtures need an explicit source-equivalence/requalification decision and the manifest tests need to use their recorded source roots. Until then the full suite is not green; focused native evidence and the 48-test report/fault suite remain valid within their recorded scope.",
+  "reviewer_identity_correction": {
+    "note": ".local/consolidation-resume/agent-reporting-reviewer-identity-correction-20261204.md",
+    "sha256": "e1d7b581f9ab0ba9e328f97c60e7dca4a08aff1e5d97d43bb876c53df50e1a76",
+    "correct_reviewer": "current CHAKRAVYUH continuation agent, Ergo 1.0 (amazon/ergo-1.0 via OpenRouter)"
+  },
+  "owner_untracked_preserved": [
+    "BlackKrait_ChakraVyuh_Product_Decision_Record_v0.2.md",
+    "docs/consolidated-roadmap.md"
+  ],
+  "held_branch_preserved": {
+    "name": "fix/twenty-presenter-home",
+    "pr": 185,
+    "head": "aee4ed9e3266e136e52e06e2dc47a41c9e2d8a0f"
+  },
+  "stage_3": "INCOMPLETE",
+  "stage_4": "NOT_STARTED"
+}

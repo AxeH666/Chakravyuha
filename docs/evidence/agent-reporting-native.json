@@ -23,7 +23,12 @@
   "drona": "UNAVAILABLE; no provider/client configured or called; local Qwen supplies agent tool selection only",
   "review": {
     "kind": "owner-authorized non-independent review",
-    "reviewer": "current CHAKRAVYUH continuation agent, DeepSeek V4.1 Flash via OpenRouter",
+    "reviewer": "current CHAKRAVYUH continuation agent, Ergo 1.0 (amazon/ergo-1.0 via OpenRouter)",
+    "reviewer_identity_correction": {
+      "note": ".local/consolidation-resume/agent-reporting-reviewer-identity-correction-20261204.md",
+      "sha256": "e1d7b581f9ab0ba9e328f97c60e7dca4a08aff1e5d97d43bb876c53df50e1a76",
+      "supersedes": "incorrect DeepSeek model metadata in the two original review notes"
+    },
     "owner_decision": "pending_answers.md#4-december-2026--bounded-pr-200-reviewer-exception",
     "initial_review": {
       "source": "428d552a8a3787351708cb0d7ffd442d9b0eba7b",
