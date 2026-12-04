@@ -26,6 +26,7 @@ from chakravyuh.adapters.workload import sign
 from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.decision_log import _decode,_private
 from chakravyuh.evidence import canonical,digest
+from chakravyuh.inventory import Inventory,historical_android_file
 from chakravyuh.operator_api import Account,Incident,OperatorAPI
 from tools.android_camera_setup import write_private
 from tools.android_file_grant_lab import context
@@ -160,13 +161,20 @@ def verify_export(args):
 
 def show(args):
     from playwright.sync_api import expect,sync_playwright
-    directory,_envelope,_owner,_verifier=trust(args.directory);report=report_at(directory)
-    report()  # fail on altered/missing proof before opening a presentation window
+    directory,_envelope,_owner,verifier=trust(args.directory);report=report_at(directory)
+    document=report()  # fail on altered/missing proof before opening a presentation window
+    sources=[]
+    if report.value['mode']=='HISTORICAL_REPLAY':
+        tails={name:item['tail'] for name,item in document['value']['artifacts'].items()}
+        sources.append(historical_android_file(verifier,document,
+            dict(registration_sha256=digest(verifier.envelope),tails=tails)))
     session=directory/('view-'+secrets.token_hex(8));session.mkdir(mode=0o700)
     pki=browser_pki(session);token=secrets.token_hex(32)
-    account=Account('android-file-viewer',sha256(token.encode()).hexdigest(),'viewer',frozenset({report.id}),time.time_ns()+3600*10**9)
+    account=Account('android-file-viewer',sha256(token.encode()).hexdigest(),'viewer',frozenset({report.id}),
+        time.time_ns()+3600*10**9,system_grants=frozenset(source.identity for source in sources))
     api=OperatorAPI(session,accounts=[account],incidents=[Incident(report.id,report,view=report.view)],
-        audit_key=Ed25519PrivateKey.generate(),certificate=pki/'server.crt',private_key=pki/'server.key',dashboard=True)
+        audit_key=Ed25519PrivateKey.generate(),certificate=pki/'server.crt',private_key=pki/'server.key',dashboard=True,
+        inventory=Inventory(sources) if sources else None)
     cert=x509.load_pem_x509_certificate((pki/'server.crt').read_bytes())
     spki=cert.public_key().public_bytes(serialization.Encoding.DER,serialization.PublicFormat.SubjectPublicKeyInfo)
     pin=base64.b64encode(sha256(spki).digest()).decode()
@@ -185,6 +193,21 @@ def show(args):
                     target=args.screenshot.absolute();_private(target.parent,directory=True)
                     write_private(target,page.screenshot(full_page=True,mask=[page.locator('#access-token')]))
                 if args.check:
+                    if sources:
+                        owner_id,system_id=sources[0].identity
+                        root=f'/api/inventory/{owner_id}/{system_id}'
+                        inventory,relationships,feeds=page.evaluate('''async ({root, token}) => {
+                            const headers = {Authorization: 'Bearer ' + token};
+                            const inventory = await fetch('/api/inventory', {headers});
+                            const relationships = await fetch(root + '/relationships', {headers});
+                            const feeds = await fetch(root + '/feeds', {headers});
+                            return [await inventory.json(), await relationships.json(), feeds.status];
+                        }''',dict(root=root,token=token))
+                        row,=inventory['systems']
+                        if (row['enrollment']!='historical' or row['protection']!='unknown'
+                                or relationships['observation']!='historical'
+                                or relationships['current_authority']!='unknown' or feeds!=503):
+                            raise ValueError('historical file inventory boundary differs')
                     for cohort in report.view()['adapter']['file']['matched_cohorts']:
                         expect(page.locator('#android-file-evidence')).to_contain_text('Matched source cohort · '+cohort['source_mode'])
                         expect(page.locator('#android-file-evidence')).to_contain_text('INCOMPLETE')
