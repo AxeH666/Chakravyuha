@@ -506,13 +506,13 @@ class CommittedEvidenceTests(unittest.TestCase):
                              "runtime/AdvBusiness.Dockerfile", ".dockerignore",
                              "chakravyuh/runtime.py", "chakravyuh/business_lab.py",
                              "runtime/business_server.py"}
-        from tests.demonstration_source_pins import QUALIFIED_FIXTURE_SHA256
+        from tests.demonstration_source_pins import current_fixture_sha256
         for relative, digest in value["source_inputs"].items():
             blob = historical_blob(ROOT, revision, relative)
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
             if relative not in extended_by_later:
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
-                                 QUALIFIED_FIXTURE_SHA256.get(relative, digest), relative)
+                                 current_fixture_sha256(relative, digest), relative)
         self.assertTrue(extended_by_later <= set(value["source_inputs"]))
 
     def test_signing_key_file_matches_artifact_claim(self):

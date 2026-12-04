@@ -7,3 +7,20 @@ QUALIFIED_FIXTURE_SHA256 = {
     "chakravyuh/authorization_lab.py": "47886d2379d40fbe3dc6fbd091ee2163e44ffbebe5e2341d21d34fd7f1bbda20",
     "chakravyuh/vault_lab.py": "85b2976a63f279fcd62f913bc3f2fe458045c43ee2b348e4ced2e050f31075a9",
 }
+
+# Preserve the PR #122 pins above. PR #197 added opt-in task forwarding and
+# signature domains. The default Envoy output and legacy evidence signatures
+# match the prior implementation. PR #202 separately qualified the intentional
+# Compose DNS change on the native policy-recovery path. None of these results
+# requalifies the historical V1–V3 native cohorts on current source.
+CURRENT_SCOPED_FIXTURE_SHA256 = {
+    "chakravyuh/authorization_lab.py": "f22d349f154bb9760529f5b89f63c6d36cd0414efb2707dfa6516f6d9b528a73",
+    "chakravyuh/evidence.py": "e5fbadc61e223e5e892557f21bb0f91ee6670fb8bed944e3f84fbdd07e2b6a1f",
+    "runtime/authorization-compose.yaml": "4d0342d7e3acd876e3964f676ff3716287a157e2561ba9e2b7ba2f967701a3cf",
+}
+
+
+def current_fixture_sha256(relative, historical_digest):
+    if relative in CURRENT_SCOPED_FIXTURE_SHA256:
+        return CURRENT_SCOPED_FIXTURE_SHA256[relative]
+    return QUALIFIED_FIXTURE_SHA256.get(relative, historical_digest)

@@ -19,6 +19,7 @@ from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
 
 from chakravyuh import exhibition
 from chakravyuh import release_manifest as manifest
+from tests.historical_manifest import assert_current_evidence_matches, historical_checkout
 
 ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "docs/evidence/candidate-manifest.json"
@@ -27,6 +28,7 @@ PINS = ROOT / "docs/evidence/candidate-pins.json"
 PUBLIC = ROOT / "docs/evidence/release-manifest.pub"
 SUMMARY = ROOT / "docs/evidence/candidate-evidence-summary.json"
 INVENTORY = ROOT / "docs/evidence/candidate-attempt-inventory.json"
+RECORDED_SOURCE = "914f76d0981db9d6cd82cbe5ce1480c9c57a06cb"
 
 
 def read(path):
@@ -52,14 +54,14 @@ class CommittedCandidatePackTests(unittest.TestCase):
         cls.public_key = manifest.Ed25519PublicKey.from_public_bytes(
             manifest._public_key_bytes(PUBLIC.read_bytes()))
 
-    def verify(self, path=PACK):
-        return manifest.verify_manifest(
-            path, self.public_key, self.pins, root=ROOT,
-            expected=self.expected)
-
     def test_candidate_manifest_verifies(self):
-        result = self.verify()
-        self.assertEqual(result["result"], "PASS", result["reasons"])
+        envelope = read(PACK)
+        self.assertEqual(envelope["value"]["source"]["commit"], RECORDED_SOURCE)
+        with historical_checkout(ROOT, RECORDED_SOURCE) as source:
+            result = manifest.verify_manifest(PACK, self.public_key, self.pins,
+                                              root=source, expected=self.expected)
+            self.assertEqual(result["result"], "PASS", result["reasons"])
+            assert_current_evidence_matches(self, envelope, source, ROOT)
         self.assertEqual(result["product_acceptance"], "INCOMPLETE")
         self.assertEqual(result["custody"],
                          "not established by this verifier")
@@ -115,23 +117,15 @@ class CommittedCandidatePackTests(unittest.TestCase):
                          "NOT PRODUCED")
 
     def test_fresh_worktree_reproduces_without_local_state(self):
-        directory = tempfile.mkdtemp(
-            prefix="candidate-fresh-", dir="/tmp/opencode")
-        Path(directory).rmdir()
-        try:
-            subprocess.run(
-                ["git", "-C", str(ROOT), "worktree", "add", "--detach",
-                 directory, "HEAD"],
-                check=True, capture_output=True, text=True, timeout=120)
-            worktree = Path(directory)
+        with historical_checkout(ROOT, RECORDED_SOURCE) as worktree:
             self.assertFalse((worktree / ".local").exists())
             env = dict(os.environ)
             env["PYTHONPATH"] = str(worktree)
             result = subprocess.run(
-                [sys.executable, "-m", "chakravyuh.release_manifest",
-                 "verify", "docs/evidence/candidate-manifest.json",
-                 "--public-key", "docs/evidence/release-manifest.pub",
-                 "--expect", "docs/evidence/candidate-expectations.json",
+                [sys.executable, "-B", "-m", "chakravyuh.release_manifest",
+                 "verify", str(PACK),
+                 "--public-key", str(PUBLIC),
+                 "--expect", str(EXPECT),
                  *pin_arguments(self.pins)],
                 cwd=worktree, env=env, capture_output=True, text=True,
                 timeout=180)
@@ -140,11 +134,6 @@ class CommittedCandidatePackTests(unittest.TestCase):
             payload = json.loads(result.stdout)
             self.assertEqual(payload["result"], "PASS", payload["reasons"])
             self.assertFalse((worktree / ".local").exists())
-        finally:
-            subprocess.run(
-                ["git", "-C", str(ROOT), "worktree", "remove", "--force",
-                 directory],
-                capture_output=True, text=True, timeout=120)
 
 
 class CandidateVerifierNegativeTests(unittest.TestCase):

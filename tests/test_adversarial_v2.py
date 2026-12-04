@@ -379,7 +379,7 @@ class CommittedEvidenceTests(unittest.TestCase):
         later-extended files.
         """
         import hashlib
-        import subprocess
+        from tests.test_adversarial_v1 import historical_blob
         value = self.verify_artifact(self.artifact, self.public)
         revision = value["source_revision"]
         # Demonstration release: the business and authorizer fixtures keep
@@ -390,14 +390,13 @@ class CommittedEvidenceTests(unittest.TestCase):
                              "chakravyuh/business_lab.py",
                              "runtime/authorization_server.py",
                              "runtime/business_server.py"}
-        from tests.demonstration_source_pins import QUALIFIED_FIXTURE_SHA256
+        from tests.demonstration_source_pins import current_fixture_sha256
         for relative, digest in value["source_inputs"].items():
-            blob = subprocess.run(["git", "-C", str(ROOT), "show", f"{revision}:{relative}"],
-                                  capture_output=True, check=True).stdout
+            blob = historical_blob(ROOT, revision, relative)
             self.assertEqual(hashlib.sha256(blob).hexdigest(), digest, relative)
             if relative not in extended_by_later:
                 self.assertEqual(hashlib.sha256((ROOT / relative).read_bytes()).hexdigest(),
-                                 QUALIFIED_FIXTURE_SHA256.get(relative, digest), f"{relative} (current tree)")
+                                 current_fixture_sha256(relative, digest), f"{relative} (current tree)")
         self.assertTrue(extended_by_later <= set(value["source_inputs"]))
 
     def test_committed_artifact_contains_no_local_paths_or_capabilities(self):

@@ -467,6 +467,7 @@ class CommittedManifestTests(unittest.TestCase):
     """The committed manifest is a primary deliverable; keep it regression-tested."""
 
     ROOT = Path(__file__).resolve().parents[1]
+    RECORDED_SOURCE = "ef91bda73519c652b34e68e20180356e64612734"
     PINS = {
         "exhibition-layers": {
             "public_key_sha256":
@@ -488,14 +489,20 @@ class CommittedManifestTests(unittest.TestCase):
     }
 
     def test_committed_manifest_verifies_with_documented_pins(self):
+        from tests.historical_manifest import assert_current_evidence_matches, historical_checkout
+
         public = Ed25519PublicKey.from_public_bytes(
             (self.ROOT / "docs/evidence/release-manifest.pub").read_bytes())
         expected = manifest.read_json(
             self.ROOT / "docs/evidence/release-expectations.json")
-        result = manifest.verify_manifest(
-            self.ROOT / "docs/evidence/release-manifest.json",
-            public, self.PINS, root=self.ROOT, expected=expected)
-        self.assertEqual(result["result"], "PASS", result["reasons"])
+        path = self.ROOT / "docs/evidence/release-manifest.json"
+        envelope = manifest.read_json(path)
+        self.assertEqual(envelope["value"]["source"]["commit"], self.RECORDED_SOURCE)
+        with historical_checkout(self.ROOT, self.RECORDED_SOURCE) as source:
+            result = manifest.verify_manifest(path, public, self.PINS, root=source,
+                                              expected=expected)
+            self.assertEqual(result["result"], "PASS", result["reasons"])
+            assert_current_evidence_matches(self, envelope, source, self.ROOT)
         self.assertEqual(result["product_acceptance"], "INCOMPLETE")
         self.assertEqual(result["custody"],
                          "not established by this verifier")
