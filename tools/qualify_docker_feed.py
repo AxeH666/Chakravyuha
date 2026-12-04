@@ -20,6 +20,9 @@ from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
 from tools import qualify_docker_observation as fixture
 
 
+WORKLOAD_IMAGE = 'chakravyuh-agent-qualified-evidence@' + fixture.IMAGE
+
+
 def observe(config):
     registration = config['registration']
     owner = Ed25519PublicKey.from_public_bytes(bytes.fromhex(config['owner']))
@@ -82,10 +85,10 @@ def qualify(samples, report):
     system = uuid.uuid4().hex
     network = None
     result = {'status': 'INCOMPLETE', 'source_revision': run('git', 'rev-parse', 'HEAD'),
-              'source_dirty': bool(run('git', 'status', '--porcelain')), 'image': fixture.IMAGE,
+              'source_dirty': bool(run('git', 'status', '--porcelain')), 'image': WORKLOAD_IMAGE,
               'requested_steady': samples, 'checks': {}}
     labels = ['--label', 'io.chakravyuh.owner=local-poc', '--label', 'io.chakravyuh.instance=' + instance]
-    isolation = ['--read-only', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true',
+    isolation = ['--pull', 'never', '--read-only', '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true',
                  '--user', '1000:1000', '--pids-limit', '32', '--memory', '128m', '--memory-swap', '128m']
 
     def mount(source, destination, read_only=True):
@@ -95,7 +98,7 @@ def qualify(samples, report):
         network = run('docker', 'network', 'create', '--internal', *labels, 'stage4-feed-' + instance[:12])
         workload = run('docker', 'run', '-d', *isolation, *labels, '--network', 'none',
             '--label', 'com.docker.compose.project=stage4-feed', '--label', 'com.docker.compose.service=workload',
-            '--entrypoint', 'python', fixture.IMAGE, '-c', 'import time; time.sleep(900)')
+            '--entrypoint', 'python', WORKLOAD_IMAGE, '-c', 'import time; time.sleep(900)')
         fixture.owned(workload, instance)
         registration = docker.enroll(control, engine=docker.Engine(), owner_key=owner,
             system_id=system, adapter_id=uuid.uuid4().hex, revision=1,
