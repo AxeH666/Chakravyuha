@@ -19,6 +19,12 @@
       "networks": [
         "evidence_ingress"
       ],
+      "dns": [
+        "127.0.0.1"
+      ],
+      "dns_opt": [
+        "ndots:0"
+      ],
       "labels": {
         "io.chakravyuh.owner": "local-poc",
         "io.chakravyuh.instance": "${CHAKRA_INSTANCE}"

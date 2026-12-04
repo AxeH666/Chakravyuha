@@ -77,6 +77,13 @@ Fresh fixtures are required for schema initialization. The bootstrap command pri
 localhost ports without credentials; synthetic login material stays in `.local/`.
 No paid API, external target or public deployment is involved.
 
+The Compose authorizer resolves its dependencies through Docker service
+discovery on its own project network. It uses a container-local DNS fallback and
+`ndots:0` so that an absent service alias does not depend on the host's upstream
+resolver or DNS search domains. Keep externally resolved dependencies out of
+this profile. Service identities still require the original TLS checks. The
+request deadline, bounded resolver capacity and fail-closed behavior still apply.
+
 Official integration references checked during implementation:
 
 - [OPA API security](https://www.openpolicyagent.org/docs/security): mTLS identity and query-only `system.authz` policy.

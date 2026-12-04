@@ -34,7 +34,7 @@ from tools.qualify_docker_observation import write
 NORMAL_WIRE=agent_api_lab.wire
 EXPECTED={'F00':200,**{f'F{i:02d}':(503 if i in {3,4,7,8,11,12,15} else 403 if i==18 else 200) for i in range(1,20)}}
 HOST_INPUTS=(*IMAGE_SOURCES,'tools/agent_fault_lab.py','tools/agent_api_lab.py','tools/agent_report_capture.py',
-             'docs/adapters/AGENT_REPORTING.md')
+             'runtime/authorization-compose.yaml','docs/adapters/AGENT_REPORTING.md')
 
 
 def wire(raw,resource,record,revision):
