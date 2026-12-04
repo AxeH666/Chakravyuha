@@ -34,5 +34,5 @@ def assert_current_evidence_matches(test, envelope, checkout, repo):
                 path = release_manifest._validate_relative(artifact[field])
                 current = release_manifest._resolve_under(repo, path)
                 historical = release_manifest._resolve_under(checkout, path)
-                test.assertEqual(release_manifest.file_sha256(current),
-                                 release_manifest.file_sha256(historical), str(path))
+                test.assertEqual(release_manifest._bounded_file_sha256(current),
+                                 release_manifest._bounded_file_sha256(historical), str(path))
