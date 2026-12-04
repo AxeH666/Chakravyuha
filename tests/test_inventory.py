@@ -1,0 +1,96 @@
+"""Inventory projection and TLS boundary checks using signed registrations."""
+
+import hashlib
+import http.client
+import json
+from pathlib import Path
+import ssl
+import tempfile
+import time
+import unittest
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh import runtime
+from chakravyuh.adapters import docker, registry
+from chakravyuh.dashboard_lab import browser_pki
+from chakravyuh.evidence import digest
+from chakravyuh.inventory import Inventory, registered_docker
+from chakravyuh.operator_api import Account, OperatorAPI
+from tests.test_docker_adapter import FakeEngine
+
+
+class InventoryTests(unittest.TestCase):
+    def setUp(self):
+        self.root = Path(self.enterContext(tempfile.TemporaryDirectory(dir=runtime.ROOT / ".local")))
+        self.system_id = '1' * 32
+        self.a, self.source_a, self.enrollment = self.enroll("a")
+        self.b, self.source_b, _ = self.enroll("b")
+
+    def enroll(self, label):
+        key = Ed25519PrivateKey.generate()
+        directory = self.root / label
+        directory.mkdir(mode=0o700)
+        control = registry.Registry(directory / "registry.sqlite", key.public_key())
+        envelope = docker.enroll(control, engine=FakeEngine(), owner_key=key,
+            system_id=self.system_id, adapter_id='2' * 32, revision=1,
+            scope={"owner": "owned", "deployment_id": 'd' * 32, "project": "owned-project"},
+            components=[{"id": "server", "kind": "workload", "native_id": 'a' * 64}],
+            relationships=[])
+        return control, registered_docker(control, self.system_id, label), envelope
+
+    def test_same_system_alias_under_two_owners_has_distinct_scope(self):
+        inventory = Inventory([self.source_a, self.source_b])
+        only_a = inventory.describe(frozenset({self.source_a.identity}))["systems"]
+        self.assertEqual([row["label"] for row in only_a], ["a"])
+        self.assertEqual(only_a[0]["binding_sha256"], digest(self.enrollment))
+        self.assertEqual(only_a[0]["protection"], "unknown")
+        with self.assertRaises(ValueError):
+            inventory.describe(frozenset({('f' * 64, self.system_id)}))
+        with self.assertRaises(ValueError):
+            Inventory([self.source_a, self.source_a])
+
+    def test_retirement_replaces_current_registration_with_unknown(self):
+        inventory = Inventory([self.source_a, self.source_b])
+        self.a.retire(self.system_id, 1)
+        row, = inventory.describe(frozenset({self.source_a.identity}))["systems"]
+        self.assertEqual(row["enrollment"], "unknown")
+        self.assertIsNone(row["binding_sha256"])
+
+    def test_tls_inventory_grant_does_not_need_incident_or_fall_through(self):
+        pki = browser_pki(self.root)
+        first, second = "a" * 64, "b" * 64
+        accounts = [Account(token[0], hashlib.sha256(token.encode()).hexdigest(),
+                            "viewer", frozenset(), time.time_ns() + 60_000_000_000,
+                            system_grants=grants)
+                    for token, grants in [(first, frozenset({self.source_a.identity})),
+                                          (second, frozenset())]]
+        api = OperatorAPI(self.root, accounts=accounts, incidents=[],
+                          inventory=Inventory([self.source_a, self.source_b]),
+                          audit_key=Ed25519PrivateKey.generate(),
+                          certificate=pki / "server.crt", private_key=pki / "server.key")
+        api.start()
+        self.addCleanup(api.close)
+        context = ssl.create_default_context(cafile=str(pki / "ca.crt"))
+
+        def read(path, token):
+            connection = http.client.HTTPSConnection("localhost", api.port,
+                                                       context=context, timeout=3)
+            try:
+                headers = {"Authorization": "Bearer " + token} if token else {}
+                connection.request("GET", path, headers=headers)
+                response = connection.getresponse()
+                return response.status, json.loads(response.read())
+            finally:
+                connection.close()
+
+        self.assertEqual(read("/api/inventory", None)[0], 401)
+        self.assertEqual(read("/api/incidents", first)[1]["incidents"], [])
+        self.assertEqual(read("/api/inventory", second)[1]["systems"], [])
+        status, payload = read("/api/inventory", first)
+        self.assertEqual(status, 200)
+        row, = payload["systems"]
+        self.assertEqual(row["owner_id"], self.source_a.owner)
+        self.assertNotIn(self.source_b.owner, json.dumps(payload))
+        self.assertNotIn("owned-engine", json.dumps(payload))
+        self.assertEqual(read("/api/systems", first)[1], {"systems": {}})

@@ -95,3 +95,18 @@ contract, not yet enforced by the constructor. Full Vault/network/rotation/DRONA
 export coverage is NOT TESTED. A fresh wrong-target reset is currently returned
 as unknown (without effect), while changed-target replay is 409. GET reads are
 not audited. These boundaries remain visible during dashboard integration.
+
+## Owner-scoped inventory
+
+`GET /api/inventory` returns `system-inventory-v1`. A local startup supplies the
+inventory sources and each account's explicit pairs of owner-key digest and
+system ID. The service loads only granted sources, even when account incident
+grants are empty. The legacy system-selector and incident APIs retain their
+existing semantics. Inventory exposes no writer or broker permission.
+
+The Docker registry reader verifies the original signed active revision on use.
+An unavailable binding yields unknown. The pinned software replay and agent
+viewer publish historical inventory with unknown current protection. The
+agent viewer's `--inventory-only` mode grants the inventory without registering
+an incident. The current UI is focused on incident views. The inventory API is
+available through its existing authenticated TLS service.
