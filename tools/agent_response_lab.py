@@ -267,7 +267,7 @@ def approve(broker,request,operator):
     broker.approve(request['request_id'],packet);return packet
 
 
-def qualifies(args):
+def qualifies(args, *, report_observer=None):
     preflight_hash=preflight(args.clock_preflight)
     require(re.fullmatch('sha256:[a-f0-9]{64}',args.image),'exact source image required')
     output=Path(args.output).resolve();require(output.is_relative_to((runtime.ROOT/'.local').resolve()),'private owned output required')
@@ -313,6 +313,8 @@ def qualifies(args):
             local_model_budget_profile=None if partial else 'scoped-response-v1',
             scripted_approvals=True,product_acceptance='INCOMPLETE'),native.owner)
         write(output/'response-enrollment.json',enrollment)
+        if report_observer is not None:
+            report_observer('started',native)
         check('P01' if partial else 'C01',native.native_control['observation']['value']['status']==200)
         if not partial:model=response_model()
         runs=[]
@@ -552,6 +554,9 @@ def qualifies(args):
         for name,controller in (('restriction',broker),('recovery',recovery_broker)):
             write(output/(name+'-broker-journal.json'),controller.journal())
             write(output/(name+'-broker-checkpoint.json'),controller.journal_checkpoint())
+        if report_observer is not None:
+            native.export()
+            report_observer('completed',native)
         guard();passed=True
     except BaseException as failure:
         if getattr(failure,'diagnostic',None) is not None:
