@@ -45,3 +45,7 @@ site enrollment, entitlements, cold Linux installation and first verified
 protection retain their Stage 6 acceptance procedures. Stage 5's joined case,
 the live Android qualification and independent custody stay on their original
 scorecards. [Stage progress](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
+
+The separate [local executable distribution](customer-distribution.md)
+installs a bounded customer console through a verified offline bootstrap.
+The signed site inputs remain a separate enrollment artifact.

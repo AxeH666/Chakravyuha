@@ -27,3 +27,8 @@ latency guarantee.
 - [Android native cycles](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md) and [Android work-profile prerequisites](https://developer.android.com/work/dpc/build-dpc)
 - [Operator and provider qualification requirements](../CHAKRAVYUH_ORGANIZATIONAL_SECURITY_INTELLIGENCE_REQUIREMENTS_v0.1.md#6-demonstrations-and-measurable-acceptance)
 - [Twenty onboarding measurements](evidence/twenty-fresh-onboarding.json) and [local model evidence](adapters/AGENT_FRAMEWORK_QUALIFICATION.md)
+
+The local executable console rehearsal used a 1,039,157-byte archive and a
+39 MiB installed tree including its dependencies and two small archived
+cases. It used an existing uv cache; that footprint does not include the
+cache, runtime containers, a local model or the independent restore volumes.
