@@ -103,7 +103,7 @@ class AgentReportTests(Fixture,unittest.TestCase):
         verifier.verify_download(report, tails)
         reporter = reports.Reporter(verifier, self.snapshots, self.keys['report'])
         graph = agent_snapshot(('a'*64,verifier.system_id), reporter, report)
-        inherited, = [fact for fact in graph.facts if fact.predicate=='delegates']
+        inherited, = [fact for fact in graph.facts if fact.predicate=='delegated_to']
         parent = graph.node('task',(revision,root['agent'],root['task'],root['execution']))
         unrelated = graph.node('task',(revision,self.b['agent'],self.b['task'],self.b['execution']))
         invoked, = [fact for fact in graph.facts if fact.predicate=='invokes_tool']
@@ -112,6 +112,25 @@ class AgentReportTests(Fixture,unittest.TestCase):
         self.assertNotEqual(inherited.object,unrelated)
         self.assertEqual((inherited.evidence,inherited.valid_until_ns),(digest(delegation),child['expires_ns']))
         self.assertEqual(invoked.evidence,report['value']['agent']['requests'][0]['native_receipt_sha256'])
+
+        original, = self.args['registrations']
+        for changed in ('parent-grant', 'delegate-key'):
+            with self.subTest(changed=changed):
+                replacement = copy.deepcopy(roots)
+                if changed == 'parent-grant':
+                    replacement['roots'][root['task']]['expires_ns'] += 1
+                else:
+                    key = Ed25519PrivateKey.generate().public_key().public_bytes_raw().hex()
+                    replacement['agents'][child['agent']] = key
+                    replacement['roots'][self.b['task']]['key'] = key
+                self.args['registrations'] = [original, signed(replacement, self.keys['owner'], domain=tasks.ROOT_DOMAIN)]
+                event['task_revision'] = digest(replacement)
+                verifier, report, _ = self.build()
+                reporter = reports.Reporter(verifier, self.snapshots, self.keys['report'])
+                graph = agent_snapshot(('a'*64,verifier.system_id), reporter, report)
+                self.assertEqual(graph.unsupported,1)
+                self.assertTrue({'delegated_to','invokes_tool','observed_using'}.isdisjoint(
+                    fact.predicate for fact in graph.facts))
 
     def test_ontology_exposes_only_natively_attributed_read_denial(self):
         from chakravyuh.ontology import agent_snapshot

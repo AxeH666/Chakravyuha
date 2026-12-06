@@ -139,10 +139,13 @@ def check_reader(native, archive, report, output):
             proof.append(dict(case=case, native_receipt=row['native_receipt_sha256'],
                               wire_receipt=row['wire_receipt_sha256'], projection_sha256=digest(graph)))
         root = native.workers['service-a']
-        task = digest([*identity, 'task', [digest(native.root_registry['value']), root['agent'], root['task'], root['execution']]])
+        child = native.child
+        task = digest([*identity, 'task', [revision, root['agent'], root['task'], root['execution']]])
+        delegated_task = digest([*identity, 'task',
+                                  [revision, child['agent'], child['task'], child['execution'], digest(child)]])
         status, graph = request(base + '?start=' + task)
         if status != 200 or not any(
-                fact['subject'] == task and fact['predicate'] == 'delegates'
+                fact['subject'] == task and fact['predicate'] == 'delegated_to' and fact['object'] == delegated_task
                 and fact['evidence_sha256'] == digest(native.delegation) for fact in graph['relationships']):
             raise ValueError('operator ontology cannot verify delegation')
         return proof, controls

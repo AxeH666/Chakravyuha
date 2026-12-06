@@ -18,7 +18,7 @@ ENDPOINTS = {
     "depends_on": {("workload", "workload"), ("workload", "network"), ("workload", "resource")},
     "attached_to": {("workload", "network"), ("workload", "resource")},
     "authorized_for": {("task", "resource")},
-    "delegates": {("task", "task")},
+    "delegated_to": {("task", "task")},
     "invokes_tool": {("task", "tool")},
     "observed_using": {("task", "resource")},
     "denied_read": {("task", "resource")},
@@ -235,8 +235,12 @@ def agent_snapshot(identity, reporter, report):
         if row["delegated"]:
             grant_pin = event["context"]["binding"]
             grant = verifier.grants[grant_pin]
-            root = verifier.registrations[revision]["value"]["roots"][row["root_task"]]
-            receipt = delegations[(digest(root), grant_pin)]
+            registration = verifier.registrations[revision]["value"]
+            root = registration["roots"][row["root_task"]]
+            receipt = delegations.get((digest(root), grant_pin))
+            if receipt is None or registration["agents"].get(grant["agent"]) != grant["key"]:
+                snapshot.unsupported += 1
+                continue
             parent = snapshot.node("task", (revision, root["agent"], root["task"], root["execution"]))
             task = snapshot.node("task", (revision, grant["agent"], grant["task"], grant["execution"], grant_pin))
             actor = snapshot.node("agent", grant["key"])
@@ -244,7 +248,7 @@ def agent_snapshot(identity, reporter, report):
             validity = {"valid_from_ns": grant["issued_ns"], "valid_until_ns": grant["expires_ns"]}
             snapshot.relate(actor, "part_of", snapshot.system, receipt)
             snapshot.relate(task, "part_of", actor, receipt, **validity)
-            snapshot.relate(parent, "delegates", task, receipt, **validity)
+            snapshot.relate(parent, "delegated_to", task, receipt, **validity)
             snapshot.relate(task, "authorized_for", resource, receipt, operation="read", **validity)
         else:
             task = snapshot.node("task", (revision, row["agent"], row["task"], row["execution"]))
