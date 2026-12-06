@@ -172,10 +172,16 @@ def qualify(args):
     archive.write_bytes(original+b' ')
     refused('changed archive was not refused')
     archive.write_bytes(original)
-    catalogue['audit_key_sha256'] = fingerprint(owner.public_key().public_bytes_raw())
-    (directory/'audit.key').write_bytes(owner.private_bytes_raw())
-    (directory/'console.json').write_bytes(canonical(signed(catalogue, owner, domain=customer_console.DOMAIN)))
-    refused('site owner key was reused for console audit')
+    audit_path, catalogue_path = directory/'audit.key', directory/'console.json'
+    original_audit, original_catalogue = audit_path.read_bytes(), catalogue_path.read_bytes()
+    try:
+        audit_path.write_bytes(owner.private_bytes_raw())
+        catalogue['audit_key_sha256'] = fingerprint(owner.public_key().public_bytes_raw())
+        catalogue_path.write_bytes(canonical(signed(catalogue, owner, domain=customer_console.DOMAIN)))
+        refused('site owner key was reused for console audit')
+    finally:
+        audit_path.write_bytes(original_audit)
+        catalogue_path.write_bytes(original_catalogue)
     return dict(source=commit, status='PASS', mode='HISTORICAL_REPLAY', **result, tamper_refused=True, audit_role_reuse_refused=True,
                 shutdown_verified=True, product_acceptance='INCOMPLETE')
 

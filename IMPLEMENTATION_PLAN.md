@@ -4686,3 +4686,11 @@ unfamiliar operator trial and local installation from executable bits retain
 their existing acceptance gates.
 [Operator guide](docs/operator-api.md#customer-software-and-agent-investigation) ·
 [External qualification infrastructure](docs/qualification-infrastructure.md).
+
+The review found a certificate pin checked before reopening its file and no
+check for reuse of owner or verifier keys as the local audit key. Source
+`4964689fe174421fdd59197289a32acfa635a507` loads the checked TLS bytes from
+private snapshots and enforces a separate audit key. The repeated local
+rehearsal confirmed the previous outcomes and refused the owner-key reuse.
+The negative qualifier restores its original private audit state and catalogue
+after the isolated refusal.
