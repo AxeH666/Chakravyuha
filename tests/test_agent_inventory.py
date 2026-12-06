@@ -12,11 +12,13 @@ import unittest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import agent_authority
+from chakravyuh.adapters import docker, registry
 from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import canonical, digest, signed
 from chakravyuh.inventory import Inventory, registered_agent
 from chakravyuh.operator_api import Account, OperatorAPI
 from tests.test_agent_report import Fixture
+from tests.test_docker_adapter import FakeEngine
 
 
 class AgentInventoryTests(Fixture, unittest.TestCase):
@@ -65,6 +67,34 @@ class AgentInventoryTests(Fixture, unittest.TestCase):
         for overrides in ({'owner_public': self.keys['a'].public_key()}, {'deployment': 'e' * 32}):
             source = registered_agent(self.path, **(self.options | overrides))
             self.assertEqual(source.describe(time.monotonic() + 1)['enrollment'], 'unknown')
+
+    def test_authorizer_workload_needs_current_enrollment_from_same_owner(self):
+        owner = self.keys['owner']
+        control = registry.Registry(self.directory / 'owner-enrollment.sqlite', owner.public_key())
+        engine = FakeEngine()
+        labels = engine.info['Config']['Labels']
+        labels['com.docker.compose.service'] = 'authorizer'
+        deployment = self.options['deployment']
+        labels['io.chakravyuh.instance'] = deployment
+        registration = docker.enroll(control, engine=engine, owner_key=owner, system_id=deployment,
+            adapter_id='2' * 32, revision=1, scope={'owner': 'owned', 'deployment_id': deployment,
+                'project': 'owned-project'}, components=[{'id': 'authorizer', 'kind': 'workload',
+                'native_id': engine.info['Id']}], relationships=[])
+        source = registered_agent(self.path, **self.options, authorizer_registry=control)
+        inventory = Inventory([source])
+        view = inventory.relationship_view(self.grants, source.identity)
+        workload, = [item for item in view['nodes'] if item['kind'] == 'workload']
+        relation, = [item for item in view['relationships'] if item['subject'] == workload['id']]
+        self.assertEqual((relation['predicate'], relation['provenance'], relation['evidence_sha256']),
+                         ('part_of', 'configured', digest(registration)))
+        self.assertEqual(view['current_authority'], 'unknown')
+        wrong = registry.Registry(self.directory / 'wrong-owner.sqlite', self.keys['a'].public_key())
+        with self.assertRaises(ValueError):
+            registered_agent(self.path, **self.options, authorizer_registry=wrong)
+        control.retire(deployment, 1)
+        self.assertEqual(inventory.describe(self.grants)['systems'][0]['enrollment'], 'unknown')
+        with self.assertRaises(TimeoutError):
+            inventory.relationship_view(self.grants, source.identity)
 
     def test_missing_directory_symlink_fifo_and_non_private_files_yield_unknown(self):
         self.path.chmod(0o644)

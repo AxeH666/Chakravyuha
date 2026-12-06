@@ -100,10 +100,13 @@ def registered_docker(control, system_id, label):
     return System(owner, system_id, label, "docker", "registered", binding, relationships)
 
 
-def registered_agent(path, *, owner_public, deployment, pin, label):
+def registered_agent(path, *, owner_public, deployment, pin, label, authorizer_registry=None):
     """Project the locally activated task configuration before any incident."""
     if not registry.identifier(deployment) or not registry.identifier(pin, 64):
         raise ValueError("agent inventory configuration")
+    if authorizer_registry is not None and (not isinstance(authorizer_registry, registry.Registry)
+            or authorizer_registry.owner_public.public_bytes_raw() != owner_public.public_bytes_raw()):
+        raise ValueError("agent inventory workload owner differs")
     owner = hashlib.sha256(owner_public.public_bytes_raw()).hexdigest()
     identity = owner, deployment
     path = Path(path).absolute()
@@ -111,15 +114,26 @@ def registered_agent(path, *, owner_public, deployment, pin, label):
     def configuration(deadline):
         remaining(deadline)
         value = read_task_configuration(path, owner_public, deployment, pin)
+        workload = None
+        if authorizer_registry is not None:
+            enrollment = registry.read_current(authorizer_registry.path, owner_public, deployment,
+                verify=authorizer_registry.verify, timeout=remaining(deadline))
+            configured = enrollment['value']
+            components = [item for item in configured['components'] if item['kind'] == 'workload'
+                          and item['binding'].get('service') == 'authorizer']
+            if configured['scope']['deployment_id'] != deployment or len(components) != 1:
+                raise ValueError("agent inventory workload binding differs")
+            workload = components[0], digest(enrollment)
         remaining(deadline)
-        return value
+        return value, workload
 
     def binding(deadline):
         configuration(deadline)
         return pin
 
     def relationships(deadline):
-        return configured_agent_snapshot(identity, configuration(deadline), pin)
+        value, workload = configuration(deadline)
+        return configured_agent_snapshot(identity, value, pin, workload=workload)
 
     return System(owner, deployment, label, "agent", "registered", binding, relationships)
 
