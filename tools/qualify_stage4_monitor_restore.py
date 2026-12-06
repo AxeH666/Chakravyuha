@@ -15,6 +15,16 @@ from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
 from tools import qualify_docker_observation as fixture
 from tools.qualify_feed_faults import verify_fault_journals
 
+MAX_CAPTURE_BYTES = 16 * 1024 * 1024
+
+
+def read_capture(path):
+    with path.open('rb') as stream:
+        captured = stream.read(MAX_CAPTURE_BYTES + 1)
+    if len(captured) > MAX_CAPTURE_BYTES:
+        raise ValueError('capture exceeds the rehearsal limit')
+    return captured
+
 
 def restore(source, destination):
     with closing(sqlite3.connect(source.as_uri() + '?mode=ro', uri=True)) as original:
@@ -40,14 +50,17 @@ def run(cohort, expected_capture_hashes, output):
               'source_dirty': bool(fixture.run('git', 'status', '--porcelain'))}
     try:
         captures = sorted(cohort.glob('*/collector-private.json'))
-        if (len(captures) != 4 or len(expected_capture_hashes) != 4
-                or {hashlib.sha256(path.read_bytes()).hexdigest() for path in captures} != set(expected_capture_hashes)):
+        if len(captures) != 4 or len(expected_capture_hashes) != 4:
             raise ValueError('captured histories do not match the pinned input list')
-        for source in captures:
+        raw = [read_capture(path) for path in captures]
+        pins = [hashlib.sha256(value).hexdigest() for value in raw]
+        if set(pins) != set(expected_capture_hashes):
+            raise ValueError('captured histories do not match the pinned input list')
+        for source, data, capture_pin in zip(captures, raw, pins, strict=True):
             started = time.monotonic_ns()
             outer = source.parent
             journal = outer/'observer'
-            captured = json.loads(source.read_bytes())
+            captured = json.loads(data)
             faults = captured['faults']
             initial = captured['responses'][0]['receipt']
             key = Ed25519PublicKey.from_public_bytes(bytes.fromhex(captured['feed_public']))
@@ -82,7 +95,7 @@ def run(cohort, expected_capture_hashes, output):
                 path.stat().st_size for path in destination.glob('*.sqlite')),
                 restore_and_verification_ms=(time.monotonic_ns() - started) / 1e6,
                 restart_and_replay_check_ms=(time.monotonic_ns() - before) / 1e6,
-                retained_observer_capture_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
+                retained_observer_capture_sha256=capture_pin,
                 retained_head=recorded, restored_health=confirmation['state'], prior_frame=disposition))
         if len(result['sources']) != 4 or sum(item['fault_rows_authenticated'] for item in result['sources']) != 32836:
             raise ValueError('fault restore cohort count differs')
