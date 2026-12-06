@@ -15,7 +15,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey,
 
 from chakravyuh.decision_log import _decode
 from chakravyuh.evidence import authentic, canonical, signed
-from chakravyuh.release_manifest import source_binding
+from chakravyuh.release_manifest import _git_environment, source_binding
 
 
 DOMAIN = b'CHAKRAVYUH-LOCAL-CUSTOMER-SITE-PACKAGE-v1\0'
@@ -54,10 +54,11 @@ def validate_source(source, expected_commit):
 
 def git_input(root, commit, name):
     ref = f'{commit}:{name}'
-    size = int(subprocess.check_output(['git', 'cat-file', '-s', ref], cwd=root, timeout=10))
+    environment = _git_environment()
+    size = int(subprocess.check_output(['git', 'cat-file', '-s', ref], cwd=root, timeout=10, env=environment))
     if not 0 < size <= MAX_INPUT:
         raise ValueError('package input exceeds its size bound')
-    data = subprocess.check_output(['git', 'cat-file', 'blob', ref], cwd=root, timeout=10)
+    data = subprocess.check_output(['git', 'cat-file', 'blob', ref], cwd=root, timeout=10, env=environment)
     if len(data) != size:
         raise ValueError('package input size changed')
     return data

@@ -1,6 +1,7 @@
 """Offline verification of the signed local site setup bundle."""
 
 from pathlib import Path
+import os
 from tempfile import TemporaryDirectory
 import unittest
 from unittest.mock import patch
@@ -114,3 +115,13 @@ class CustomerSitePackageTests(unittest.TestCase):
         link.symlink_to(path)
         with self.assertRaises(OSError):
             package.read_regular(link, 32)
+
+    def test_git_input_uses_isolated_git_environment_for_size_and_blob(self):
+        with patch.dict(os.environ, {'GIT_NO_REPLACE_OBJECTS': '0', 'GIT_DIR': 'unexpected'}):
+            with patch.object(package.subprocess, 'check_output', side_effect=[b'7\n', b'fixture']) as git:
+                self.assertEqual(package.git_input(self.directory, self.expected, 'uv.lock'), b'fixture')
+        for args in git.call_args_list:
+            environment = args.kwargs['env']
+            self.assertEqual(environment['GIT_NO_REPLACE_OBJECTS'], '1')
+            self.assertNotIn('GIT_DIR', environment)
+        self.assertEqual(len(git.call_args_list), 2)
