@@ -218,7 +218,7 @@ class OperatorAPI:
         return report
 
     def relationship_read(self, account, identity, start=None, *, minimize=False):
-        if (account not in self.accounts or account.expires_ns <= time.time_ns()
+        if (not any(account is registered for registered in self.accounts) or account.expires_ns <= time.time_ns()
                 or not self.inventory.permits_relationship_scopes(account.system_grants, account.relationship_scopes)):
             raise PermissionError('inventory scope denied')
         scope = next((scope.objects for scope in account.relationship_scopes if scope.identity == identity), None)

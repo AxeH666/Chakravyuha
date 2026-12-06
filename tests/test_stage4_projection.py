@@ -1,6 +1,7 @@
 """Frozen Q-02 pairs using signed, off-device contract fixtures."""
 
 import copy
+from dataclasses import replace
 from hashlib import sha256
 import http.client
 import json
@@ -117,6 +118,8 @@ class ScopeCases(Fixture):
         self.assertEqual(read(foreign.identity)[0], 403)
         with self.assertRaises(PermissionError):
             service.relationship_read(account, foreign.identity, minimize=True)
+        with self.assertRaises(PermissionError):
+            service.relationship_read(replace(account), self.system.identity, minimize=True)
 
     def test_02_native_alias_positive(self):
         receipt = self.observer().observe('server')
