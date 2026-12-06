@@ -1,4 +1,5 @@
 {
+  "independent_review_correction": "In-process scope reads require the exact registered Account instance. A reconstructed equal-value account is refused in both owner fixtures.",
   "matrix": {
     "cases": [
       {
@@ -263,9 +264,19 @@
       }
     ],
     "focused_suite_total": 127,
-    "log_sha256": "ccaea3e048a5681e0f045c9e8a4f7b47e0b0abd7fb81de1aeeb4ed3d70c423bf",
+    "log_sha256": "f91ba7292845f97d067b25799bc1ca5e6fd7f87e09a72ff02c93e96a05b768dd",
     "total": 52
   },
+  "previous_q01_regression": {
+    "hands_on_setup": "not separately measured",
+    "object_count": 22,
+    "path_dispositions": 12,
+    "prepared_fixture_elapsed_seconds": 24.21,
+    "sha256": "2dce01a5950d88f439ac7d6e33393df4aecfac1ced9a53f3eb9a920598c68a77",
+    "status": "PASS_WITH_RECORDED_PATH_GAPS"
+  },
+  "prior_focused_log_sha256": "ccaea3e048a5681e0f045c9e8a4f7b47e0b0abd7fb81de1aeeb4ed3d70c423bf",
+  "prior_source_revision": "af492144139ef7047b3db0c84f750cb9eadf0bea",
   "projection_envelope": {
     "attempts": [
       {
@@ -476,6 +487,94 @@
           "worker_cpu_seconds": 2.106106,
           "worker_peak_rss_bytes": 57360384
         }
+      },
+      {
+        "launcher.json": {
+          "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+          "limits_bytes": 268435456,
+          "owned_containers": 0,
+          "sha256": "80b39d6b5947a89d5659f55f71c4e667ce00e2d2811345d777db64a2ddc89f9a",
+          "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b"
+        },
+        "qualification_status": "PASS",
+        "report.json": {
+          "completed_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "expected_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "latency_ms": {
+            "inventory": {
+              "max": 94.303054,
+              "p50": 79.39826450000001,
+              "p95": 94.303054
+            },
+            "relationships": {
+              "max": 21.439366,
+              "p50": 7.848858,
+              "p95": 9.122722
+            }
+          },
+          "projection_disk_limit_bytes": 67108864,
+          "projection_live_disk_bytes": 2691248,
+          "request_concurrency": 1,
+          "resident_limit_bytes": 268435456,
+          "sha256": "88f98b1c51d1a7ac173c78d264881a52340c5ee5366e3f2f0c553e102abb000e",
+          "source_assertions_per_system": 256,
+          "source_components_per_system": 64,
+          "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b",
+          "source_systems": 64,
+          "status": "PASS",
+          "worker_cpu_seconds": 2.041494,
+          "worker_peak_rss_bytes": 57335808
+        }
+      },
+      {
+        "launcher.json": {
+          "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+          "limits_bytes": 268435456,
+          "owned_containers": 0,
+          "sha256": "80b39d6b5947a89d5659f55f71c4e667ce00e2d2811345d777db64a2ddc89f9a",
+          "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b"
+        },
+        "qualification_status": "PASS",
+        "report.json": {
+          "completed_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "expected_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "latency_ms": {
+            "inventory": {
+              "max": 96.525277,
+              "p50": 80.13986,
+              "p95": 96.525277
+            },
+            "relationships": {
+              "max": 18.549662,
+              "p50": 7.557216,
+              "p95": 8.797248
+            }
+          },
+          "projection_disk_limit_bytes": 67108864,
+          "projection_live_disk_bytes": 2691248,
+          "request_concurrency": 1,
+          "resident_limit_bytes": 268435456,
+          "sha256": "88983d38479cbf693511e18dfcbb72b34739d93eb174fb015fb191d560a7df56",
+          "source_assertions_per_system": 256,
+          "source_components_per_system": 64,
+          "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b",
+          "source_systems": 64,
+          "status": "PASS",
+          "worker_cpu_seconds": 2.0072890000000005,
+          "worker_peak_rss_bytes": 57286656
+        }
       }
     ],
     "population": "Current product registry limit: 64 systems, 64 declared components and 256 configured edges per system. This is a synthetic fixture and is distinct from the 4.1 storage comparison.",
@@ -490,10 +589,10 @@
     "hands_on_setup": "not separately measured",
     "object_count": 22,
     "path_dispositions": 12,
-    "prepared_fixture_elapsed_seconds": 24.21,
-    "sha256": "2dce01a5950d88f439ac7d6e33393df4aecfac1ced9a53f3eb9a920598c68a77",
+    "prepared_fixture_elapsed_seconds": 23.33,
+    "sha256": "5edfd328859b775ca45eaf16d126acf8a2244595f2d37501106b3bda06a8dbfe",
     "status": "PASS_WITH_RECORDED_PATH_GAPS"
   },
-  "source_revision": "af492144139ef7047b3db0c84f750cb9eadf0bea",
+  "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b",
   "verification_scope": "Signed off-device contract controls and loopback HTTPS; corroborating bounded native Q-01 regression. No external model input or protected business fields sent."
 }
