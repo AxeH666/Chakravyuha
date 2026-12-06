@@ -126,6 +126,14 @@ and protected records stay out of this projection. A retired Docker registration
 cannot return a current relationship view. Cross-system correlation, monitored
 freshness and effective policy claims require further qualification.
 
+Owner-signed `inventory-site-v1` configuration can group known systems at a
+site. Local startup supplies the owner public key, signed envelope and
+independently retained digest in `Inventory(site_registrations=...)`. Each
+envelope has `schema`, `site_id`, `label` and a list of `systems` owned by that
+key. The API returns site metadata only through a granted member system and
+never lists the site's other members. Site membership is configured topology.
+It confers no system grants, native identity or response authority.
+
 A relationship-only account can use `RelationshipScope` to select opaque object
 IDs separately for every granted system. An empty selection exposes the system
 node. The read model excludes facts with hidden endpoints before traversal and

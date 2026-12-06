@@ -20,7 +20,7 @@ from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import digest, signed
 from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
 from chakravyuh.incident_report import ReportDenied
-from chakravyuh.inventory import Inventory, RelationshipScope, historical_android_file, registered_docker
+from chakravyuh.inventory import SITE_DOMAIN, Inventory, RelationshipScope, historical_android_file, registered_docker
 from chakravyuh.operator_api import Account, Incident, OperatorAPI
 from chakravyuh.ontology import Snapshot
 from tests.test_docker_adapter import FakeEngine
@@ -57,6 +57,38 @@ class InventoryTests(unittest.TestCase):
             inventory.describe(frozenset({('f' * 64, self.system_id)}))
         with self.assertRaises(ValueError):
             Inventory([self.source_a, self.source_a])
+
+    def signed_site(self, label, *, alias='3' * 32, systems=None):
+        key = self.owner_keys[label]
+        value = dict(schema='inventory-site-v1', site_id=alias, label='Co-located site',
+                     systems=[self.system_id] if systems is None else systems)
+        envelope = signed(value, key, domain=SITE_DOMAIN)
+        return key.public_key(), envelope, digest(envelope)
+
+    def test_site_aliases_are_owner_scoped_without_granting_sibling_access(self):
+        inventory = Inventory([self.source_a, self.source_b], site_registrations=(self.signed_site('a'), self.signed_site('b')))
+        a_grants, b_grants = (frozenset({source.identity}) for source in (self.source_a, self.source_b))
+        own, foreign = (inventory.describe(grants) for grants in (a_grants, b_grants))
+        self.assertEqual(own['systems'][0]['site_id'], own['sites'][0]['site_id'])
+        self.assertEqual(own['sites'][0]['owner_id'], self.source_a.owner)
+        self.assertNotEqual(own['sites'][0]['site_id'], foreign['sites'][0]['site_id'])
+        self.assertNotIn(self.source_b.owner, json.dumps(own))
+        self.assertEqual(inventory.describe(frozenset()), {'schema': 'system-inventory-v1', 'systems': []})
+        self.a.retire(self.system_id, 1)
+        retired = inventory.describe(a_grants)
+        self.assertEqual(retired['systems'][0]['enrollment'], 'unknown')
+        self.assertEqual(retired['sites'][0]['observation'], 'configured')
+
+    def test_site_requires_the_owner_key_exact_pin_and_own_registered_members(self):
+        owner, envelope, pin = self.signed_site('a')
+        wrong_key = self.owner_keys['b'].public_key()
+        for registrations in (
+            ((wrong_key, envelope, pin),), ((owner, envelope, 'f' * 64),),
+            (self.signed_site('a', systems=['f' * 32]),),
+            (self.signed_site('a'), self.signed_site('a', alias='4' * 32)),
+        ):
+            with self.subTest(registrations=len(registrations)), self.assertRaises(ValueError):
+                Inventory([self.source_a, self.source_b], site_registrations=registrations)
 
     def test_retirement_replaces_current_registration_with_unknown(self):
         inventory = Inventory([self.source_a, self.source_b])
@@ -136,7 +168,8 @@ class InventoryTests(unittest.TestCase):
                        binding_sha256=digest(self.enrollment), evidence_sha256=digest(self.enrollment))
         feed_health.record(signed(payload, key, domain=DOMAIN))
         api = OperatorAPI(self.root, accounts=accounts, incidents=[],
-                          inventory=Inventory([self.source_a, self.source_b]),
+                          inventory=Inventory([self.source_a, self.source_b],
+                                              site_registrations=(self.signed_site('a'), self.signed_site('b'))),
                           feed_health=feed_health,
                           audit_key=Ed25519PrivateKey.generate(),
                           certificate=pki / "server.crt", private_key=pki / "server.key")
@@ -162,6 +195,8 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(status, 200)
         row, = payload["systems"]
         self.assertEqual(row["owner_id"], self.source_a.owner)
+        site, = payload['sites']
+        self.assertEqual((site['site_id'], site['owner_id']), (row['site_id'], self.source_a.owner))
         self.assertNotIn(self.source_b.owner, json.dumps(payload))
         self.assertNotIn("owned-engine", json.dumps(payload))
         self.assertEqual(read("/api/systems", first)[1], {"systems": {}})

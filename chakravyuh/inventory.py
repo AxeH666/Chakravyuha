@@ -15,7 +15,7 @@ from chakravyuh.adapters import registry
 from chakravyuh.adapters.android_file_report import FileVerifier
 from chakravyuh.agent_inventory import read_task_configuration
 from chakravyuh.decision_log import RouterFailure
-from chakravyuh.evidence import digest
+from chakravyuh.evidence import authentic, canonical, digest
 from chakravyuh.incident_report import ReportDenied
 from chakravyuh.ontology import (
     SOURCE_LIMIT, Snapshot, agent_snapshot, android_file_snapshot, configured_agent_snapshot, docker_snapshot,
@@ -24,6 +24,8 @@ from chakravyuh.ontology import (
 
 MAX_SYSTEMS = 64
 READ_SECONDS = 1.75
+SITE_DOMAIN = b"CHAKRAVYUH-INVENTORY-SITE-v1\0"
+LABEL = re.compile(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,79}")
 
 
 def remaining(deadline):
@@ -163,13 +165,13 @@ def historical_android_file(verifier, document, pins):
 
 
 class Inventory:
-    def __init__(self, systems=()):
+    def __init__(self, systems=(), *, site_registrations=()):
         self._systems = {}
         for system in systems:
             if (len(self._systems) >= MAX_SYSTEMS or not isinstance(system, System)
                     or not registry.identifier(system.owner, 64)
                     or not registry.identifier(system.id)
-                    or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 ._-]{0,79}", system.label)
+                    or not LABEL.fullmatch(system.label)
                     or system.kind not in {"docker", "agent", "android"}
                     or system.mode not in {"registered", "historical"}
                     or (system.kind == "android" and system.mode != "historical")
@@ -178,6 +180,28 @@ class Inventory:
                     or system.identity in self._systems):
                 raise ValueError("invalid inventory source")
             self._systems[system.identity] = system
+        self._sites = {}
+        self._site_by_system = {}
+        for owner_key, envelope, pin in site_registrations:
+            if len(self._sites) >= MAX_SYSTEMS or len(canonical(envelope)) > 8192 or digest(envelope) != pin:
+                raise ValueError("inventory site pin or capacity")
+            value = authentic(envelope, owner_key, domain=SITE_DOMAIN)
+            if (set(value) != {"schema", "site_id", "label", "systems"}
+                    or value["schema"] != "inventory-site-v1" or not registry.identifier(value["site_id"])
+                    or not isinstance(value["label"], str) or not LABEL.fullmatch(value["label"])
+                    or not isinstance(value["systems"], list) or not 1 <= len(value["systems"]) <= MAX_SYSTEMS
+                    or not all(registry.identifier(system) for system in value["systems"])
+                    or len(set(value["systems"])) != len(value["systems"])):
+                raise ValueError("inventory site configuration")
+            owner = hashlib.sha256(owner_key.public_bytes_raw()).hexdigest()
+            identity = digest([owner, "site", value["site_id"]])
+            members = {(owner, system) for system in value["systems"]}
+            if (identity in self._sites or not members <= self._systems.keys()
+                    or members & self._site_by_system.keys()):
+                raise ValueError("inventory site ownership or membership conflict")
+            self._sites[identity] = {"owner_id": owner, "site_id": identity, "label": value["label"],
+                                     "observation": "configured"}
+            self._site_by_system.update(dict.fromkeys(members, identity))
 
     def permits(self, grants):
         return isinstance(grants, frozenset) and grants <= self._systems.keys()
@@ -205,10 +229,20 @@ class Inventory:
         if not include_bindings:
             for system in systems:
                 system['binding_sha256'] = None
-        return {
+        result = {
             "schema": "system-inventory-v1",
             "systems": systems,
         }
+        if self._sites:
+            requested_sites = set()
+            for system in systems:
+                site = self._site_by_system.get((system['owner_id'], system['system_id']))
+                if site is not None:
+                    system['site_id'] = site
+                    requested_sites.add(site)
+            if requested_sites:
+                result['sites'] = [self._sites[site].copy() for site in sorted(requested_sites)]
+        return result
 
     def relationship_view(self, grants, identity, start=None, *, visible=None):
         if not self.permits(grants) or identity not in grants:
