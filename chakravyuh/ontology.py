@@ -82,12 +82,13 @@ class Snapshot:
         if len(self.facts) > SOURCE_LIMIT:
             raise ValueError("relationship source capacity")
 
-    def export(self, *, start=None, deadline, visible=None):
+    def export(self, *, start=None, deadline, visible=None, minimize=False):
         allowed = self.nodes.keys() if visible is None else visible | {self.system}
         if start is not None and (start not in allowed or start not in self.nodes):
             raise LookupError("object unavailable")
         facts = (fact for fact in self.facts if fact.subject in allowed and fact.object in allowed)
-        if visible is not None:
+        include_evidence = visible is None and not minimize
+        if not include_evidence:
             facts = {replace(fact, evidence=None) for fact in facts}
         facts = sorted(facts, key=lambda fact: (
             fact.subject, fact.predicate, fact.object, fact.provenance, fact.evidence or "",
@@ -121,6 +122,8 @@ class Snapshot:
                 if truncated or not next_frontier:
                     break
                 frontier = next_frontier
+            else:
+                truncated = any(adjacency.get(subject) for subject in frontier)
         references = {start or self.system}
         selected = []
         for fact in candidates:
@@ -132,7 +135,6 @@ class Snapshot:
             selected.append(fact)
         if time.monotonic() >= deadline:
             raise TimeoutError("relationship query deadline")
-        include_evidence = visible is None
         nodes = [self.nodes[ref] for ref in sorted(references)]
         if not include_evidence:
             nodes = [{"id": node["id"], "kind": node["kind"]} for node in nodes]
@@ -179,11 +181,12 @@ def android_file_snapshot(identity, resource_id, registration_digest, report_dig
     return snapshot
 
 
-def configured_roots(snapshot, value, reference):
+def configured_roots(snapshot, value, reference, *, current=False):
     revision = digest(value)
     for grant in value["roots"].values():
         agent = snapshot.node("agent", grant["key"])
-        task = snapshot.node("task", (revision, grant["agent"], grant["task"], grant["execution"]))
+        binding = digest(grant) if current else revision
+        task = snapshot.node("task", (binding, grant["agent"], grant["task"], grant["execution"]))
         target = snapshot.node("resource", grant["resource"])
         validity = {"valid_from_ns": grant["issued_ns"], "valid_until_ns": grant["expires_ns"]}
         snapshot.relate(agent, "part_of", snapshot.system, reference)
@@ -195,7 +198,7 @@ def configured_agent_snapshot(identity, configuration, pin, *, workload=None):
     snapshot = Snapshot(identity, pin, "configured")
     tool = snapshot.node("tool", AUDIENCE)
     snapshot.relate(tool, "part_of", snapshot.system, pin)
-    configured_roots(snapshot, configuration, pin)
+    configured_roots(snapshot, configuration, pin, current=True)
     if workload is not None:
         component, reference = workload
         node = snapshot.node("workload", component["id"], revision=component["binding_sha256"])

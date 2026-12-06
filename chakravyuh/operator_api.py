@@ -217,6 +217,13 @@ class OperatorAPI:
         else: files.write(path,raw)
         return report
 
+    def relationship_read(self, account, identity, start=None, *, minimize=False):
+        if (account not in self.accounts or account.expires_ns <= time.time_ns()
+                or not self.inventory.permits_relationship_scopes(account.system_grants, account.relationship_scopes)):
+            raise PermissionError('inventory scope denied')
+        scope = next((scope.objects for scope in account.relationship_scopes if scope.identity == identity), None)
+        return self.inventory.relationship_view(account.system_grants, identity, start, visible=scope, minimize=minimize)
+
     def dispatch(self,account,method,path,body):
         if method == 'GET' and path == '/api/inventory':
             return 200, self.inventory.describe(account.system_grants,
@@ -227,9 +234,8 @@ class OperatorAPI:
         if method == 'GET' and relationships:
             owner, system, start = relationships.groups()
             identity = owner, system
-            visible = next((scope.objects for scope in account.relationship_scopes if scope.identity == identity), None)
             try:
-                result = self.inventory.relationship_view(account.system_grants, identity, start, visible=visible)
+                result = self.relationship_read(account, identity, start)
             except PermissionError as error:
                 raise APIError(403, 'inventory system denied') from error
             except LookupError as error:
