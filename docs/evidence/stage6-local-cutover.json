@@ -1,0 +1,43 @@
+{
+  "both_prefixes_stopped": true,
+  "boundary": "Local historical catalogue and read-only grants. Live protection and reverse migrations after authority changes require separate evidence.",
+  "candidate": {
+    "activation": "WITHHELD",
+    "artifact_sha256": "a14a3ecc0050e0ce31df263cc1a14c9d193be27ffa4b0fb6d37b71c51d541232",
+    "integrity": "PASS",
+    "product_acceptance": "INCOMPLETE",
+    "profile": "LOCAL_HISTORICAL_CONSOLE",
+    "source": {
+      "commit": "267e57152231a90548b421364b88576507c42881",
+      "tree": "4373c0b3e68c488ae7faf5e258851da03efde60d"
+    }
+  },
+  "candidate_read_both_reports_after_corrected_private_copy": true,
+  "current": {
+    "activation": "WITHHELD",
+    "artifact_sha256": "afef3795ca0e182e59a186aa815ea81603fafa39c5f8cb53c72da900ff06eba3",
+    "integrity": "PASS",
+    "product_acceptance": "INCOMPLETE",
+    "profile": "LOCAL_HISTORICAL_CONSOLE",
+    "source": {
+      "commit": "3346979ccbafb127af65bcbc97b2ed1eaf40dec1",
+      "tree": "876be0ec0e8cd3d9862f487b0a24b1f3c57b4d37"
+    }
+  },
+  "date": "2026-12-06",
+  "evidence_source": "5c5b503393f085f493512045b16fd10af3275ed3",
+  "linux_preflight": {
+    "platform_qualification": "NOT TESTED",
+    "preflight": "BLOCKED",
+    "reasons": [
+      "WSL/Desktop is not standard-Linux qualification"
+    ]
+  },
+  "linux_preflight_source": "5c5b503393f085f493512045b16fd10af3275ed3",
+  "mode": "LOCAL_HISTORICAL_CONSOLE",
+  "original_prefix_reopened": true,
+  "platform": "WSL2/Docker Desktop with a prepared offline uv cache",
+  "rejected_staged_candidate_with_changed_archive": true,
+  "same_signed_site_and_catalogue": true,
+  "state": "PASS"
+}

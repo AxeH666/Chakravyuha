@@ -16,6 +16,8 @@ Start with the [project overview](project-overview.md), the [six-stage progress 
 | [Audit test execution](audits/TEST_EXECUTION.md) | Executed tests and retained failure, replay scope and tests not run |
 | [Audit independent review](audits/INDEPENDENT_REVIEW.md) | Reviewer findings, corrections, disagreements and limits of independent review |
 | [Release trust pins](audits/RELEASE_TRUST_PINS.md) | Reviewed public-key and checkpoint pins for the offline release manifest; cross-check against the PR record |
+| [Customer executable distribution](customer-distribution.md) | Local console installation, owner account administration and staged replacement |
+| [External qualification infrastructure](qualification-infrastructure.md) | Mandatory prerequisites and recommended capacity for standard Linux, Android, independent custody and operator qualification |
 | [Release manifest recipe](release-manifest.md) | Offline, source-bound verification of committed evidence; negative checks, redacted export and explicit custody limits |
 | [Audit source inventory](audits/evidence/source-inventory.json) | Hashes and source symbols for the audited revision; an inventory, not a coverage or security attestation |
 | [Audit OpenCode handoff](audits/HANDOFF_OPENCODE.md) | Historical intermediate handoff; its then-missing-deliverable status is superseded by the completed audit files |

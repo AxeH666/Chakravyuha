@@ -97,3 +97,26 @@ directory. Restart with the new digest from the signing command and confirm
 that the new or remaining grants work and
 that the old token receives HTTP 401. The running console uses its startup
 catalogue until stopped. Have the new catalogue ready before the change.
+
+## Rehearse a staged replacement
+
+Verify and install the candidate archive into a new prefix. Retain the
+original prefix and the owner-selected current catalogue digest. Stop the
+current console before copying the private site state, including its SQLite
+database and any sidecars, into the candidate prefix. Verify the privately
+copied certificate, site bundle, archives and catalogue. Start the candidate
+on the loopback endpoint using the current trusted digest. Check the scope
+of each trusted account, both original signed reports and clean shutdown
+before accepting the cutover.
+
+If the candidate refuses to start, keep its failed diagnostics and reopen the
+original prefix using its approved inputs. This return procedure applies when
+both use the same signed catalogue and authority has stayed the same. Account
+rotation and other authority changes require a separate recovery procedure
+before returning to an earlier executable.
+
+The prepared-host rehearsal staged two independently verified executable
+versions, refused a changed archive on the candidate, reopened the original,
+then verified both sources on the corrected new prefix. The candidate used
+the trusted catalogue digest at each launch. Both listeners stopped cleanly.
+[Cutover evidence](evidence/stage6-local-cutover.json)
