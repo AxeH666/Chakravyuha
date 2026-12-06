@@ -36,7 +36,7 @@ def _checkpoint(path, public, deployment, known):
             raise ValueError('agent journal format')
         row = db.execute('SELECT CASE WHEN length(envelope)<=? THEN envelope END FROM tip WHERE id=1',
                          (MAX_ENTRY_BYTES,)).fetchone()
-        if not row or not row[0]:
+        if not row or not isinstance(row[0], bytes) or not row[0]:
             raise ValueError('agent journal checkpoint unavailable')
         envelope = _decode(row[0])
         tip = authentic(envelope, public, domain=STATE_DOMAIN)
@@ -54,7 +54,7 @@ def _checkpoint(path, public, deployment, known):
         if admitted:
             prefix = db.execute('SELECT CASE WHEN length(envelope)<=? THEN envelope END FROM journal '
                                 'WHERE sequence=?', (MAX_ENTRY_BYTES, admitted)).fetchone()
-            if not prefix or not prefix[0] or sha256(prefix[0]).hexdigest() != reference:
+            if not prefix or not isinstance(prefix[0], bytes) or sha256(prefix[0]).hexdigest() != reference:
                 raise ValueError('agent journal lost admitted history')
         rows = db.execute('SELECT sequence, CASE WHEN length(envelope)<=? THEN envelope END FROM journal '
                           'WHERE sequence>? ORDER BY sequence LIMIT ?',
@@ -63,7 +63,7 @@ def _checkpoint(path, public, deployment, known):
             raise ValueError('agent journal history length differs')
         size = 0
         for expected, (sequence, raw) in enumerate(rows, start=admitted + 1):
-            if not raw or sequence != expected:
+            if not isinstance(raw, bytes) or not raw or sequence != expected:
                 raise ValueError('agent journal history gap')
             value = authentic(_decode(raw), public, domain=NATIVE_DOMAIN)
             if (set(value) != {'sequence', 'previous', 'decision'} or type(value['sequence']) is not int

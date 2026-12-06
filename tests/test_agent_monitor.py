@@ -110,6 +110,17 @@ class AgentMonitorTests(Fixture, TestCase):
             self.assertEqual(self.sample(1)['state'], 'unavailable')
         self.assertEqual(self.sample(2)['state'], 'ready')
 
+    def test_malformed_storage_type_degrades_and_recovers(self):
+        self.native.append(self.events[0])
+        self.assertEqual(self.sample(1)['state'], 'ready')
+        with sqlite3.connect(self.native.path) as db:
+            original, = db.execute('SELECT envelope FROM journal WHERE sequence=1').fetchone()
+            db.execute('UPDATE journal SET envelope=? WHERE sequence=1', (original.decode('ascii'),))
+        self.assertEqual(self.sample(2)['state'], 'unavailable')
+        with sqlite3.connect(self.native.path) as db:
+            db.execute('UPDATE journal SET envelope=? WHERE sequence=1', (original,))
+        self.assertEqual(self.sample(3)['state'], 'ready')
+
     def test_foreign_signed_journal_record_cannot_establish_liveness(self):
         self.native.append(self.events[0] | {'deployment': 'c' * 32})
         self.assertEqual(self.sample(1)['state'], 'unavailable')

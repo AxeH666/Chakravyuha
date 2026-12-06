@@ -242,7 +242,11 @@ def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None):
                 lag_ms = (health['received_ns'] - value['observed_ns']) / 1_000_000
                 schedule_lag_s = response['schedule_lag_s']
                 valid &= 0 <= schedule_lag_s < 5 and 0 <= lag_ms <= 5000
+                if scheduled_ns is not None:
+                    target_ns = scheduled_ns + (index - 1) * 5_000_000_000
+                    valid &= 0 <= value['observed_ns'] - target_ns < 5_000_000_000
                 result['steady'].append({'sequence': index, 'lag_ms': lag_ms,
+                                         'signed_observed_ns': value['observed_ns'],
                                          'schedule_lag_ms': schedule_lag_s * 1000, 'verified': valid})
             else:
                 result['checks']['role_denial' if reason else 'observer_recovery'] = valid
