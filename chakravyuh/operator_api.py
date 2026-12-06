@@ -229,17 +229,21 @@ class OperatorAPI:
             return 200, self.inventory.describe(account.system_grants,
                                                 include_bindings=not account.relationship_scopes), 'application/json'
         relationships = re.fullmatch(
-            r'/api/inventory/([a-f0-9]{64})/([a-f0-9]{32})/relationships(?:\?start=([a-f0-9]{64}))?',
+            r'/api/inventory/([a-f0-9]{64})/([a-f0-9]{32})/(relationships|analysis-context)(?:\?start=([a-f0-9]{64}))?',
             path)
         if method == 'GET' and relationships:
-            owner, system, start = relationships.groups()
+            owner, system, view, start = relationships.groups()
             identity = owner, system
+            minimized = view == 'analysis-context'
             try:
-                result = self.relationship_read(account, identity, start)
+                result = self.relationship_read(account, identity, start, minimize=minimized)
             except PermissionError as error:
                 raise APIError(403, 'inventory system denied') from error
             except LookupError as error:
                 raise APIError(404, 'relationship view unavailable') from error
+            if minimized:
+                from chakravyuh.drona import relationship_context
+                result = relationship_context(result)
             return 200, result, 'application/json'
         feed_path = re.fullmatch(r'/api/inventory/([a-f0-9]{64})/([a-f0-9]{32})/feeds', path)
         if method == 'GET' and feed_path:
