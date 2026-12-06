@@ -34,16 +34,19 @@ ROUTES_PER_OWNER = 32
 
 def registration(system):
     def component(index):
-        binding = {'id': f'component-{index}', 'private': 'STAGE4_PROJECTED_DATA_CANARY'}
-        return dict(id=binding['id'], kind='workload', native_id=f'{index + 1:064x}',
+        binding = {'id': f'n{index}'}
+        if index == 0:
+            binding['private'] = 'STAGE4_PROJECTED_DATA_CANARY'
+        native_id = (int(system, 16) << 8) + index
+        return dict(id=binding['id'], kind='workload', native_id=f'{native_id:064x}',
                     binding=binding, binding_sha256=digest(binding))
 
     return dict(schema=registry.SCHEMA, technology='docker', system_id=system, adapter_id='c' * 32, revision=1,
         engine=dict(id='fixture-engine', version='29.9.3', api='1.56'),
         scope=dict(owner='fixture', deployment_id=system, project='projection'),
         components=[component(index) for index in range(64)],
-        relationships=[dict(subject=f'component-{source}', relation='depends_on',
-                            object=f'component-{target}', provenance='configured')
+        relationships=[dict(subject=f'n{source}', relation='depends_on',
+                            object=f'n{target}', provenance='configured')
                        for source in range(4) for target in range(64)])
 
 
@@ -71,8 +74,8 @@ def measure(api, context, route, token, owner, other_owner):
 
 
 def run(directory, result):
-    soft, hard = resource.getrlimit(resource.RLIMIT_AS)
-    if hard not in (resource.RLIM_INFINITY,) and hard < MEMORY_LIMIT:
+    _, hard = resource.getrlimit(resource.RLIMIT_AS)
+    if hard != resource.RLIM_INFINITY and hard < MEMORY_LIMIT:
         raise ValueError('projection process has lower memory limit than the trial')
     resource.setrlimit(resource.RLIMIT_AS, (MEMORY_LIMIT, hard))
 
@@ -105,7 +108,7 @@ def run(directory, result):
     service.start()
     usage_start = resource.getrusage(resource.RUSAGE_SELF)
     try:
-        for batch in range(BATCHES):
+        for _ in range(BATCHES):
             for index, owner in enumerate(owners):
                 endpoints = ['/api/inventory'] + [
                     f'/api/inventory/{owner}/{number + 1:032x}/relationships'
