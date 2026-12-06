@@ -20,8 +20,8 @@ from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import digest, signed
 from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
 from chakravyuh.incident_report import ReportDenied
-from chakravyuh.inventory import Inventory, historical_android_file, registered_docker
-from chakravyuh.operator_api import Account, OperatorAPI
+from chakravyuh.inventory import Inventory, RelationshipScope, historical_android_file, registered_docker
+from chakravyuh.operator_api import Account, Incident, OperatorAPI
 from chakravyuh.ontology import Snapshot
 from tests.test_docker_adapter import FakeEngine
 
@@ -30,11 +30,13 @@ class InventoryTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory(dir=runtime.ROOT / ".local")))
         self.system_id = '1' * 32
+        self.owner_keys = {}
         self.a, self.source_a, self.enrollment = self.enroll("a")
         self.b, self.source_b, _ = self.enroll("b")
 
     def enroll(self, label):
         key = Ed25519PrivateKey.generate()
+        self.owner_keys[label] = key
         directory = self.root / label
         directory.mkdir(mode=0o700)
         control = registry.Registry(directory / "registry.sqlite", key.public_key())
@@ -110,12 +112,21 @@ class InventoryTests(unittest.TestCase):
 
     def test_tls_inventory_grant_does_not_need_incident_or_fall_through(self):
         pki = browser_pki(self.root)
-        first, second = "a" * 64, "b" * 64
+        first, second, restricted, selected = tuple(char * 64 for char in 'abcd')
+        own_grant = frozenset({self.source_a.identity})
         accounts = [Account(token[0], hashlib.sha256(token.encode()).hexdigest(),
                             "viewer", frozenset(), time.time_ns() + 60_000_000_000,
                             system_grants=grants)
-                    for token, grants in [(first, frozenset({self.source_a.identity})),
-                                          (second, frozenset())]]
+                    for token, grants in [(first, own_grant), (second, frozenset())]]
+        scope = RelationshipScope(self.source_a.identity, frozenset())
+        accounts.append(Account('scoped', hashlib.sha256(restricted.encode()).hexdigest(), 'viewer', frozenset(),
+                                time.time_ns() + 60_000_000_000, system_grants=own_grant,
+                                relationship_scopes=(scope,)))
+        workload_id = digest([*self.source_a.identity, 'workload', 'server'])
+        chosen = RelationshipScope(self.source_a.identity, frozenset({workload_id}))
+        accounts.append(Account('selected', hashlib.sha256(selected.encode()).hexdigest(), 'viewer', frozenset(),
+                                time.time_ns() + 60_000_000_000, system_grants=own_grant,
+                                relationship_scopes=(chosen,)))
         key = Ed25519PrivateKey.generate()
         feed = Feed(*self.source_a.identity, "0" * 32, key.public_key())
         feed_health = FeedHealth(self.root / "feeds.sqlite", [feed])
@@ -166,15 +177,60 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(relationships["current_authority"], "unknown")
         self.assertEqual([row["predicate"] for row in relationships["relationships"]], ["part_of"])
         self.assertNotIn("owned-engine", json.dumps(relationships))
+        workload, = [row['id'] for row in relationships['nodes'] if row['kind'] == 'workload']
+        status, relationships = read(own, restricted)
+        self.assertEqual(status, 200)
+        self.assertEqual([item['kind'] for item in relationships['nodes']], ['system'])
+        self.assertEqual(relationships['relationships'], [])
+        self.assertFalse(relationships['truncated'])
+        self.assertIsNone(relationships['source_sha256'])
+        self.assertIsNone(relationships['unsupported_relationships'])
+        self.assertEqual(read(own + '?start=' + workload, restricted),
+                         read(own + '?start=' + 'f' * 64, restricted))
+        self.assertEqual(read(foreign, restricted)[0], 403)
         feed_path = f"{prefix}/{self.source_a.owner}/{self.system_id}/feeds"
         self.assertEqual(read(feed_path, second)[0], 403)
         status, health = read(feed_path, first)
         self.assertEqual(status, 200)
         self.assertEqual(health["feeds"][0]["state"], "healthy")
         self.assertEqual(health["current_protection"], "unknown")
-        self.a.retire(self.system_id, 1)
+        self.assertEqual(read(feed_path, selected)[0], 403)
+        before = read(own, selected)
+        inventory_before = read('/api/inventory', selected)
+        self.assertIsNone(inventory_before[1]['systems'][0]['binding_sha256'])
+        self.assertEqual(len(before[1]['relationships']), 1)
+        self.assertIsNone(before[1]['relationships'][0]['evidence_sha256'])
+        self.assertTrue(all('instance' not in node for node in before[1]['nodes']))
+        hidden_binding = {'id': 'private-storage'}
+        hidden = {'id': 'private-storage', 'kind': 'storage', 'native_id': 'private-storage',
+                  'binding': hidden_binding, 'binding_sha256': digest(hidden_binding)}
+        revised = self.enrollment['value'] | {'revision': 2, 'components': self.enrollment['value']['components'] + [hidden]}
+        self.a.enroll(registry.signed(revised, self.owner_keys['a']))
+        self.assertEqual(read(own, selected), before)
+        self.assertEqual(read('/api/inventory', selected), inventory_before)
+        self.assertEqual(len(read(own, first)[1]['relationships']), 2)
+        self.a.retire(self.system_id, 2)
         self.assertEqual(read(own, first)[0], 503)
         self.assertEqual(read(feed_path, first)[0], 503)
+
+    def test_restricted_projection_cannot_inherit_legacy_incident_exports(self):
+        pki = browser_pki(self.root)
+        account = Account('audit-viewer', 'a' * 64, 'viewer', frozenset({'b' * 32}),
+                          time.time_ns() + 60_000_000_000, system_grants=frozenset({self.source_a.identity}),
+                          relationship_scopes=(RelationshipScope(self.source_a.identity, frozenset()),))
+        with self.assertRaisesRegex(ValueError, 'account registry'):
+            OperatorAPI(self.root, accounts=[account], incidents=[Incident('b' * 32, lambda: {})],
+                        inventory=Inventory([self.source_a]), audit_key=Ed25519PrivateKey.generate(),
+                        certificate=pki / 'server.crt', private_key=pki / 'server.key')
+
+    def test_scope_requires_every_granted_system_and_rejects_duplicates(self):
+        inventory = Inventory([self.source_a, self.source_b])
+        a = RelationshipScope(self.source_a.identity, frozenset())
+        b = RelationshipScope(self.source_b.identity, frozenset())
+        grants = frozenset({a.identity, b.identity})
+        self.assertFalse(inventory.permits_relationship_scopes(grants, (a,)))
+        self.assertFalse(inventory.permits_relationship_scopes(grants, (a, a)))
+        self.assertTrue(inventory.permits_relationship_scopes(grants, (a, b)))
 
 
 class RelationshipTests(unittest.TestCase):
@@ -197,3 +253,21 @@ class RelationshipTests(unittest.TestCase):
         result = snapshot.export(start=chain[0], deadline=time.monotonic() + 1)
         self.assertEqual([item["object"] for item in result["relationships"]], chain[1:4])
         self.assertNotIn(chain[4], {item["id"] for item in result["nodes"]})
+
+    def test_hidden_intermediates_do_not_affect_paths_or_bounds(self):
+        snapshot = Snapshot(('a' * 64, 'b' * 32), 'c' * 64, 'configured')
+        start = snapshot.node('workload', 'start')
+        end = snapshot.node('workload', 'end')
+        directly_visible = snapshot.node('workload', 'peer')
+        snapshot.relate(start, 'depends_on', directly_visible, snapshot.source)
+        snapshot.relate(start, 'depends_on', directly_visible, 'd' * 64)
+        for index in range(100):
+            hidden = snapshot.node('workload', str(index))
+            snapshot.relate(start, 'depends_on', hidden, snapshot.source)
+            snapshot.relate(hidden, 'depends_on', end, snapshot.source)
+        view = snapshot.export(start=start, deadline=time.monotonic() + 1,
+                               visible=frozenset({start, end, directly_visible}))
+        self.assertEqual({item['id'] for item in view['nodes']}, {start, directly_visible})
+        self.assertEqual([item['object'] for item in view['relationships']], [directly_visible])
+        self.assertFalse(view['truncated'])
+        self.assertIsNone(view['unsupported_relationships'])

@@ -18,7 +18,7 @@ from chakravyuh.decision_log import RouterFailure
 from chakravyuh.evidence import digest
 from chakravyuh.incident_report import ReportDenied
 from chakravyuh.ontology import (
-    Snapshot, agent_snapshot, android_file_snapshot, configured_agent_snapshot, docker_snapshot,
+    SOURCE_LIMIT, Snapshot, agent_snapshot, android_file_snapshot, configured_agent_snapshot, docker_snapshot,
 )
 
 
@@ -31,6 +31,12 @@ def remaining(deadline):
     if seconds <= 0:
         raise TimeoutError("inventory deadline")
     return seconds
+
+
+@dataclass(frozen=True)
+class RelationshipScope:
+    identity: tuple[str, str]
+    objects: frozenset[str]
 
 
 @dataclass(frozen=True)
@@ -176,16 +182,35 @@ class Inventory:
     def permits(self, grants):
         return isinstance(grants, frozenset) and grants <= self._systems.keys()
 
-    def describe(self, grants):
+    def permits_relationship_scopes(self, grants, scopes):
+        if not isinstance(scopes, tuple) or len(scopes) > MAX_SYSTEMS:
+            return False
+        seen = set()
+        for scope in scopes:
+            if (not isinstance(scope, RelationshipScope) or not isinstance(scope.identity, tuple)
+                    or len(scope.identity) != 2 or not registry.identifier(scope.identity[0], 64)
+                    or not registry.identifier(scope.identity[1]) or scope.identity not in grants
+                    or scope.identity in seen or not isinstance(scope.objects, frozenset)
+                    or len(scope.objects) > SOURCE_LIMIT
+                    or any(not registry.identifier(item, 64) for item in scope.objects)):
+                return False
+            seen.add(scope.identity)
+        return not scopes or seen == grants
+
+    def describe(self, grants, *, include_bindings=True):
         if not self.permits(grants):
             raise ValueError("invalid inventory grant")
         deadline = time.monotonic() + READ_SECONDS
+        systems = [self._systems[identity].describe(deadline) for identity in sorted(grants)]
+        if not include_bindings:
+            for system in systems:
+                system['binding_sha256'] = None
         return {
             "schema": "system-inventory-v1",
-            "systems": [self._systems[identity].describe(deadline) for identity in sorted(grants)],
+            "systems": systems,
         }
 
-    def relationship_view(self, grants, identity, start=None):
+    def relationship_view(self, grants, identity, start=None, *, visible=None):
         if not self.permits(grants) or identity not in grants:
             raise PermissionError("inventory system denied")
         deadline = time.monotonic() + READ_SECONDS
@@ -198,7 +223,7 @@ class Inventory:
             raise TimeoutError("relationship source unavailable") from error
         if snapshot.identity != identity:
             raise TimeoutError("relationship source scope differs")
-        return snapshot.export(start=start, deadline=deadline)
+        return snapshot.export(start=start, deadline=deadline, visible=visible)
 
     def require_current_registration(self, identity, deadline):
         source = self._systems[identity]
