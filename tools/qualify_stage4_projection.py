@@ -73,6 +73,17 @@ def measure(api, context, route, token, owner, other_owner):
     return (time.monotonic_ns() - started) / 1e6
 
 
+def peak_resident_bytes():
+    """Use the Linux process image high-water mark, which resets at exec."""
+    with Path('/proc/self/status').open() as status:
+        for line in status:
+            if line.startswith('VmHWM:'):
+                _, value, unit = line.split()
+                if unit == 'kB':
+                    return int(value) * 1024
+    raise RuntimeError('Linux worker resident high-water mark unavailable')
+
+
 def run(directory, result):
     _, hard = resource.getrlimit(resource.RLIMIT_AS)
     if hard != resource.RLIM_INFINITY and hard < MEMORY_LIMIT:
@@ -126,7 +137,7 @@ def run(directory, result):
                                   max=latencies[-1]),
                   allocation_limit_bytes=MEMORY_LIMIT,
                   projection_disk_limit_bytes=DISK_LIMIT,
-                  worker_peak_rss_bytes=usage_end.ru_maxrss * 1024,
+                  worker_peak_rss_bytes=peak_resident_bytes(),
                   worker_cpu_seconds=usage_end.ru_utime + usage_end.ru_stime - usage_start.ru_utime - usage_start.ru_stime,
                   source_systems=len(sources), source_components_per_system=64, source_assertions_per_system=256,
                   request_concurrency=1)
