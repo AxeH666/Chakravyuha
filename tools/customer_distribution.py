@@ -43,7 +43,8 @@ MODULES = (
 INPUTS = tuple('chakravyuh/' + path for path in MODULES) + (
     'THIRD_PARTY_NOTICES.md', 'docs/customer-site-package.md', 'docs/qualification-infrastructure.md',
     'docs/operator-api.md', 'docs/backup-recovery.md', 'docs/linux-validation.md',
-    'docs/customer-distribution.md', 'pyproject.toml', 'uv.lock', 'tools/customer_distribution.py',
+    'docs/customer-distribution.md', 'pyproject.toml', 'uv.lock', 'runtime/transport.py',
+    'runtime/world_server.py', 'tools/customer_distribution.py',
 )
 ENTRYPOINT = b'''#!/bin/sh
 set -eu
@@ -211,6 +212,9 @@ def install(package_path, trust_path, expected, prefix, cache):
                         '--no-python-downloads', '--python', sys.executable],
                        cwd=prefix, env=environment, capture_output=True, timeout=120, check=True)
         (prefix / '.local').mkdir(mode=0o700)
+        # Check the actual installed interpreter and import closure before recording success.
+        subprocess.run([str(prefix / 'bin/chakra-console'), '--help'], cwd=prefix,
+                       env=environment, capture_output=True, timeout=10, check=True)
         receipt = {'integrity': 'PASS', 'profile': PROFILE, 'artifact_sha256': digest,
                    'source': manifest['source'], 'activation': 'WITHHELD',
                    'product_acceptance': 'INCOMPLETE'}
