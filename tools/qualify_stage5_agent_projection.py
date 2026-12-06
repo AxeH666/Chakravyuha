@@ -22,6 +22,7 @@ from chakravyuh.decision_log import STATE_DOMAIN
 from chakravyuh.evidence import authentic, digest
 from tools.agent_api_lab import Native
 from tools.agent_local_model import LocalModel
+from tools.agent_report_capture import load, read
 from tools.application_profiles import save_private
 from tools.qualification_clock import preflight
 from tools.qualify_docker_observation import write
@@ -88,7 +89,12 @@ def build_archive(native, output):
                  expected_cases=sorted(specs['expected_cases']), tails=tails,
                  snapshot_sha256=sha256((archive / 'snapshots.json').read_bytes()).hexdigest())
     save_private(archive / 'config.json', specs)
-    return archive, report
+    persisted = read(archive / 'report.json')
+    reopened, configuration = load(archive)
+    reopened.verifier.verify_download(persisted, configuration['tails'])
+    if reopened() != persisted:
+        raise ValueError('persisted agent report projection changed on reload')
+    return archive, persisted
 
 
 def check_reader(native, archive, report, output):

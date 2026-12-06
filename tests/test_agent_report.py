@@ -176,6 +176,24 @@ class AgentReportTests(Fixture,unittest.TestCase):
         self.assertEqual((2,1,1,0),(counts['completed_responses'],counts['permitted'],counts['refused'],counts['unattributed']))
         self.assertEqual(result['agent']['decision_timing']['samples'],0)
 
+    def test_signed_report_grant_order_survives_registry_reload(self):
+        verifier, original, tails = self.build()
+        roots = copy.deepcopy(self.registration)
+        roots['value']['roots'] = dict(reversed(list(roots['value']['roots'].items())))
+        self.args['registrations'] = [roots]
+        reopened, report, _ = self.build()
+        self.assertEqual(original, report)
+        reopened.verify_download(original, tails)
+
+        legacy_value = copy.deepcopy(original['value'])
+        legacy_value['agent']['grants'].reverse()
+        legacy_report = signed(legacy_value, self.keys['report'], domain=reports.DOMAIN)
+        self.assertEqual(verifier.verify_download(legacy_report,tails)['integrity'],'VERIFIED')
+        legacy_value['agent']['grants'][0] = legacy_value['agent']['grants'][1]
+        changed = signed(legacy_value, self.keys['report'], domain=reports.DOMAIN)
+        with self.assertRaises(ReportDenied):
+            verifier.verify_download(changed,tails)
+
     def test_new_signed_timing_is_measured_separately_from_old_unknown(self):
         self.events[0].update(schema='agent-task-decision-v2',decision_ns=17000)
         _,report,_=self.build();timing=report['value']['agent']['decision_timing']
