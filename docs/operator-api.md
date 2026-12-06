@@ -253,3 +253,11 @@ A broker outage or missing durable approval leaves dispatch unavailable or its
 outcome unknown. Reusing the same operation ID returns its recorded result.
 During an outage the customer uses its authorized native recovery procedure
 and reconciles status when the broker is available again.
+
+The customer workflow and broker binding persist in the private operator store.
+The service refuses a legacy route or a changed workflow for a pinned incident
+or broker. Authorized customer operations use the existing bounded native
+response window. If approval commits at the broker before the operator store
+records it, customer dispatch stays blocked. Reconciliation reports the stored
+broker status and the unknown native outcome. Use the approved native recovery
+procedure in that case. The current interface provides no approval-record repair.
