@@ -32,14 +32,13 @@ def read_private(path, limit):
     return customer_site_package.read_regular(files.private(path), limit, private=True)
 
 
-def load_console(directory, site, owner):
-    """Resolve the local owner's signed catalogue and its immutable report bytes."""
+def resolve_catalogue(directory, site, owner, config):
+    """Validate the bounded owner-selected inventory and account grants."""
     package_pin = site['package_sha256']
     manifest = site['manifest']
     owner_pin = sha256(owner.public_bytes_raw()).hexdigest()
     if owner_pin != manifest['site']['trust_pins']['customer_owner']:
         raise ValueError('console owner differs from site binding')
-    config = authentic(_decode(read_private(directory / 'console.json', 65536)), owner, domain=DOMAIN)
     if (set(config) != {'schema', 'site_package_sha256', 'tls_sha256', 'audit_key_sha256', 'archives', 'accounts'}
             or config['schema'] != 'customer-console-v1' or config['site_package_sha256'] != package_pin
             or not isinstance(config['archives'], dict) or len(config['archives']) > 64
@@ -83,21 +82,29 @@ def load_console(directory, site, owner):
         incidents.append(Incident(incident_id, report, view=report.view))
 
     accounts = []
-    names = set()
+    names, fingerprints = set(), set()
     for account in config['accounts']:
         if (not isinstance(account, dict) or set(account) != {'name', 'token_sha256', 'expires_ns', 'archives'}
-                or not isinstance(account['name'], str) or account['name'] in names
+                or not isinstance(account['name'], str) or not re.fullmatch('[a-zA-Z0-9_.-]{1,64}', account['name'])
+                or account['name'] in names or not identifier(account['token_sha256'], 64)
+                or account['token_sha256'] in fingerprints
                 or type(account['expires_ns']) is not int or account['expires_ns'] <= 0
                 or not isinstance(account['archives'], list)
                 or any(not identifier(key) or key not in sources for key in account['archives'])
                 or len(account['archives']) != len(set(account['archives']))):
             raise ValueError('invalid console account scope')
         names.add(account['name'])
+        fingerprints.add(account['token_sha256'])
         allowed = [sources[key] for key in account['archives']]
         accounts.append(Account(account['name'], account['token_sha256'], 'viewer',
             frozenset(incident for incident, _ in allowed), account['expires_ns'],
             system_grants=frozenset(identity for _, identity in allowed)))
     return config, Inventory(systems), incidents, accounts, trust_pins
+
+
+def load_console(directory, site, owner):
+    config = authentic(_decode(read_private(directory / 'console.json', 65536)), owner, domain=DOMAIN)
+    return resolve_catalogue(directory, site, owner, config)
 
 
 def serve(directory, site, owner, release):

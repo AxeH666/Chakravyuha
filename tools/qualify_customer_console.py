@@ -8,6 +8,7 @@ import os
 from pathlib import Path
 import secrets
 from selectors import DefaultSelector, EVENT_READ
+from tempfile import TemporaryDirectory
 import socket
 import ssl
 import subprocess
@@ -96,6 +97,8 @@ def read_console(port, pki, tokens, inputs):
     route = '/api/inventory'
     request(route, expected=401)
     request(route, 'expired', expected=401)
+    if 'retired' in tokens:
+        request(route, 'retired', expected=401)
     check(request(route, 'empty')['systems']==[], 'empty observer received records')
     systems = request(route, 'joint')['systems']
     check(sorted(row['kind'] for row in systems)==['agent','docker'], 'joint inventory')
@@ -130,19 +133,32 @@ def read_console(port, pki, tokens, inputs):
                 offline_drona=True, current_protection='unknown')
 
 
-def qualify(args):
-    os.umask(0o077)
-    directory = args.directory.absolute()
-    directory.mkdir(mode=0o700)
-    setup = directory / 'setup.zip'
-    port, pki, tokens, inputs, ids, owner, catalogue = prepare(directory, args.agent_archive, setup)
-    commit = source_binding(runtime.ROOT)['commit']
-    launcher = ([str(args.launcher.absolute())] if args.launcher else
-                [sys.executable, '-m', 'chakravyuh.customer_console'])
-    command = [*launcher, '--directory', str(directory), '--site-package', str(setup),
-               '--site-source', commit, '--release-key', str(directory/'release.pub'),
-               '--owner-key', str(directory/'owner.pub')]
-    cwd = directory if args.launcher else runtime.ROOT
+def rotate_account(admin, directory, setup, commit, owner, catalogue, tokens):
+    with TemporaryDirectory(prefix='owner-catalogue-') as workspace:
+        workspace = Path(workspace)
+        signing_key, audit_public, policy = (workspace/name for name in ('owner.key','audit.pub','accounts.json'))
+        write(signing_key, owner.private_bytes_raw())
+        audit = Ed25519PrivateKey.from_private_bytes((directory/'audit.key').read_bytes())
+        write(audit_public, audit.public_key().public_bytes_raw())
+        new_token = secrets.token_hex(32)
+        accounts = [dict(row, token_sha256=fingerprint(new_token.encode())) if row['name']=='agent' else row
+                    for row in catalogue['accounts']]
+        write(policy, dict(archives={key:dict(kind=item['kind'],label=item['label'])
+                                    for key,item in catalogue['archives'].items()}, accounts=accounts))
+        new_catalogue = directory/'console.next.json'
+        command = [str(admin.absolute()), '--directory', str(directory), '--site-package', str(setup),
+                   '--site-source', commit, '--release-key', str(directory/'release.pub'),
+                   '--customer-owner-key', str(signing_key), '--audit-public-key', str(audit_public),
+                   '--policy', str(policy), '--output', str(new_catalogue)]
+        result = subprocess.run(command, cwd=workspace, capture_output=True, timeout=10, check=True)
+        check(json.loads(result.stdout)['state']=='SIGNED', 'customer catalogue preparation')
+        duplicate = subprocess.run(command, cwd=workspace, capture_output=True, timeout=10)
+        check(duplicate.returncode==1, 'admin overwrote an existing catalogue')
+        new_catalogue.replace(directory/'console.json')
+        return dict(tokens, retired=tokens['agent'], agent=new_token)
+
+
+def launch_and_read(command, cwd, port, pki, tokens, inputs):
     with subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, text=True) as child:
         try:
             with DefaultSelector() as ready:
@@ -163,6 +179,29 @@ def qualify(args):
     check(child.returncode==0, 'console did not shut down cleanly')
     with socket.socket() as observer:
         check(observer.connect_ex(('127.0.0.1', port)) != 0, 'console listener remained open')
+    return result
+
+
+def qualify(args):
+    os.umask(0o077)
+    directory = args.directory.absolute()
+    directory.mkdir(mode=0o700)
+    setup = directory / 'setup.zip'
+    port, pki, tokens, inputs, ids, owner, catalogue = prepare(directory, args.agent_archive, setup)
+    commit = source_binding(runtime.ROOT)['commit']
+    launcher = ([str(args.launcher.absolute())] if args.launcher else
+                [sys.executable, '-m', 'chakravyuh.customer_console'])
+    command = [*launcher, '--directory', str(directory), '--site-package', str(setup),
+               '--site-source', commit, '--release-key', str(directory/'release.pub'),
+               '--owner-key', str(directory/'owner.pub')]
+    cwd = directory if args.launcher else runtime.ROOT
+    result = launch_and_read(command, cwd, port, pki, tokens, inputs)
+    if args.admin_launcher:
+        rotated = rotate_account(args.admin_launcher, directory, setup, commit, owner, catalogue, tokens)
+        check(launch_and_read(command, cwd, port, pki, rotated, inputs)==result, 'rotation changed account scope')
+        result['offline_admin_rotation'] = 'PASS'
+        catalogue = json.loads((directory/'console.json').read_bytes())['value']
+
     def refused(label):
         attempt = subprocess.run(command, cwd=cwd, capture_output=True, timeout=10)
         check(attempt.returncode==1 and b'signed site, catalogue and private inputs' in attempt.stderr, label)
@@ -191,6 +230,7 @@ def main():
     parser.add_argument('--agent-archive', type=Path, required=True)
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--launcher', type=Path)
+    parser.add_argument('--admin-launcher', type=Path)
     print(json.dumps(qualify(parser.parse_args()), sort_keys=True))
 
 

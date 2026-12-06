@@ -19,7 +19,7 @@ class DistributionTests(unittest.TestCase):
         self.public = self.directory/'release.pub'
         self.public.write_bytes(self.key.public_key().public_bytes_raw())
         self.files = {name:b'fixture' for name in distribution.INPUTS}
-        self.files['bin/chakra-console'] = distribution.ENTRYPOINT
+        self.files.update(distribution.EXECUTABLES)
         self.manifest = {'schema': distribution.SCHEMA, 'profile': distribution.PROFILE,
             'source': self.source, 'activation': 'WITHHELD', 'python': 'CPython 3.12',
             'uv': distribution.UV_VERSION, 'product_acceptance': 'INCOMPLETE',
@@ -46,7 +46,7 @@ class DistributionTests(unittest.TestCase):
             self.verify()
 
     def test_changed_file_and_unsigned_extra_bytes_refused(self):
-        altered = self.files | {'bin/chakra-console':distribution.ENTRYPOINT+b'\n'}
+        altered = self.files | {'bin/chakra-console':distribution.CONSOLE_ENTRYPOINT+b'\n'}
         for raw in (distribution.encode(altered, self.envelope), self.bundle.read_bytes()+b'extra'):
             self.bundle.write_bytes(raw)
             with self.assertRaisesRegex(ValueError, 'signed executable inventory'):

@@ -59,3 +59,39 @@ The install receipt covers this development profile on the executing host.
 Cold standard-Linux preparation, installer recovery and upgrade sequences,
 first verified protection, support and custody have their own qualification
 criteria. [External qualification checklist](qualification-infrastructure.md)
+
+## Prepare and rotate account grants
+
+The current bundle includes `chakra-console-admin`. Use its matching
+standalone bootstrap to verify and install this version. Existing development
+archives retain their own bootstraps and receipts.
+
+Prepare a private JSON policy with `archives` and `accounts`. Archive
+entries supply the selected opaque ID, kind and display label. Their bytes,
+the site bundle, the certificate and the raw audit public key are pinned for
+you. The input account fields are documented in the
+[operator guide](operator-api.md#customer-software-and-agent-investigation).
+Keep the bearer strings out of this policy and deliver them separately to
+the named accounts.
+
+Run the administration command in an owner-controlled signing environment
+with copies of the private site directory's certificate and archive inputs.
+It needs only the public audit key. Keep the site owner's signing key there.
+
+```sh
+"$OWNER_PREFIX/bin/chakra-console-admin" \
+  --directory "$OWNER_PREFIX/.local/site-inputs" \
+  --site-package "$VERIFIED_SITE_BUNDLE" --site-source "$EXPECTED_SITE_COMMIT" \
+  --release-key "$TRUSTED_RELEASE_KEY" --customer-owner-key "$OWNER_SIGNING_KEY" \
+  --audit-public-key "$AUDIT_PUBLIC_KEY" --policy "$PRIVATE_POLICY" \
+  --output "$OWNER_PREFIX/.local/site-inputs/console.next.json"
+```
+
+To rotate an account, issue a fresh random token and replace that account's
+digest and expiry in the policy. To retire an account, remove its row. Review
+the exact source assignments before signing. Stop the site console, retain
+the current signed catalogue under the customer's evidence policy, and
+atomically replace `console.json` with the new private file in the same
+directory. Restart and confirm that the new or remaining grants work and
+that the old token receives HTTP 401. The running console uses its startup
+catalogue until stopped. Have the new catalogue ready before the change.
