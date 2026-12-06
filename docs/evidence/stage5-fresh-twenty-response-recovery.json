@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-06",
+  "scope": "Fresh native exact-key Twenty response and one isolated database-and-file restore on the prepared local WSL2/Docker Desktop engine",
+  "source": "507553cbd2567f940b24f4630b025a780e4b7f0a",
+  "source_dirty": false,
+  "command": "tools.qualify_twenty_segmented_origin --response --recovery --upstream <pinned local Twenty Compose copy>",
+  "attempts": [
+    {
+      "id": "4af0e98693584609a4d6bd2361df0e61",
+      "ledger_sha256": "157c0245f89ef289b3e4b6aaef5c708a2d41671a605010b472a02b48b5a953bc",
+      "status": "FAIL",
+      "failure": "Pinned evidence helper unavailable under its expected repository and digest at source startup",
+      "native_response_executed": false,
+      "restore_executed": false,
+      "remaining_owned_workloads_networks_and_storage": 0
+    },
+    {
+      "id": "fe0568b34c0e49ccb03784cd25fda914",
+      "ledger_sha256": "eb0577926e1be404538ad8a4d353bc65b204dea2264b7ed1580380a9337e825c",
+      "status": "PASS",
+      "prepared_fixture_seconds": 145.92084078700282,
+      "permitted_target_before": 200,
+      "denied_wrong_workload": {"http": 403, "protected_bytes": 0},
+      "broker_dispatch_count": 1,
+      "broker_effect": "native_credential_revocation_verified",
+      "independent_readback_target_http": [403, 403, 403],
+      "independent_readback_sibling_http": [200, 200, 200],
+      "recorded_business_checks": 8,
+      "restore": {
+        "attempt": "37afbb9893564279a98151a335370a93",
+        "ledger_sha256": "c09d66d98924caa3f49bf8d87973d239b00b12e7e1afd140e350ce4cde2e876f",
+        "exact_restores": 1,
+        "attempted_restores": 1,
+        "fresh_company_http": 200,
+        "fresh_attachment_http": 200,
+        "exact_attachment_bytes": 57,
+        "still_unexpired_original_api_keys_and_member_session_http": [401, 401, 401],
+        "still_unexpired_original_file_capability_http": 403,
+        "remaining_owned_workloads_networks_and_storage": 0
+      },
+      "remaining_owned_workloads_networks_and_storage": 0
+    }
+  ],
+  "review_bindings": {
+    "response_public_trust_sha256": "7f92540dba21b5226b07323a35564eea3613eabfaadf8413345ef26dbeadd145",
+    "response_trial_sha256": "ce2093dd76dd16eb4314a482f00e200444df5f4398aa15384012d30eabb14c36",
+    "source_recovery_sha256": "775b3cd95855d5e7f15d9dde4be1b66e5b6c243eafa1feff19d8345b9b674c9d",
+    "restore_witness_public_sha256": "7664f5ef9b2e90a95f386cf1be40bb0e34d5d62ba0c0fe125659eb4fff000d38",
+    "native_readback_sha256": "3a58aa176173dc068358ddc40d065afe41703f8d9945050b306af43f00ab7f58",
+    "destination_registration_sha256": "5308f751f65fa4e1db3920effdf2abd43c5c39ef1d56e8021faacb831ec2bbde"
+  },
+  "environment_reconciliation": "The repeat used two task-owned temporary aliases of the existing exact pinned images. Both temporary tags were removed and existing tag IDs rechecked.",
+  "remaining": [
+    "Independent off-host evidence and backup custody, including G11's three exact independently protected restores",
+    "Fresh integrated response and recovery through the customer-facing workflow",
+    "Joined distinct software, agent and mandatory physical sources and live DRONA",
+    "Full software confidentiality and matched latency threshold",
+    "Cold standard-Linux deployment and independent operator validation"
+  ],
+  "product_acceptance": "INCOMPLETE"
+}
