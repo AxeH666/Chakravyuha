@@ -5,6 +5,7 @@ from hashlib import sha256
 import http.client
 import json
 import math
+import os
 from pathlib import Path
 import resource
 import secrets
@@ -12,6 +13,7 @@ import ssl
 import statistics
 import time
 import traceback
+import uuid
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
@@ -85,10 +87,9 @@ def peak_resident_bytes():
 
 
 def run(directory, result):
-    _, hard = resource.getrlimit(resource.RLIMIT_AS)
-    if hard != resource.RLIM_INFINITY and hard < MEMORY_LIMIT:
-        raise ValueError('projection process has lower memory limit than the trial')
-    resource.setrlimit(resource.RLIMIT_AS, (MEMORY_LIMIT, hard))
+    resident_limit = Path('/sys/fs/cgroup/memory.max').read_text().strip()
+    if resident_limit != str(MEMORY_LIMIT):
+        raise ValueError('projection worker requires the exact cgroup memory cap')
 
     data_path = directory / 'projection'
     data_path.mkdir(mode=0o700)
@@ -125,36 +126,35 @@ def run(directory, result):
                     f'/api/inventory/{owner}/{number + 1:032x}/relationships'
                     for number in range(ROUTES_PER_OWNER)]
                 for route in endpoints:
-                    result['read_ms'].append(measure(service, context, route, tokens[index], owner, owners[1 - index]))
+                    duration = measure(service, context, route, tokens[index], owner, owners[1 - index])
+                    category = 'inventory' if route == '/api/inventory' else 'relationships'
+                    result['read_ms'][category].append(duration)
     finally:
         usage_end = resource.getrusage(resource.RUSAGE_SELF)
         result['projection_live_disk_bytes'] = sum(p.stat().st_size for p in data_path.iterdir() if p.is_file())
         service.close()
-    expected = BATCHES * 2 * (1 + ROUTES_PER_OWNER)
-    latencies = sorted(result['read_ms'])
-    result.update(expected_reads=expected, completed_reads=len(latencies),
-                  latency_ms=dict(p50=statistics.median(latencies), p95=latencies[math.ceil(.95 * expected) - 1],
-                                  max=latencies[-1]),
-                  allocation_limit_bytes=MEMORY_LIMIT,
+    expected = {'inventory': BATCHES * 2, 'relationships': BATCHES * 2 * ROUTES_PER_OWNER}
+    latencies = {category: sorted(durations) for category, durations in result['read_ms'].items()}
+    by_category = {category: dict(p50=statistics.median(reads), p95=reads[math.ceil(.95 * len(reads)) - 1],
+                                  max=reads[-1]) for category, reads in latencies.items()}
+    result.update(expected_reads=expected, completed_reads={category: len(reads) for category, reads in latencies.items()},
+                  latency_ms=by_category, resident_limit_bytes=MEMORY_LIMIT,
                   projection_disk_limit_bytes=DISK_LIMIT,
                   worker_peak_rss_bytes=peak_resident_bytes(),
                   worker_cpu_seconds=usage_end.ru_utime + usage_end.ru_stime - usage_start.ru_utime - usage_start.ru_stime,
                   source_systems=len(sources), source_components_per_system=64, source_assertions_per_system=256,
                   request_concurrency=1)
-    if (result['completed_reads'] != expected or result['latency_ms']['p95'] > P95_LIMIT_MS
-            or result['latency_ms']['max'] > 1000 * READ_DEADLINE or result['projection_live_disk_bytes'] > DISK_LIMIT
+    if (result['completed_reads'] != expected
+            or any(item['p95'] > P95_LIMIT_MS or item['max'] > 1000 * READ_DEADLINE for item in by_category.values())
+            or result['projection_live_disk_bytes'] > DISK_LIMIT
             or result['worker_peak_rss_bytes'] > MEMORY_LIMIT):
         raise ValueError('projection resource or deadline envelope exceeded')
     result['status'] = 'PASS'
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--output', required=True, type=Path)
-    output = parser.parse_args().output.absolute()
-    output.mkdir(mode=0o700)
-    result = {'status': 'INCOMPLETE', 'read_ms': [], 'source_revision': fixture.run('git', 'rev-parse', 'HEAD'),
-              'source_dirty': bool(fixture.run('git', 'status', '--porcelain'))}
+def worker(output, revision):
+    result = {'status': 'INCOMPLETE', 'read_ms': {'inventory': [], 'relationships': []},
+              'source_revision': revision}
     try:
         run(output, result)
     except Exception as error:
@@ -163,6 +163,48 @@ def main():
     finally:
         fixture.write(output / 'report.json', result)
     return result['status'] != 'PASS'
+
+
+def launch(output):
+    if fixture.run('git', 'status', '--porcelain'):
+        raise ValueError('a clean source checkout is required')
+    revision = fixture.run('git', 'rev-parse', 'HEAD')
+    output.mkdir(mode=0o700)
+    instance = uuid.uuid4().hex
+    suffix = 'stage4-projection-' + instance[:12]
+    image = fixture.IMAGE
+    code = []
+    for name in ('chakravyuh', 'tools'):
+        code.extend(('--mount', f'type=bind,src={fixture.ROOT / name},dst=/opt/chakra/{name},readonly'))
+    container = fixture.run('docker', 'create', '--pull', 'never', '--name', suffix, '--network', 'none',
+        '--label', 'io.chakravyuh.owner=local-poc', '--label', 'io.chakravyuh.instance=' + instance,
+        '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', '--read-only', '--pids-limit', '32',
+        '--memory', str(MEMORY_LIMIT), '--memory-swap', str(MEMORY_LIMIT),
+        '--user', f'{os.getuid()}:{os.getgid()}', '--workdir', '/opt/chakra', *code,
+        '--mount', f'type=bind,src={output},dst=/out', '--entrypoint', 'python', image,
+        '-m', 'tools.qualify_stage4_projection', '--worker-revision', revision, '--output', '/out')
+    fixture.owned(container, instance)
+    fixture.FAILURES = output
+    try:
+        fixture.run('docker', 'start', '-a', container, timeout=180)
+    finally:
+        fixture.owned(container, instance)
+        fixture.run('docker', 'rm', '-f', container)
+        leftovers = fixture.run('docker', 'ps', '-aq', '--no-trunc',
+            '--filter', 'label=io.chakravyuh.instance=' + instance).split()
+        fixture.write(output / 'launcher.json', dict(source_revision=revision, image=image,
+                                                     limits_bytes=MEMORY_LIMIT, owned_containers=len(leftovers)))
+    return bool(leftovers)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--worker-revision', help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.worker_revision is not None:
+        return worker(args.output, args.worker_revision)
+    return launch(args.output.absolute())
 
 
 if __name__ == '__main__':
