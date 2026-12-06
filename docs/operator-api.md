@@ -232,3 +232,24 @@ result. Use independently held current pins when restoring a collector. Healthy
 source readback attests the enrolled process and readable signed sources.
 Native business/session availability and measured authorization performance
 require their own evidence.
+
+## Customer response and recovery controls
+
+Local startup can set an incident's `customer_workflow` to `response` or
+`recovery`. Recovery requires the existing recovery broker. These workflows
+use only broker requests the trusted startup already scoped to the incident.
+The `request` POST records ownership of one of those requests using the normal
+operation ID and request ID fields. It requires the broker to be awaiting
+signed approval. It accepts no target, action or policy text.
+
+A `requester` account starts the response workflow. A `recovery` account starts
+the recovery workflow. A separately configured `approver` submits the original
+signed approval. The requesting account dispatches after the service records
+that different approver. The broker independently checks the approval, request
+scope and effect. The account names are stable customer principal identifiers.
+The existing local account configuration is the current identity trust input.
+
+A broker outage or missing durable approval leaves dispatch unavailable or its
+outcome unknown. Reusing the same operation ID returns its recorded result.
+During an outage the customer uses its authorized native recovery procedure
+and reconciles status when the broker is available again.

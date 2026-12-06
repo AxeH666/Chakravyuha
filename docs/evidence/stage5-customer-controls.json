@@ -1,0 +1,30 @@
+{
+  "approved": "6 December 2026, separated requester/approver/recovery, no self-approval, native customer recovery during broker unavailability",
+  "cases": [
+    "test_broker_unavailable_produces_unknown_and_no_facade_retry",
+    "test_failed_customer_approval_record_cannot_unblock_dispatch",
+    "test_generic_broker_cannot_be_registered_as_recovery",
+    "test_recovery_has_distinct_request_role_and_requires_signed_approval",
+    "test_response_requires_request_owner_and_signed_separate_approval"
+  ],
+  "focused_tests": 161,
+  "log_sha256": "70d5ce65e9fdbdcb6fd17ea20ef01e622f5c30f156c32a55096329c25d17cf7d",
+  "mode": "authenticated loopback HTTPS with the signed broker and transport doubles",
+  "protected_customer_access": false,
+  "provider_calls": 0,
+  "remaining": [
+    "Native customer identity and step-up integration",
+    "Fresh independently observed response and recovery effects",
+    "Customer runbooks and independent custody",
+    "Joined Stage 5 and release qualification"
+  ],
+  "schema": "stage5-customer-control-qualification-v1",
+  "source_revision": "c6b230f4eca30d46eacba7609337624306c73953",
+  "verified": [
+    "Stored requester survives re-open and a later role change cannot approve its own request.",
+    "Signed approval and a different approver are both required for dispatch.",
+    "Recovery uses the independently signed recovery broker and its explicit role.",
+    "Broker unavailability returns unknown and replay of the same operation does not dispatch.",
+    "Failure between broker approval and durable role recording withholds dispatch."
+  ]
+}

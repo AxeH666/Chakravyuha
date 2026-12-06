@@ -1274,3 +1274,7 @@ The owner directed completion of Stage 4 qualification, then Stages 5 and 6, and
 ### 6 December 2026 — Live Android and Stage 5 progression
 
 Q-01, Q-02 and the prepared Q-03 software and agent monitoring evidence are verified in their recorded scope. Stage 4.3 requires a specific disposition if live device observation cannot be completed. Requested an explicit choice between continuing the bounded software/agent work in Stage 5 with the native Android and three-domain gates still open, and holding Stage 5 for native Android qualification. After the choice was restated, the owner replied “yes go ahead and finish it” on 6 December. This approves bounded Stage 5 software and agent work while live Android testing remains open. Stage 4 retains partial status. A progression decision does not pass Android, native three-domain, production retention, independent custody, or release gates.
+
+### 6 December 2026 — Customer action and recovery authority
+
+The owner selected **Approve this authority design**. Use separate customer requester, approver and recovery accounts through the existing signed broker, with no self-approval. If the broker is unavailable, the customer uses its authorized native recovery procedure and reconciles the observed state afterward. The approval covers the customer role and broker design. No emergency dispatch path, customer production access, provider budget or independent-custody exception was granted.
