@@ -181,8 +181,8 @@ def launch(output):
         '--cap-drop', 'ALL', '--security-opt', 'no-new-privileges:true', '--read-only', '--pids-limit', '32',
         '--memory', str(MEMORY_LIMIT), '--memory-swap', str(MEMORY_LIMIT),
         '--user', f'{os.getuid()}:{os.getgid()}', '--workdir', '/opt/chakra', *code,
-        '--mount', f'type=bind,src={output},dst=/out', '--entrypoint', 'python', image,
-        '-m', 'tools.qualify_stage4_projection', '--worker-revision', revision, '--output', '/out')
+        '--mount', f'type=bind,src={output},dst=/opt/chakra/.local', '--entrypoint', 'python', image,
+        '-m', 'tools.qualify_stage4_projection', '--worker-revision', revision, '--output', '/opt/chakra/.local')
     fixture.owned(container, instance)
     fixture.FAILURES = output
     try:
