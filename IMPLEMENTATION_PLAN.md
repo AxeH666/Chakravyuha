@@ -4768,3 +4768,22 @@ independently protected restores. The customer-facing joined response and
 recovery, fresh agent and Android qualification, full software scope and
 performance, independent custody and cold Linux stay open.
 [Redacted evidence](docs/evidence/stage5-fresh-twenty-response-recovery.json).
+
+### Stage 6 local staged console replacement
+
+Two separately verified distribution versions installed into new offline
+prefixes using the prepared dependency cache. The source console served
+both enrolled historical reports under the original account grants. A
+staged candidate with a changed archive refused startup. The original
+prefix reopened and served both original reports. After restoring the
+exact private copy, the verified candidate served the same cases under
+the owner-selected catalogue digest. Both listeners remained closed after
+the rehearsal. The scope covers an unchanged historical catalogue and
+read-only grants. Cold install, live activation, authority-changing
+upgrade/recovery and the independent administrator trial remain open.
+
+The Linux preflight at the rehearsal source used its own pinned CPython
+3.12.3 environment and the local Unix Docker endpoint. The sole reason for
+BLOCKED was WSL2/Docker Desktop. No standard-Linux qualification suite ran.
+[Cutover evidence](docs/evidence/stage6-local-cutover.json) ·
+[Qualification facilities](docs/qualification-infrastructure.md).
