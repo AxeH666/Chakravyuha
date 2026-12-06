@@ -273,3 +273,43 @@ A broker result of `executed` retains the reservation because independent native
 proof can still be unavailable. Later status reconciliation does not automatically
 release an unresolved legacy reservation. Its retirement is part of the approved
 operator-store migration procedure.
+
+## Customer software and agent investigation
+
+The local customer console serves verified software and agent incident archives
+over the existing authenticated loopback TLS API. It accepts only viewers.
+A viewer can list their enrolled systems and cases, see source-backed relations,
+request offline DRONA input, and retrieve the original signed report. Protection
+and current authority remain unknown. Records from separate deployments remain
+separate cases, including when a viewer can see both.
+
+Place the site directory under the checkout's private `.local` directory. It
+holds `server.crt`, `server.key`, a raw 32-byte Ed25519 `audit.key`, the owner
+catalogue `console.json`, and each enrolled archive as `<archive-id>.json`.
+Use the customer's TLS trust and include localhost in the certificate. Each
+software archive contains `public_trust`, `pinned_tails` and `report` from the
+existing export. An agent archive contains `public_trust` from the public
+agent-verifier configuration and its original `report`. The owner checks the
+source identities and original pins before enrolling archives.
+
+Sign the catalogue using the site owner's Ed25519 key and the existing
+`chakravyuh.evidence.signed` envelope with `chakravyuh.customer_console.DOMAIN`.
+The catalogue value has schema `customer-console-v1` and fields
+`site_package_sha256`, `tls_sha256` (certificate bytes), `audit_key_sha256`
+(raw public key), `archives` and `accounts`. Archive entries, keyed by a
+32-character lowercase hex ID, contain `kind` (`docker` or `agent`), `label`
+and `sha256` (exact file bytes). Account entries contain `name`,
+`token_sha256`, `expires_ns` (Unix nanoseconds) and a list of `archives`.
+Keep the owner signing key and account bearer tokens outside the server state.
+Use private permissions for all state files and directories.
+
+```sh
+.venv/bin/python -m chakravyuh.customer_console \
+  --directory .local/customer-console --site-package .local/customer-site.zip \
+  --site-source "$EXPECTED_SITE_COMMIT" --release-key .local/trusted-site.pub \
+  --owner-key .local/customer-owner.pub
+```
+
+Use `GET /api/inventory`, `GET /api/incidents`, and the per-incident
+`/view` and `/report` routes. Each system's `/relationships` and
+`/analysis-context` use the same account grants. [Site input verification](customer-site-package.md)
