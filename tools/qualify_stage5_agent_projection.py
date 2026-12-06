@@ -16,6 +16,7 @@ import uuid
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import agent_report, agent_show, demo_native, runtime
+from chakravyuh.attempts import AttemptLedger
 from chakravyuh.authority_clock import DeadlineEpoch
 from chakravyuh.decision_log import STATE_DOMAIN
 from chakravyuh.evidence import authentic, digest
@@ -24,7 +25,6 @@ from tools.agent_local_model import LocalModel
 from tools.application_profiles import save_private
 from tools.qualification_clock import preflight
 from tools.qualify_docker_observation import write
-from tools.twenty_principal_lab import attempt_for
 
 
 IMAGE = 'sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469'
@@ -114,7 +114,10 @@ def check_reader(native, archive, report, output):
     proof = []
     try:
         wrong_owner = '/api/inventory/' + '0' * 64 + '/' + identity[1] + '/relationships'
-        if request(wrong_owner)[0] != 403 or request(base, authorized=False)[0] != 401:
+        absent_task = base + '?start=' + '0' * 64
+        controls = dict(foreign_owner=request(wrong_owner)[0], no_account=request(base, authorized=False)[0],
+                        absent_task=request(absent_task)[0])
+        if controls != dict(foreign_owner=403, no_account=401, absent_task=404):
             raise ValueError('operator scope controls differ')
         for case, actor, expected_resource, delegated in CASES:
             row = rows[case]
@@ -142,7 +145,7 @@ def check_reader(native, archive, report, output):
                 fact['subject'] == task and fact['predicate'] == 'delegates'
                 and fact['evidence_sha256'] == digest(native.delegation) for fact in graph['relationships']):
             raise ValueError('operator ontology cannot verify delegation')
-        return proof
+        return proof, controls
     finally:
         api.close()
 
@@ -153,15 +156,21 @@ def qualify(args):
     if not output.resolve().is_relative_to(runtime.ROOT / '.local'):
         raise ValueError('private qualification output required')
     output.mkdir(mode=0o700)
-    attempt = attempt_for('stage5_scoped_agent_evidence', output / 'attempts')
-    result = dict(status='INCOMPLETE', source=runtime.run('git', 'rev-parse', 'HEAD'),
+    source = runtime.run('git', 'rev-parse', 'HEAD')
+    dirty = bool(runtime.run('git', 'status', '--porcelain'))
+    attempt = AttemptLedger('stage5_scoped_agent_evidence', source_revision=source, source_dirty=dirty,
+                            command='qualify_stage5_agent_projection', directory=output / 'attempts')
+    inputs = ('chakravyuh/ontology.py', 'chakravyuh/agent_report.py', 'chakravyuh/agent_show.py',
+              'tools/agent_report_capture.py', 'tools/qualify_stage5_agent_projection.py')
+    result = dict(status='INCOMPLETE', source=source, source_dirty=dirty,
+                  input_sha256={name: sha256((runtime.ROOT / name).read_bytes()).hexdigest() for name in inputs},
                   clock_preflight_sha256=pin, image=IMAGE, planned=[case for case, *_ in CASES],
                   attempted=[], exact_native_reads=0, remote_inference_calls=0)
     clock, model = None, None
     native = None
     passed = False
     try:
-        if runtime.run('git', 'status', '--porcelain'):
+        if dirty:
             raise ValueError('clean checked-out revision required')
         model = LocalModel(limit=8)
         clock = DeadlineEpoch()
@@ -173,7 +182,7 @@ def qualify(args):
         native.start()
         run_reads(native, model, result)
         archive, report = build_archive(native, output)
-        result['ontology_reads'] = check_reader(native, archive, report, output)
+        result['ontology_reads'], result['operator_controls'] = check_reader(native, archive, report, output)
         result['report_sha256'] = digest(report)
         passed = True
     except Exception as error:
