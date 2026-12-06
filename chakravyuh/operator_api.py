@@ -23,10 +23,11 @@ from chakravyuh.evidence import canonical
 from chakravyuh.feed_health import FeedHealth
 from chakravyuh.incident_report import html_report, digest
 from chakravyuh.inventory import Inventory, READ_SECONDS, RelationshipScope, remaining
-from chakravyuh.response_broker import BrokerDenied, identifier
+from chakravyuh.response_broker import Broker, BrokerDenied, identifier
 from runtime.transport import TLSServer
 
 AUDIT_DOMAIN = b"CHAKRAVYUH-OPERATOR-AUDIT-v1\0"
+CUSTOMER_ROLES = {'requester', 'approver', 'recovery'}
 
 
 class APIError(ValueError):
@@ -53,6 +54,7 @@ class Incident:
     reset: object = None  # fixed disposable instance adapter; never client target
     view: object = None  # evidence-backed owner read model; no model side effects
     runner: object = None  # owner-created finite native scenario catalogue
+    customer_workflow: str | None = None
 
 
 def validate_incidents(incidents):
@@ -63,6 +65,13 @@ def validate_incidents(incidents):
                 or not isinstance(incident.requests, frozenset)
                 or any(not identifier(r, 64) for r in incident.requests)):
             raise ValueError("incident registration")
+        if incident.customer_workflow is not None:
+            from chakravyuh.agent_recovery import RecoveryBroker
+
+            if (incident.customer_workflow not in {'response', 'recovery'}
+                    or not isinstance(incident.broker, Broker) or incident.reset is not None or incident.runner is not None
+                    or (incident.customer_workflow == 'recovery') != isinstance(incident.broker, RecoveryBroker)):
+                raise ValueError("customer workflow registration")
         report = incident.report
         system_id = getattr(report, 'system_id', None)
         if system_id is not None:
@@ -100,16 +109,19 @@ class OperatorAPI:
                 raw = (root/name).read_bytes()
                 if len(raw) > 262144: raise ValueError("dashboard asset bound")
                 self.assets[route] = (raw,mime)
-        seen = set()
+        seen, names = set(), set()
+        customer = any(incident.customer_workflow is not None for incident in self.incidents.values())
         for a in self.accounts:
             if (not re.fullmatch('[a-zA-Z0-9_.-]{1,64}', a.name) or not identifier(a.token_sha256,64)
-                    or a.token_sha256 in seen or a.role not in {'viewer','operator'}
+                    or a.token_sha256 in seen or a.role not in {'viewer','operator'} | CUSTOMER_ROLES
+                    or (customer and a.name in names)
                     or not isinstance(a.incidents,frozenset) or not a.incidents <= self.incidents.keys()
                     or not self.inventory.permits(a.system_grants)
                     or not self.inventory.permits_relationship_scopes(a.system_grants, a.relationship_scopes)
                     or (a.relationship_scopes and a.incidents)
                     or type(a.expires_ns) is not int): raise ValueError("account registry")
             seen.add(a.token_sha256)
+            names.add(a.name)
         self.key = audit_key; self.lock = threading.RLock(); self.mutation = threading.Lock()
         path = self.directory/'operator.sqlite'
         if path.exists(): files.private(path)
@@ -119,7 +131,10 @@ class OperatorAPI:
         self.db.executescript('''PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL;
             CREATE TABLE IF NOT EXISTS journal(sequence INTEGER NOT NULL,incident TEXT NOT NULL,envelope TEXT NOT NULL, PRIMARY KEY(incident,sequence));
             CREATE TABLE IF NOT EXISTS mutations(id TEXT PRIMARY KEY, incident TEXT NOT NULL, actor TEXT NOT NULL,
-                operation TEXT NOT NULL, body_hash TEXT NOT NULL, result TEXT);''')
+                operation TEXT NOT NULL, body_hash TEXT NOT NULL, result TEXT);
+            CREATE TABLE IF NOT EXISTS customer_requests(
+                incident TEXT NOT NULL, request TEXT NOT NULL, broker TEXT NOT NULL,
+                requester TEXT NOT NULL, approver TEXT, PRIMARY KEY(incident,request));''')
         columns={r[1] for r in self.db.execute('PRAGMA table_info(journal)')}
         if columns!={'sequence','incident','envelope'}: self.db.close();raise ValueError('operator audit schema mismatch')
         api = self
@@ -224,6 +239,25 @@ class OperatorAPI:
         scope = next((scope.objects for scope in account.relationship_scopes if scope.identity == identity), None)
         return self.inventory.relationship_view(account.system_grants, identity, start, visible=scope, minimize=minimize)
 
+    def check_customer_request(self, incident, account, operation, request_id):
+        broker = digest([incident.customer_workflow, incident.broker.policy_id,
+                         incident.broker.key.public_key().public_bytes_raw().hex()])
+        current = self.db.execute('SELECT * FROM customer_requests WHERE incident=? AND request=?',
+                                  (incident.id, request_id)).fetchone()
+        if operation == 'request':
+            if current is not None:
+                raise APIError(409, 'customer request already recorded')
+            return broker
+        if current is None or current['broker'] != broker:
+            raise APIError(403, 'customer request required')
+        if operation == 'approve':
+            if current['requester'] == account.name or current['approver'] is not None:
+                raise APIError(403, 'independent customer approval required')
+        elif (current['requester'] != account.name
+                or (operation == 'execute' and current['approver'] in (None, account.name))):
+            raise APIError(403, 'customer requester and separate approval required')
+        return broker
+
     def dispatch(self,account,method,path,body):
         if method == 'GET' and path == '/api/inventory':
             return 200, self.inventory.describe(account.system_grants,
@@ -283,7 +317,7 @@ class OperatorAPI:
             runner=self.incidents[incident_id].runner
             if method!='GET' or runner is None:raise APIError(404,'scenario report unavailable')
             return 200,runner.export(run_id),'application/json'
-        match=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/(report|report.html|actions|view|reconcile|approve|execute|reset|run)',path)
+        match=re.fullmatch(r'/api/incidents/([a-f0-9]{32})/(report|report.html|actions|view|request|reconcile|approve|execute|reset|run)',path)
         if not match: raise APIError(404,'route unavailable')
         incident_id,operation=match.groups()
         if incident_id not in account.incidents: raise APIError(403,'incident access denied')
@@ -302,8 +336,17 @@ class OperatorAPI:
         if method=='GET' and operation=='actions':
             return 200,{'actions':[incident.broker.describe(r) for r in sorted(incident.requests)] if incident.broker else [],
                 'observation':'historical; explicit reconciliation required for current outcomes'},'application/json'
-        if method!='POST' or operation not in {'approve','execute','reconcile','reset','run'}: raise APIError(405,'method denied')
-        if account.role!='operator': raise APIError(403,'operator required')
+        if method!='POST' or operation not in {'request','approve','execute','reconcile','reset','run'}:
+            raise APIError(405,'method denied')
+        customer = incident.customer_workflow is not None
+        if customer:
+            requester = 'recovery' if incident.customer_workflow == 'recovery' else 'requester'
+            role = 'approver' if operation == 'approve' else requester
+            if (operation in {'run','reset'} or account.role != role
+                    or not any(account is registered for registered in self.accounts)):
+                raise APIError(403, 'customer operation denied')
+        elif operation == 'request' or account.role != 'operator':
+            raise APIError(403,'operator required')
         expected={'operation_id','expected_instance'} if operation=='reset' else {'operation_id','request_id'}
         if operation=='run':expected={'operation_id','scenario'}
         if operation=='approve': expected.add('approval')
@@ -328,6 +371,8 @@ class OperatorAPI:
                     if (row['incident'],row['actor'],row['operation'],row['body_hash'])!=(incident_id,account.name,operation,digest(body)):
                         raise APIError(409,'operation identity conflict')
                     return 200,json.loads(row['result']) if row['result'] else {'state':'unknown','reason':'prior dispatch requires reconciliation'},'application/json'
+                if customer:
+                    broker = self.check_customer_request(incident, account, operation, body['request_id'])
                 # Reserve both the begin and final audit slots before side effects.
                 if self.db.execute('SELECT count(*) FROM journal').fetchone()[0]>8190: raise APIError(503,'operator audit capacity')
                 if operation=='reset': self.archive(incident) # retain before destructive disposable reset
@@ -344,6 +389,11 @@ class OperatorAPI:
                 if expired: result={'state':'denied','reason':'account expired before dispatch'}
                 elif operation=='run':result=incident.runner.start(body['scenario'],body['operation_id'])
                 elif operation=='reset': result=incident.reset(body['expected_instance'])
+                elif operation=='request':
+                    request = incident.broker.describe(body['request_id'])
+                    if request['state'] != 'awaiting_approval':
+                        raise BrokerDenied('customer registration requires a pending signed approval')
+                    result = {'state': 'requested', 'request_id': body['request_id']}
                 elif operation=='approve': result=incident.broker.approve(body['request_id'],body['approval'])
                 elif operation=='execute': result=incident.broker.execute(body['request_id'])
                 else:
@@ -355,6 +405,15 @@ class OperatorAPI:
             with self.lock:
                 self.db.execute('BEGIN IMMEDIATE')
                 try:
+                    if customer and operation == 'request' and result['state'] == 'requested':
+                        self.db.execute('INSERT INTO customer_requests VALUES (?,?,?,?,NULL)',
+                                        (incident_id, body['request_id'], broker, account.name))
+                    if customer and operation == 'approve' and result['state'] == 'approved':
+                        updated = self.db.execute('UPDATE customer_requests SET approver=? '
+                            'WHERE incident=? AND request=? AND broker=? AND approver IS NULL',
+                            (account.name, incident_id, body['request_id'], broker))
+                        if updated.rowcount != 1:
+                            raise APIError(503, 'approval requires reconciliation')
                     self.db.execute('UPDATE mutations SET result=? WHERE id=?',(canonical(result).decode(),body['operation_id']))
                     self._audit(account.name,incident_id,operation,'returned',digest(result));self.db.execute('COMMIT')
                 except Exception:
