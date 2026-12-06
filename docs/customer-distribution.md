@@ -88,8 +88,9 @@ It needs only the public audit key. Keep the site owner's signing key there.
 ```
 
 To rotate an account, issue a fresh random token and replace that account's
-digest and expiry in the policy. To retire an account, remove its row. Review
-the exact source assignments before signing. Stop the site console, retain
+digest and expiry in the policy. To retire an account while retaining another,
+remove its row. Stop the console to retire the final account. Review the
+exact source assignments before signing. Stop the site console, retain
 the current signed catalogue under the customer's evidence policy, and
 atomically replace `console.json` with the new private file in the same
 directory. Restart with the new digest from the signing command and confirm
