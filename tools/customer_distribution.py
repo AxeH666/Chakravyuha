@@ -111,8 +111,13 @@ def build(root, signer_path, output):
     binding = source_binding(root)
     if binding['dirty']:
         raise ValueError('clean source checkout required')
-    source = {name: binding[name] for name in ('commit', 'tree')}
     environment = _git_environment()
+    commit = binding['commit']
+    tree = subprocess.check_output(['git', 'rev-parse', f'{commit}^{{tree}}'],
+                                   cwd=root, env=environment, timeout=10, text=True).strip()
+    source = {'commit': commit, 'tree': tree}
+    if tree != binding['tree']:
+        raise ValueError('source changed while reading its binding')
     files = {}
     for name in INPUTS:
         ref = f"{source['commit']}:{name}"

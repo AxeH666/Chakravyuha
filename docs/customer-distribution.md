@@ -22,8 +22,12 @@ the site owner and independently select the expected site setup source.
 The workstation needs Linux, CPython 3.12, OpenSSL with Ed25519 support, uv
 0.10.9 and a cache containing the wheels for the signed `uv.lock`. The
 bootstrap verifies the detached raw 32-byte public key, expected source, every
-file and the complete ZIP structure before creating the prefix. It installs
-the pinned dependency versions offline from the specified cache. It never
+file and the complete ZIP structure before creating the prefix. The customer must trust
+the host's selected Python, OpenSSL and uv executables and the dependency
+cache. Prepare and retain the cache under the customer's approved software
+acquisition procedure. The signed payload covers the dependency lock. The
+install receipt covers the package and startup checks. It installs
+the pinned dependency versions offline from the supplied cache. It never
 contacts a vendor or starts a service during installation.
 
 ```sh
