@@ -4666,3 +4666,31 @@ The owner approved local preparation while the remaining Stage 5 gates stay open
 Two builds from the same clean development source produced identical archives and passed the detached-key verification. The wrong-commit control refused the bundle. All 42 focused tests passed, including input changes, unknown members, duplicate members, a substituted signing key and unsigned trailing bytes. The local trust material is synthetic. The standard Linux host preflight returned BLOCKED because the available environment is WSL2/Docker Desktop. Executable distribution, actual installation and recovery, independent custody, operating acceptance and the consolidated baseline retain their original gates. [Local packaging evidence](docs/evidence/stage6-local-site-package.json) · [Setup package guide](docs/customer-site-package.md).
 
 Independent review found that the initial packaging command used more restrictive Git settings for source binding than for its input blob reads. The corrected command uses the same isolated Git environment for both, with replacement objects disabled. Two corrected builds were byte-identical and verified offline, and all 43 focused tests passed. The prior local package and its results are retained.
+
+### Stage 5 local customer investigation console
+
+The local customer console loads two independently scoped native archives using
+the existing adapter and agent verifiers and a catalogue signed by the site's
+owner. In a clean-source rehearsal on
+`6acbfec17b88000865bc9eeaa2a0f694dee20820`, a single viewer saw both cases, and
+source-scoped accounts saw only their enrolled case. The original software
+and agent reports matched over TLS, including the four recorded agent reads.
+Anonymous, expired, cross-scope and mutation requests were refused. Offline
+DRONA exposed no provider output or recommendations. A changed archive
+prevented startup, and local shutdown closed the listener. The focused
+existing suite passed 89 tests.
+
+This rehearsal is historical investigation and operating evidence. The full
+joined investigation, fresh native response and recovery, live DRONA,
+unfamiliar operator trial and local installation from executable bits retain
+their existing acceptance gates.
+[Operator guide](docs/operator-api.md#customer-software-and-agent-investigation) ·
+[External qualification infrastructure](docs/qualification-infrastructure.md).
+
+The review found a certificate pin checked before reopening its file and no
+check for reuse of owner or verifier keys as the local audit key. Source
+`4964689fe174421fdd59197289a32acfa635a507` loads the checked TLS bytes from
+private snapshots and enforces a separate audit key. The repeated local
+rehearsal confirmed the previous outcomes and refused the owner-key reuse.
+The negative qualifier restores its original private audit state and catalogue
+after the isolated refusal.

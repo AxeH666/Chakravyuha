@@ -11,6 +11,8 @@ import json
 import threading
 import time
 
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+
 from chakravyuh.adapters import docker, registry, workload as w
 from chakravyuh.dashboard import DashboardView
 from chakravyuh.decision_log import DecisionLog
@@ -450,3 +452,39 @@ class AdapterView:
         view['analysis']={'status':'unavailable','narrative':'Adapter evidence is available; no DRONA provider is attached.',
             'uncertainty':'No model recommendation accepted.','recommendations':[],'provider_response_received':False}
         return view
+
+
+def public_key(encoded):
+    return Ed25519PublicKey.from_public_bytes(bytes.fromhex(encoded))
+
+
+class AdapterArchive(AdapterVerifier):
+    def __init__(self, label, export, trust_digest, tails_digest):
+        trust, tails = export['public_trust'], export['pinned_tails']
+        if digest(trust) != trust_digest or digest(tails) != tails_digest:
+            raise ValueError('Capture trust or stream tail differs from the owner pin')
+        super().__init__(
+            incident_id=trust['incident_id'],
+            keys={role: public_key(key) for role, key in trust['keys'].items()},
+            registrations=trust['registrations'], capture_public=public_key(trust['capture_public']),
+            report_public=public_key(trust['report_public']),
+        )
+        self._encoded_report = canonical(export['report'])
+        snapshot = self()
+        self.verify_download(snapshot, tails)
+        self.last_evidence_ns = max((event['recorded_ns'] for event in snapshot['value']['timeline']
+                                     if event['recorded_ns'] is not None), default=None)
+        self.system_label = label
+
+    def __call__(self):
+        return json.loads(self._encoded_report)
+
+    def view(self):
+        result = AdapterView(self)()
+        result['observed_at_ns'] = self.last_evidence_ns
+        result['mode'] = 'HISTORICAL_REPLAY'
+        result['freshness'] = {'status': 'replay'}
+        result['adapter']['current_state'] = 'unknown'
+        for row in result['adapter']['components']:
+            row.update(state='unknown', identity='unknown', freshness='historical')
+        return result

@@ -12,13 +12,14 @@ import secrets
 import tempfile
 import time
 
-from cryptography import x509
-from cryptography.hazmat.primitives import serialization
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 from playwright.sync_api import expect, sync_playwright
 
+from cryptography import x509
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
 from chakravyuh import runtime
-from chakravyuh.adapters.report import AdapterVerifier, AdapterView
+from chakravyuh.adapters.report import AdapterArchive as SystemCapture
 from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import canonical, digest
 from chakravyuh.inventory import Inventory, historical
@@ -34,42 +35,6 @@ CAPTURES = (
      '6980cef4b96e0f98ee5a29530cf6225271874a321fe5dec427ff5ba57a286a70',
      'df0a59df7d12d376a0ff1269515a99cc0a9092d9484aa696d1f3cdd7b7679e35'),
 )
-
-
-def public_key(encoded):
-    return Ed25519PublicKey.from_public_bytes(bytes.fromhex(encoded))
-
-
-class SystemCapture(AdapterVerifier):
-    def __init__(self, label, export, trust_digest, tails_digest):
-        trust, tails = export['public_trust'], export['pinned_tails']
-        if digest(trust) != trust_digest or digest(tails) != tails_digest:
-            raise ValueError('Capture trust or stream tail differs from the owner pin')
-        super().__init__(
-            incident_id=trust['incident_id'],
-            keys={role: public_key(key) for role, key in trust['keys'].items()},
-            registrations=trust['registrations'], capture_public=public_key(trust['capture_public']),
-            report_public=public_key(trust['report_public']),
-        )
-        self._encoded_report = canonical(export['report'])
-        snapshot = self()
-        self.verify_download(snapshot, tails)
-        self.last_evidence_ns = max((event['recorded_ns'] for event in snapshot['value']['timeline']
-                                     if event['recorded_ns'] is not None), default=None)
-        self.system_label = label
-
-    def __call__(self):
-        return json.loads(self._encoded_report)
-
-    def view(self):
-        result = AdapterView(self)()
-        result['observed_at_ns'] = self.last_evidence_ns
-        result['mode'] = 'HISTORICAL_REPLAY'
-        result['freshness'] = {'status': 'replay'}
-        result['adapter']['current_state'] = 'unknown'
-        for row in result['adapter']['components']:
-            row.update(state='unknown', identity='unknown', freshness='historical')
-        return result
 
 
 def load_incidents():

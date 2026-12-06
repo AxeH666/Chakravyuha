@@ -111,11 +111,7 @@ def enroll(source,state,directory,*,trust_pin):
     return config,report
 
 
-def make_verifier(config):
-    return reports.AgentVerifier(incident_id=config['incident_id'],deployment=config['deployment'],
-        keys={k:public(v) for k,v in config['keys'].items()},registrations=config['registrations'],
-        delegations=config['delegations'],scopes=config['scopes'],record_digests=config['record_digests'],
-        expected_cases=frozenset(config['expected_cases']),policy_revision=config['policy_revision'])
+make_verifier = reports.verifier_from_config
 
 
 def load(directory):

@@ -1,0 +1,198 @@
+"""Replay retained native software and agent reports through the loopback operator API."""
+
+import argparse
+from hashlib import sha256
+import http.client
+import json
+import os
+from pathlib import Path
+import secrets
+from selectors import DefaultSelector, EVENT_READ
+import socket
+import ssl
+import subprocess
+import sys
+import time
+
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+
+from chakravyuh import customer_console, customer_site_package, runtime
+from chakravyuh.backup_store import write
+from chakravyuh.dashboard_lab import browser_pki
+from chakravyuh.evidence import canonical, signed
+from chakravyuh.release_manifest import source_binding
+
+
+def fingerprint(content):
+    return sha256(content).hexdigest()
+
+
+def check(condition, label):
+    if not condition:
+        raise ValueError(label)
+
+
+def prepare(directory, agent, setup):
+    owner, release, audit = (Ed25519PrivateKey.generate() for _ in range(3))
+    with socket.socket() as reservation:
+        reservation.bind(('127.0.0.1', 0))
+        port = reservation.getsockname()[1]
+    site = dict(site_id=secrets.token_hex(16), operator_port=port, trust_pins={
+        'customer_owner':fingerprint(owner.public_key().public_bytes_raw()),
+        **{role:secrets.token_hex(32) for role in ('independent_vault','evidence_custody','native_verifier')},
+    })
+    customer_site_package.build(runtime.ROOT, site, release, setup)
+    pki = browser_pki(directory)
+    for filename in ('server.crt', 'server.key'):
+        write(directory / filename, (pki / filename).read_bytes())
+    write(directory / 'owner.pub', owner.public_key().public_bytes_raw())
+    write(directory / 'release.pub', release.public_key().public_bytes_raw())
+    write(directory / 'audit.key', audit.private_bytes_raw())
+    export = json.loads((runtime.ROOT / 'docs/evidence/adapter-d5-twenty-qualification.json').read_bytes())
+    software = export['qualification']['export']
+    agent_report = json.loads((agent / 'report.json').read_bytes())
+    inputs = {'docker': software, 'agent': {'public_trust':json.loads((agent / 'config.json').read_bytes()),
+                                           'report':agent_report}}
+    archives = {}
+    ids = {kind:secrets.token_hex(16) for kind in inputs}
+    for kind, capture in inputs.items():
+        body = canonical(capture)
+        write(directory / (ids[kind] + '.json'), body)
+        archives[ids[kind]] = dict(kind=kind, label={'docker':'Twenty CRM','agent':'Scoped AI agent'}[kind],
+                                  sha256=fingerprint(body))
+    grants = {'docker':[ids['docker']], 'agent':[ids['agent']], 'joint':list(ids.values()),
+              'expired':list(ids.values()), 'empty':[]}
+    tokens = {name:secrets.token_hex(32) for name in grants}
+    now = time.time_ns()
+    accounts = [dict(name=name, token_sha256=fingerprint(tokens[name].encode()), archives=scope,
+                     expires_ns=now-1 if name=='expired' else now+300_000_000_000)
+                for name,scope in grants.items()]
+    catalogue = dict(schema='customer-console-v1', site_package_sha256=fingerprint(setup.read_bytes()),
+                     tls_sha256=fingerprint((pki/'server.crt').read_bytes()),
+                     audit_key_sha256=fingerprint(audit.public_key().public_bytes_raw()),
+                     archives=archives, accounts=accounts)
+    write(directory / 'console.json', signed(catalogue, owner, domain=customer_console.DOMAIN))
+    return port, pki, tokens, inputs, ids, owner, catalogue
+
+
+def read_console(port, pki, tokens, inputs):
+    tls = ssl.create_default_context(cafile=str(pki/'ca.crt'))
+
+    def request(route, name=None, method='GET', body=None, expected=200):
+        headers = {'X-Chakra-Request':'1'}
+        if name is not None:
+            headers['Authorization'] = 'Bearer ' + tokens[name]
+        if body is not None:
+            headers['Content-Type'] = 'application/json'
+        session = http.client.HTTPSConnection('localhost', port, context=tls, timeout=5)
+        try:
+            session.request(method, route, body=None if body is None else canonical(body), headers=headers)
+            response = session.getresponse()
+            check(response.status == expected, f'{method} {route} returned {response.status}, expected {expected}')
+            return json.loads(response.read())
+        finally:
+            session.close()
+
+    route = '/api/inventory'
+    request(route, expected=401)
+    request(route, 'expired', expected=401)
+    check(request(route, 'empty')['systems']==[], 'empty observer received records')
+    systems = request(route, 'joint')['systems']
+    check(sorted(row['kind'] for row in systems)==['agent','docker'], 'joint inventory')
+    incident_ids = []
+    request_counts = {}
+    for row in systems:
+        kind = row['kind']
+        other = 'agent' if kind=='docker' else 'docker'
+        check(row['protection']=='unknown' and row['enrollment']=='historical', 'historical scope')
+        check(request(route, kind)['systems']==[row], 'single source inventory scope')
+        source = inputs[kind]['report']
+        incident = source['value']['incident_id']
+        incident_ids.append(incident)
+        read = f'/api/incidents/{incident}'
+        check(request(read+'/report', 'joint')==source, 'original signed report differs')
+        request(read+'/report', other, expected=403)
+        check(request(read+'/view', kind)['mode']=='HISTORICAL_REPLAY', 'incident mode')
+        request(read+'/execute', 'joint', 'POST', {'operation_id':'1'*32,'request_id':'2'*64}, expected=403)
+        system = f"{route}/{row['owner_id']}/{row['system_id']}"
+        request(system+'/relationships', other, expected=403)
+        graph = request(system+'/relationships', 'joint')
+        check(graph['observation']=='historical' and graph['current_authority']=='unknown', 'relationship scope')
+        context = request(system+'/analysis-context', 'joint')
+        check(context['status']=='offline' and not context['provider_response_received']
+              and context['recommendations']==[], 'offline DRONA status')
+        if kind == 'agent':
+            request_counts = dict(source['value']['agent']['counts'])
+            check(len(source['value']['agent']['requests'])==4, 'expected retained four-read agent cohort')
+    check(request('/api/incidents', 'joint')['incidents']==sorted(incident_ids), 'joint case list')
+    return dict(systems=['agent','docker'], original_reports_verified=2, native_agent_archive_records=4,
+                agents_counts=request_counts, cross_scope_denials=True, viewer_mutation_denials=True,
+                offline_drona=True, current_protection='unknown')
+
+
+def qualify(args):
+    os.umask(0o077)
+    directory = args.directory.absolute()
+    directory.mkdir(mode=0o700)
+    setup = directory / 'setup.zip'
+    port, pki, tokens, inputs, ids, owner, catalogue = prepare(directory, args.agent_archive, setup)
+    commit = source_binding(runtime.ROOT)['commit']
+    launcher = ([str(args.launcher.absolute())] if args.launcher else
+                [sys.executable, '-m', 'chakravyuh.customer_console'])
+    command = [*launcher, '--directory', str(directory), '--site-package', str(setup),
+               '--site-source', commit, '--release-key', str(directory/'release.pub'),
+               '--owner-key', str(directory/'owner.pub')]
+    cwd = directory if args.launcher else runtime.ROOT
+    with subprocess.Popen(command, cwd=cwd, stdout=subprocess.PIPE, text=True) as child:
+        try:
+            with DefaultSelector() as ready:
+                ready.register(child.stdout, EVENT_READ)
+                check(bool(ready.select(timeout=10)), 'customer console startup timed out')
+            startup = json.loads(child.stdout.readline())
+            check(startup=={'origin':f'https://localhost:{port}', 'mode':'HISTORICAL_REPLAY',
+                            'current_protection':'unknown'}, 'customer console startup identity')
+            result = read_console(port, pki, tokens, inputs)
+        finally:
+            child.terminate()
+            try:
+                child.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                child.kill()
+                child.wait(timeout=10)
+                raise
+    check(child.returncode==0, 'console did not shut down cleanly')
+    with socket.socket() as observer:
+        check(observer.connect_ex(('127.0.0.1', port)) != 0, 'console listener remained open')
+    def refused(label):
+        attempt = subprocess.run(command, cwd=cwd, capture_output=True, timeout=10)
+        check(attempt.returncode==1 and b'signed site, catalogue and private inputs' in attempt.stderr, label)
+
+    archive = directory/(ids['agent']+'.json')
+    original = archive.read_bytes()
+    archive.write_bytes(original+b' ')
+    refused('changed archive was not refused')
+    archive.write_bytes(original)
+    audit_path, catalogue_path = directory/'audit.key', directory/'console.json'
+    original_audit, original_catalogue = audit_path.read_bytes(), catalogue_path.read_bytes()
+    try:
+        audit_path.write_bytes(owner.private_bytes_raw())
+        catalogue['audit_key_sha256'] = fingerprint(owner.public_key().public_bytes_raw())
+        catalogue_path.write_bytes(canonical(signed(catalogue, owner, domain=customer_console.DOMAIN)))
+        refused('site owner key was reused for console audit')
+    finally:
+        audit_path.write_bytes(original_audit)
+        catalogue_path.write_bytes(original_catalogue)
+    return dict(source=commit, status='PASS', mode='HISTORICAL_REPLAY', **result, tamper_refused=True, audit_role_reuse_refused=True,
+                shutdown_verified=True, product_acceptance='INCOMPLETE')
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--agent-archive', type=Path, required=True)
+    parser.add_argument('--directory', type=Path, required=True)
+    parser.add_argument('--launcher', type=Path)
+    print(json.dumps(qualify(parser.parse_args()), sort_keys=True))
+
+
+if __name__ == '__main__':
+    main()
