@@ -9,6 +9,7 @@ import os
 from pathlib import Path
 import statistics
 import sys
+from threading import Event, Thread
 import time
 import traceback
 import uuid
@@ -24,6 +25,7 @@ from chakravyuh.feed_collector import DockerFeedCollector
 from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
 from chakravyuh.incident_report import verify_stream
 from tools import qualify_docker_observation as fixture
+from tools.qualify_feed_faults import check_faults
 
 
 WORKLOAD_IMAGE = 'chakravyuh-agent-qualified-evidence@' + fixture.IMAGE
@@ -105,12 +107,46 @@ def observe(config):
         view = journal.describe(feed.identity[:2], binding)
         responses.append({'receipt': receipt, 'record': status, 'view': view})
     result = {'feed_public': feed.key.public_bytes_raw().hex(), 'responses': responses}
+    if config.get('faults'):
+        result['faults'] = check_faults(client, feed, signer, binding)
     if 'task_pin' in config:
         result['source_evidence'] = observer.source_evidence.entries()
     return result
 
 
-def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None):
+def toggle_fixture_network(output, network, observer, instance, cancelled, errors):
+    """Disconnect only this qualification observer from its private network."""
+    deadline = time.monotonic() + 420
+    control = output / 'observer'
+
+    def signal(name):
+        pending = control / (name + '.tmp')
+        fixture.write(pending, {'wall_ns': time.time_ns(), 'monotonic_ns': time.monotonic_ns()})
+        return pending.rename(control / name)
+
+    try:
+        while not (control / 'disconnect-request').exists():
+            if cancelled.wait(.05):
+                return
+            if time.monotonic() >= deadline:
+                raise TimeoutError('fixture disconnect was not requested')
+        fixture.owned(observer, instance)
+        info = json.loads(fixture.run('docker', 'network', 'inspect', network))[0]
+        labels = info['Labels']
+        if (info['Id'] != network or not info['Internal'] or labels.get('io.chakravyuh.owner') != 'local-poc'
+                or labels.get('io.chakravyuh.instance') != instance):
+            raise ValueError('fixture network scope differs')
+        fixture.run('docker', 'network', 'disconnect', network, observer)
+        signal('link-down')
+        cancelled.wait(30)
+        fixture.owned(observer, instance)
+        fixture.run('docker', 'network', 'connect', network, observer)
+        signal('link-up')
+    except (OSError, ValueError, RuntimeError) as error:
+        errors.append(type(error).__name__)
+
+
+def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None, faults=False):
     if report.exists():
         raise FileExistsError('fresh qualification output required')
     output = report.parent / uuid.uuid4().hex
@@ -184,12 +220,24 @@ def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None):
         config = {'registration': registration, 'owner': owner.public_key().public_bytes_raw().hex(),
                   'producer': producer.public_key().public_bytes_raw().hex(), 'source_id': uuid.uuid4().hex,
                   'owner_id': sha256(owner.public_key().public_bytes_raw()).hexdigest(), 'samples': samples,
-                  'component': component, 'scheduled_ns': scheduled_ns, **profile}
+                  'component': component, 'scheduled_ns': scheduled_ns, 'faults': faults, **profile}
         command = ('import json,sys; from tools.qualify_docker_feed import observe; '
                    'print(json.dumps(observe(json.load(sys.stdin))))')
         wait = max(0, (scheduled_ns - time.time_ns()) / 1e9) if scheduled_ns is not None else 0
-        observed = json.loads(run('docker', 'exec', '-i', observer, 'python', '-c', command,
-                                  input=json.dumps(config).encode(), timeout=samples * 5 + 25 + wait))
+        if faults:
+            cancelled, link_errors = Event(), []
+            helper_thread = Thread(target=toggle_fixture_network,
+                args=(output, network, observer, instance, cancelled, link_errors))
+            helper_thread.start()
+        try:
+            observed = json.loads(run('docker', 'exec', '-i', observer, 'python', '-c', command,
+                                      input=json.dumps(config).encode(), timeout=samples * 5 + (210 if faults else 25) + wait))
+        finally:
+            if faults:
+                cancelled.set()
+                helper_thread.join()
+        if faults:
+            result['checks']['owned_network_fault_driver'] = not link_errors
         fixture.write(output / 'collector-private.json', observed)
         native_log = docker.ObservationLog(output / 'helper/observations.sqlite', producer)
         native = {digest(item): item for item in native_log.entries()}
@@ -205,7 +253,7 @@ def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None):
             verify_stream(sources, feed_key, AgentSourceEvidence.domain,
                           {'count': len(sources), 'head': digest(sources[-1]) if sources else ZERO})
             references = [digest(row['value']['decision']) for row in sources]
-            result['checks']['source_evidence_retained'] = len(references) == samples + 1 and set(references) == native.keys()
+            result['checks']['source_evidence_retained'] = len(references) == len(native) and set(references) == native.keys()
         result['steady'] = []
         expected_mounts = {'/opt/chakra/chakravyuh', '/opt/chakra/runtime', '/opt/chakra/tools',
                            '/keys/observer', '/keys/outsider', '/journal'}
@@ -253,8 +301,33 @@ def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None):
         lags = sorted(item['lag_ms'] for item in result['steady'])
         result['lag_ms'] = {'p50': statistics.median(lags), 'p95': lags[(95 * len(lags) + 99) // 100 - 1], 'max': max(lags)}
         result['checks']['steady_verified'] = len(lags) == samples and all(item['verified'] for item in result['steady'])
+        fault_ready = 0
+        if faults:
+            cases = observed['faults']['cases']
+            cases['quiet_healthy'] = {'passed': result['checks']['steady_verified']}
+            cases['permission_denial'] = {'passed': result['checks']['role_denial'] and result['checks']['observer_recovery']}
+            result['fault_cases'] = cases
+            result['checks']['fault_cases_verified'] = len(cases) == 9 and all(case['passed'] for case in cases.values())
+            for receipt in observed['faults']['receipts']:
+                value = authentic(receipt, feed_key, domain=DOMAIN)
+                if value['state'] != 'ready':
+                    continue
+                reference = value['evidence_sha256']
+                row = native[reference]
+                decision = row['value']['decision']
+                valid = docker.verify_observation(row, producer.public_key(), registration,
+                    now_ns=decision['received_ns'], max_age_seconds=5)
+                if (reference in used_references or valid['component_id'] != component
+                        or valid['identity'] != 'matched' or valid['state'] != 'running'
+                        or not 0 <= valid['recorded_ns'] - value['observed_ns'] <= 5_000_000_000
+                        or value['binding_sha256'] != binding
+                        or (value['owner_id'], value['system_id'], value['source_id']) !=
+                           (config['owner_id'], system, config['source_id'])):
+                    raise ValueError('fault receipt does not match its native source')
+                used_references.add(reference)
+                fault_ready += 1
         result['checks']['one_native_observation_per_ready_sample'] = (
-            len(used_references) == samples + 1 and used_references == native.keys())
+            len(used_references) == samples + 1 + fault_ready and used_references == native.keys())
         result['status'] = 'PASS' if all(result['checks'].values()) else 'FAIL'
     except Exception as error:
         result['error_type'] = type(error).__name__
@@ -286,11 +359,11 @@ def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None):
     return result['status'] == 'PASS'
 
 
-def run_source(samples, report, *, agent, owner, scheduled_ns):
-    sys.exit(not qualify(samples, report, agent=agent, owner=owner, scheduled_ns=scheduled_ns))
+def run_source(samples, report, *, agent, owner, scheduled_ns, faults):
+    sys.exit(not qualify(samples, report, agent=agent, owner=owner, scheduled_ns=scheduled_ns, faults=faults))
 
 
-def cohort(samples, report):
+def cohort(samples, report, *, faults=False):
     """Use two owner scopes and one common frozen start for their four feeds."""
     if report.exists():
         raise FileExistsError('fresh qualification output required')
@@ -305,7 +378,7 @@ def cohort(samples, report):
             profile = 'agent' if agent else 'software'
             path = output / f'owner-{owner_index}-{profile}.json'
             worker = context.Process(target=run_source, args=(samples, path), kwargs=dict(
-                agent=agent, owner=owner, scheduled_ns=scheduled_ns))
+                agent=agent, owner=owner, scheduled_ns=scheduled_ns, faults=faults))
             workers[path] = worker
             worker.start()
     for worker in workers.values():
@@ -319,8 +392,12 @@ def cohort(samples, report):
     correctly_scoped = all(len(pair) == 1 for pair in pairs) and pairs[0].isdisjoint(pairs[1])
     passed = (correctly_scoped and verified == 4 * samples
               and all(item['exit_code'] == 0 for item in feeds.values()))
-    fixture.write(report, dict(status='PASS' if passed else 'INCOMPLETE', scope='synchronized steady samples and role controls',
+    fault_count = sum(sum(case['passed'] for case in item['result'].get('fault_cases', {}).values())
+                      for item in feeds.values() if item['result'] is not None)
+    scope = 'synchronized samples and monitoring fault controls' if faults else 'synchronized steady samples and role controls'
+    fixture.write(report, dict(status='PASS' if passed else 'INCOMPLETE', scope=scope,
         scheduled_ns=scheduled_ns, requested_steady=4 * samples, verified_steady=verified,
+        requested_fault_cases=36 if faults else None, verified_fault_cases=fault_count if faults else None,
         two_distinct_owner_pairs=correctly_scoped, sources=feeds))
     return passed
 
@@ -329,9 +406,11 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--samples', type=int, choices=range(1, 61), default=60)
     parser.add_argument('--output', required=True, type=Path)
+    parser.add_argument('--faults', action='store_true', help='execute the nine monitoring fault and control cases per feed')
     profile = parser.add_mutually_exclusive_group()
     profile.add_argument('--agent-feed', action='store_true', help='observe a native quiet task-authority process')
     profile.add_argument('--cohort', action='store_true', help='observe two software and two quiet agent feeds together')
     args = parser.parse_args()
     report = args.output.resolve()
-    sys.exit(not (cohort(args.samples, report) if args.cohort else qualify(args.samples, report, agent=args.agent_feed)))
+    sys.exit(not (cohort(args.samples, report, faults=args.faults) if args.cohort
+                  else qualify(args.samples, report, agent=args.agent_feed, faults=args.faults)))
