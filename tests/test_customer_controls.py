@@ -225,3 +225,16 @@ class CustomerControlTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'legacy mutation requires completion'):
             with self.service(fixture.broker, request, 'response'):
                 self.fail('unresolved legacy work was allowed to transition')
+
+    def test_unverified_dispatched_effect_blocks_customer_transition(self):
+        fixture = self.response()
+        request = fixture.propose()
+        with self.service(fixture.broker, request, None) as legacy:
+            self.assertEqual(legacy('operator', 'approve', approval=fixture.approval(request))[1]['state'], 'approved')
+            with patch.object(fixture.broker, 'verify_effect', side_effect=OSError()):
+                status, result = legacy('operator', 'execute')
+            self.assertEqual((status, result['state']), (200, 'executed'))
+            self.assertEqual(fixture.registry.dispatches, 1)
+        with self.assertRaisesRegex(ValueError, 'legacy mutation requires completion'):
+            with self.service(fixture.broker, request, 'response'):
+                self.fail('unverified dispatched work was allowed to transition')

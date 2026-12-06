@@ -497,7 +497,7 @@ class OperatorAPI:
                         if updated.rowcount != 1:
                             raise APIError(503, 'approval requires reconciliation')
                     self.db.execute('UPDATE mutations SET result=? WHERE id=?',(canonical(result).decode(),body['operation_id']))
-                    if not customer and result.get('state') not in {'unknown', 'started', 'running', 'executing'}:
+                    if not customer and result.get('state') not in {'unknown', 'started', 'running', 'executing', 'executed'}:
                         self.db.execute('DELETE FROM legacy_inflight WHERE operation_id=?', (body['operation_id'],))
                     self._audit(account.name,incident_id,operation,'returned',digest(result));self.db.execute('COMMIT')
                 except Exception:
