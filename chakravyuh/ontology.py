@@ -171,24 +171,33 @@ def android_file_snapshot(identity, resource_id, registration_digest, report_dig
     return snapshot
 
 
+def configured_roots(snapshot, value, reference):
+    revision = digest(value)
+    for grant in value["roots"].values():
+        agent = snapshot.node("agent", grant["key"])
+        task = snapshot.node("task", (revision, grant["agent"], grant["task"], grant["execution"]))
+        target = snapshot.node("resource", grant["resource"])
+        validity = {"valid_from_ns": grant["issued_ns"], "valid_until_ns": grant["expires_ns"]}
+        snapshot.relate(agent, "part_of", snapshot.system, reference)
+        snapshot.relate(task, "part_of", agent, reference, **validity)
+        snapshot.relate(task, "authorized_for", target, reference, operation="read", **validity)
+
+
+def configured_agent_snapshot(identity, configuration, pin):
+    snapshot = Snapshot(identity, pin, "configured")
+    tool = snapshot.node("tool", AUDIENCE)
+    snapshot.relate(tool, "part_of", snapshot.system, pin)
+    configured_roots(snapshot, configuration, pin)
+    return snapshot
+
+
 def agent_snapshot(identity, reporter, report):
     value = report["value"]["agent"]
     snapshot = Snapshot(identity, digest(report), "historical")
     tool = snapshot.node("tool", AUDIENCE, revision=reporter.verifier.policy_revision)
     snapshot.relate(tool, "part_of", snapshot.system, snapshot.source)
-    for revision, envelope in reporter.verifier.registrations.items():
-        reference = digest(envelope)
-        for grant in envelope["value"]["roots"].values():
-            agent = snapshot.node("agent", grant["key"])
-            task = snapshot.node("task", (revision, grant["agent"], grant["task"], grant["execution"]))
-            target = snapshot.node("resource", grant["resource"])
-            snapshot.relate(agent, "part_of", snapshot.system, reference)
-            snapshot.relate(task, "part_of", agent, reference,
-                            valid_from_ns=grant["issued_ns"],
-                            valid_until_ns=grant["expires_ns"])
-            snapshot.relate(task, "authorized_for", target, reference,
-                            valid_from_ns=grant["issued_ns"],
-                            valid_until_ns=grant["expires_ns"], operation="read")
+    for envelope in reporter.verifier.registrations.values():
+        configured_roots(snapshot, envelope["value"], digest(envelope))
     for row in value["requests"]:
         if row["native_attribution"] != "VERIFIED_NATIVE" or row["status"] != 200:
             continue
