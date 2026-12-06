@@ -268,3 +268,8 @@ Customer enrollment is refused while relevant work is reserved or its outcome
 remains unknown. The supported transition first resolves the outstanding native
 work. Older lab services and separate operator stores require their own approved
 migration procedure.
+
+A broker result of `executed` retains the reservation because independent native
+proof can still be unavailable. Later status reconciliation does not automatically
+release an unresolved legacy reservation. Its retirement is part of the approved
+operator-store migration procedure.

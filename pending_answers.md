@@ -1281,4 +1281,4 @@ The owner selected **Approve this authority design**. Use separate customer requ
 
 ### 6 December 2026 — Local Stage 6 packaging disposition
 
-Requested a specific owner decision to start local Stage 6 packaging while genuine joined investigation, fresh native response and recovery, actual DRONA analysis and the matched operator trial remain open. Until a disposition is recorded, the approved roadmap retains its Stage 5 exit prerequisite for Stage 6. Local packaging would not authorize customer deployment, paid infrastructure, baseline freeze or release acceptance. The fresh standard-Linux and independent-custody facilities remain separate prerequisites.
+The owner selected **Approve local packaging only**. Begin local development packaging while the genuine joined investigation, fresh native response and recovery, actual DRONA analysis and matched operator trial remain open. Customer deployment, paid infrastructure, baseline freeze and release acceptance retain their separate gates. The fresh standard-Linux and independent-custody facilities remain separate prerequisites.
