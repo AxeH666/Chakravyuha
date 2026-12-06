@@ -232,3 +232,44 @@ result. Use independently held current pins when restoring a collector. Healthy
 source readback attests the enrolled process and readable signed sources.
 Native business/session availability and measured authorization performance
 require their own evidence.
+
+## Customer response and recovery controls
+
+Local startup can set an incident's `customer_workflow` to `response` or
+`recovery`. Recovery requires the existing recovery broker. These workflows
+use only broker requests the trusted startup already scoped to the incident.
+The `request` POST records ownership of one of those requests using the normal
+operation ID and request ID fields. It requires the broker to be awaiting
+signed approval. It accepts no target, action or policy text.
+
+A `requester` account starts the response workflow. A `recovery` account starts
+the recovery workflow. A separately configured `approver` submits the original
+signed approval. The requesting account dispatches after the service records
+that different approver. The broker independently checks the approval, request
+scope and effect. The account names are stable customer principal identifiers.
+The existing local account configuration is the current identity trust input.
+
+A broker outage or missing durable approval leaves dispatch unavailable or its
+outcome unknown. Reusing the same operation ID returns its recorded result.
+During an outage the customer uses its authorized native recovery procedure
+and reconciles status when the broker is available again.
+
+The customer workflow and broker binding persist in the private operator store.
+The service refuses a legacy route or a changed workflow for a pinned incident
+or broker. Authorized customer operations use the existing bounded native
+response window. If approval commits at the broker before the operator store
+records it, customer dispatch stays blocked. Reconciliation reports the stored
+broker status and the unknown native outcome. Use the approved native recovery
+procedure in that case. The current interface provides no approval-record repair.
+
+Enrollment and legacy dispatch admission serialize in the shared operator
+store. A legacy operation reserves its in-flight status before broker dispatch.
+Customer enrollment is refused while relevant work is reserved or its outcome
+remains unknown. The supported transition first resolves the outstanding native
+work. Older lab services and separate operator stores require their own approved
+migration procedure.
+
+A broker result of `executed` retains the reservation because independent native
+proof can still be unavailable. Later status reconciliation does not automatically
+release an unresolved legacy reservation. Its retirement is part of the approved
+operator-store migration procedure.
