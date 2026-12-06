@@ -1,0 +1,24 @@
+{
+  "claim_limits": [
+    "No model analysis, live provider call or policy/response authority.",
+    "No evidence that the operator completed a joined incident investigation.",
+    "The package is historical, so current authority remains unknown."
+  ],
+  "context_sha256": "04ff5e79951374a9fd1ef37be0f8b0cc6fdada3c6d93ba7d358b71539aed6c61",
+  "fact_count": 12,
+  "focused_log_sha256": "f91e59fb36a2db6baf1fdf13815903bf4962fe2ea99c47e241079ca6bbde6e4e",
+  "focused_tests": 102,
+  "native_profile": "historical verified scoped software/agent",
+  "object_count": 7,
+  "private_result_sha256": "522c49c226e21ced8f063d08acd4aa0ce7bdc2b7c26088a89eaaf90c5eda4284",
+  "provider_calls": 0,
+  "routed_controls": {
+    "absent_task": 404,
+    "foreign_owner": 403,
+    "no_token": 401
+  },
+  "scope": "authorized offline input preparation over previously verified native history",
+  "source_archive_sha256": "040a5fc3c0aac20b37b0bf0cb8f98ba7a9c067d4e328d062a8f857045b988eff",
+  "source_revision": "c9eacf033c9b6a73ad2114705f28235a1deea1c2",
+  "status": "PASS"
+}

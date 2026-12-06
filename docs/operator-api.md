@@ -144,6 +144,17 @@ It consolidates facts that differ only in withheld evidence references. The
 endpoint returns the same unavailable response for a hidden or absent start
 object. Existing system-grant accounts keep their original relationship views.
 
+`GET /api/inventory/<owner_id>/<system_id>/analysis-context` prepares offline
+input for DRONA using the same authorized, minimized projection. The optional
+`start` uses the same scope and traversal limits. The response labels configured
+and observed facts, reports truncation and retains unknown current authority.
+Object aliases and citations are local to the returned context. Original
+identifiers, receipt digests, record content and model prompts stay out of the
+prepared context. Identical projected relations collapse into one contextual
+fact. This route returns offline status, an input digest and an empty
+recommendation list. The signed source and incident archives remain available
+through their existing authorized readers.
+
 The local operator process can supply `registered_agent` with the path to the
 task configuration, the owner public key, deployment ID and a separately
 retained signed-configuration digest. The reader verifies the finite native
