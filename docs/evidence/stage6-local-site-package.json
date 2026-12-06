@@ -1,0 +1,64 @@
+{
+  "activation": "WITHHELD",
+  "data_bytes": 176180,
+  "first_local_build_sha256": "2dddfe575bcfa9d62e4f813d7f2a4295c7440d2a22d34d6f29c2f91518b3e025",
+  "focused_suite": {
+    "count": 42,
+    "log_sha256": "a634e632fcc311b1b7edbe0890fbd9319110416ff50e6f65053c85eacf3be78f"
+  },
+  "gates_open": [
+    "Executable distribution and clean installation, activation and removal",
+    "Customer authority provisioning, independent Vault and evidence custody",
+    "Stage 5 joined qualification, native Android and retained software coverage and performance failures",
+    "Integrated baseline freeze, hardening and independent release validation"
+  ],
+  "input_files": {
+    "THIRD_PARTY_NOTICES.md": {
+      "bytes": 2961,
+      "sha256": "a8909d23f6437aa8da56366ca47094c183cec3ee498925176c512d857e4f0b01"
+    },
+    "docs/backup-recovery.md": {
+      "bytes": 16375,
+      "sha256": "27a5b1eed970fb96d69784c8df564210f724555cc5b60c508c5cb1032b5ca5ac"
+    },
+    "docs/customer-site-package.md": {
+      "bytes": 2494,
+      "sha256": "3053841841c7b0379f6c7df3ad9f0c4f35a984aee9915c96dd64cd6364a1e581"
+    },
+    "docs/linux-validation.md": {
+      "bytes": 4521,
+      "sha256": "1c5201a75a77b919ba5fff6cc9904f6858d00f049014ceff53a712ac0505eb1e"
+    },
+    "docs/operator-api.md": {
+      "bytes": 17707,
+      "sha256": "8fa6bf1108b9935a188b7053e665b363ae2056d7ffa161e6c3c52e97cd5ce894"
+    },
+    "pyproject.toml": {
+      "bytes": 414,
+      "sha256": "e3e52fc8ab6428b9b5ee5d66becb7b853a22c2456b76a4ebec371dd64d2c38d3"
+    },
+    "uv.lock": {
+      "bytes": 129087,
+      "sha256": "d4f9ba23c56968549ee9cf99feacd055a88d7a210a29f50533d0a0c9a995c0ac"
+    }
+  },
+  "mode": "LOCAL_DEVELOPMENT",
+  "package_sha256": "a4a1468813a8c8238d8bdcfd8d1fc8371c3ebd71f60be5f29243c522cce0aec3",
+  "product_acceptance": "INCOMPLETE",
+  "repeat_sha256": "a4a1468813a8c8238d8bdcfd8d1fc8371c3ebd71f60be5f29243c522cce0aec3",
+  "schema": "stage6-local-site-package-qualification-v1",
+  "scope": "exact-source local setup inputs only",
+  "site_trust_profile": "synthetic, locally held development fingerprints",
+  "source": {
+    "commit": "c6ab39ae98c92c98403b5b64fca25bb4ca0865b0",
+    "tree": "37e075ea9422e1dbe6466059af55d6f158ec7e55"
+  },
+  "standard_linux": {
+    "available_host_preflight": "BLOCKED",
+    "preflight_sha256": "fbfb41425041bafbf5a93fe476c95dfc0cb39db1c42579a6439ee6e54644cbd6",
+    "reason": "WSL2 / Docker Desktop",
+    "status": "NOT TESTED"
+  },
+  "verification_sha256": "f053f1106423a14f07d6138da248d2f4c25f6adb600ddfd46d604663d90a85a2",
+  "wrong_source_refusal_sha256": "8fba7395055dc104c7f71cb25aff85e60a2e666327a59115c1a161c5bcf46d89"
+}
