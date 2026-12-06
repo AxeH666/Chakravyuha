@@ -484,10 +484,10 @@ class AgentVerifier:
         stamp=max([w['end_ns'] for w in wires]+[0])
         return dict(schema='agent-investigation-v1',deployment=self.system_id,observation='signed historical snapshot; no current authority',
             agents=sorted({g['agent'] for g in self.grants.values()}),
-            grants=[dict(agent=g['agent'],task=g['task'],execution=g['execution'],principal=g['principal'],
+            grants=sorted([dict(agent=g['agent'],task=g['task'],execution=g['execution'],principal=g['principal'],
                 initiating_principal=g['initiating_principal'],session=g['session'],family=g['family'],audience=g['audience'],
                 resource=g['resource'],delegated='parent' in g,issued_ns=g['issued_ns'],expires_ns=g['expires_ns'])
-                for g in self.grants.values()],requests=rows,lifecycle=lifecycle,effects=effects,missing_requests=missing,
+                for g in self.grants.values()],key=canonical),requests=rows,lifecycle=lifecycle,effects=effects,missing_requests=missing,
             counts=dict(expected=len(self.expected_cases),attempted_with_wire_receipts=len(rows),completed_responses=len(rows),
                 permitted=sum(r['status']==200 for r in rows),refused=sum(r['status']==403 for r in rows),
                 unavailable=sum(r['status']==503 for r in rows),
@@ -514,7 +514,14 @@ class AgentVerifier:
             and value['registrations']==list(self.registrations.values())
             and value['scopes']==list(self.scopes.values()),'agent report belongs to another scope')
         verify(value['common'],self.keys['report'],self.sources,pinned_tails)
-        require(value['common']['value']['incident_id']==self.id and value['agent']==self.project(value['common']),
+        require(value['common']['value']['incident_id']==self.id,'agent projection differs from verified sources')
+        projection=self.project(value['common'])
+        agent=value['agent']
+        require(isinstance(agent,dict) and isinstance(agent.get('grants'),list)
+                and len(agent['grants'])==len(projection['grants']),'agent projection differs from verified sources')
+        # Historical writers preserved registry insertion order. The signed
+        # rows still have to match exactly, including duplicate multiplicity.
+        require(dict(agent,grants=sorted(agent['grants'],key=canonical))==projection,
                 'agent projection differs from verified sources')
         return dict(integrity='VERIFIED',observation='historical',agent=value['agent'])
 
