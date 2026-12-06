@@ -23,8 +23,6 @@ from chakravyuh.evidence import authentic, digest, signed
 from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
 from chakravyuh.incident_report import verify_stream
 from tools import qualify_docker_observation as fixture
-from tools.agent_api_lab import Native
-from tools.application_profiles import save_private
 from tools.qualification_clock import preflight
 
 
@@ -162,6 +160,7 @@ def collect(native, scope):
     code = ('import json,sys; from tools.qualify_stage4_live_agent import receive; '
             'receive(json.load(sys.stdin))')
     result = {}
+    bounds = {}
     with ThreadPoolExecutor(1) as supervisor:
         worker = supervisor.submit(fixture.run, 'docker', 'exec', '-i', observer, 'python', '-c', code,
                                    input=json.dumps(config).encode(), timeout=150)
@@ -184,12 +183,15 @@ def collect(native, scope):
                 raise ValueError('continuity sample differed')
             result[phase] = {'native_status': business['status'], 'monitor_state': health['state'],
                              'correlation': business['correlation'], 'evidence_sha256': receipt['evidence_sha256']}
+            bounds[phase] = (business['start_ns'], business['end_ns'])
 
         measure('before', 'ready')
         fixture.owned(observer, scope.name)
         verify_owned_network(network, scope.name)
         fixture.run('docker', 'network', 'disconnect', network, observer)
         disconnected = time.monotonic_ns()
+        detached_wall = time.time_ns()
+        publish(root / 'link-down.json', dict(wall_ns=detached_wall, monotonic_ns=disconnected))
         try:
             time.sleep(15)
             measure('during', 'unavailable')
@@ -199,6 +201,8 @@ def collect(native, scope):
             verify_owned_network(network, scope.name)
             fixture.run('docker', 'network', 'connect', network, observer)
         restored = time.monotonic_ns()
+        restored_wall = time.time_ns()
+        publish(root / 'link-up.json', dict(wall_ns=restored_wall, monotonic_ns=restored))
         measure('after', 'ready')
         recovery = time.monotonic_ns() - restored
         worker.result()
@@ -221,7 +225,9 @@ def collect(native, scope):
                                   config['system'], (head, checkpoint['value']['tail']))
         if head < retained[phase] or verified[0] < head or digest(entries[head - 1]) != checkpoint['value']['tail']:
             raise ValueError('monitor did not retain current native workflow evidence')
-    if recovery > 15_000_000_000 or restored - disconnected < 30_000_000_000:
+    if (recovery > 15_000_000_000 or restored - disconnected < 30_000_000_000
+            or not bounds['before'][1] <= detached_wall <= bounds['during'][0] <= bounds['during'][1]
+            <= restored_wall <= bounds['after'][0]):
         raise ValueError('workflow evidence or recovery budget differs')
     return dict(phases=result, recovery_ns=recovery, disconnected_ns=restored - disconnected,
                 signed_native_records=len(entries))
@@ -240,6 +246,9 @@ def cleanup_observer(scope):
 
 
 def main():
+    from tools.agent_api_lab import Native
+    from tools.application_profiles import save_private
+
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--clock-preflight', type=Path, required=True)
     parser.add_argument('--packages', type=Path, required=True)
@@ -298,6 +307,8 @@ def main():
             for actor in ('service-a', 'service-b', 'delegated-b'):
                 (output / actor / 'dispatch.key').unlink(missing_ok=True)
             result['cleanup'] = dict(remaining=remaining, errors=errors)
+            result['planned_phases'] = list(PHASES)
+            result['attempted_phases'] = [phase for phase in PHASES if (output / (phase + '-request.json')).is_file()]
             if errors or any(items for scope in remaining.values() for items in scope.values()):
                 result['status'] = 'INCOMPLETE'
             fixture.write(output / 'result.json', result)
