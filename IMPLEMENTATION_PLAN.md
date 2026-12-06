@@ -4718,3 +4718,26 @@ measurements. Cold standard-Linux install, live first protection, upgraded
 and interrupted installation recovery, and external qualification are open.
 [Executable distribution](docs/customer-distribution.md) ·
 [Facility checklist](docs/qualification-infrastructure.md).
+
+### Stage 6 local customer account administration
+
+The second local installer format adds `chakra-console-admin`. It builds a
+bounded catalogue from the site's verified trust roots, exact archives,
+certificate, public audit key and selected viewer grants. The owner signing
+key remains in its separate signing environment and the signed output never
+overwrites another catalogue. The running console requires the owner-selected
+catalogue digest on startup.
+
+At source `b2cb3eb1fe82d9b3fee1b713f9df7ab4009d7d83`, two local archives
+matched exactly
+(`c19d7359bacbc4f53f5df1a853dc59eba668941a6e7f5ec8575d7ee4cd50082f`).
+A separate prefix ran the executable administration workflow. A signed
+replacement was staged under a new file, installed with the console stopped
+and loaded using its new digest. The previous bearer received 401, the new
+bearer kept its original incident and inventory scope, and replay of the
+previous signed catalogue with the current digest was refused. The replay
+retained the existing TLS, account scope, archive tamper, audit key and
+shutdown checks. An empty dependency cache left no installation prefix.
+The external operator handover, persistent active protection, integrated
+broker response and operating lifecycle gates remain open.
+[Account administration](docs/customer-distribution.md#prepare-and-rotate-account-grants).
