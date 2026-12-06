@@ -1,0 +1,87 @@
+{
+  "available_host_preflight": {
+    "reason": "WSL2/Docker Desktop environment",
+    "result": "BLOCKED",
+    "result_sha256": "dd3c4d3d1200c2c726d8d0da790eaf52cdd75fb93bf8c9c0f02fdf7ca9826ca0",
+    "source_revision": "4369edfc4719e49ecd0914d7adeca28fd7db9607",
+    "standard_linux": "NOT TESTED"
+  },
+  "focused_tests_passed": 20,
+  "operating_limit": {
+    "continuous_rotation": "NOT_TESTED",
+    "independent_custody": "BLOCKED",
+    "journal_records_combined": 8192,
+    "nominal_four_feed_seconds_to_capacity": 10240
+  },
+  "original_candidate": {
+    "result_sha256": "b89f99c8532b592cd597a34907dd53074a197f9c80a71e684514cf92b429c088",
+    "source_revision": "7a591e46043aea4684fcfceefc3d579f7eeb77ed",
+    "status": "LOCAL_RESTORE_PASS"
+  },
+  "prior_review_candidate": {
+    "result_sha256": "b80c126d52c4301ce916203b0ecc4704eb6f44d1af94c75fb91ee51b7a578b3a",
+    "source_revision": "1010b7e5ebb49bb0661ac34ea9b14dd56f0d1b56",
+    "status": "LOCAL_RESTORE_PASS",
+    "wrong_capture_pin_control": {
+      "restored_sources": 0,
+      "sha256": "800ac782e75571c0fd558c6022ad3d133389f8c21f9a91f1879ad2e4af0f149a",
+      "status": "REFUSED_BEFORE_COPY"
+    }
+  },
+  "restored_bytes": 33357824,
+  "restored_fault_rows": 32836,
+  "restored_sqlite_files": 28,
+  "result_sha256": "9f30bc189af2220f5b8957cce03210aa68d0a36a3ae05d42bc0af5010cadd10c",
+  "scope": "local projection evidence restore rehearsal under the same host owner",
+  "source_dirty": false,
+  "source_fault_evidence": "docs/evidence/stage4-feed-fault-cohort.json",
+  "source_revision": "4369edfc4719e49ecd0914d7adeca28fd7db9607",
+  "sources": [
+    {
+      "fault_rows_authenticated": 8209,
+      "prior_frame": "duplicate",
+      "restart_and_replay_check_ms": 2.552177,
+      "restore_and_verification_ms": 1243.895028,
+      "restored_data_bytes": 8339456,
+      "restored_health": "unknown",
+      "retained_head": "29a98bd17ba49bc2ce4ca7cd4201cb9fa9dcc17145ee76c07a37d59cdcf97470",
+      "retained_observer_capture_sha256": "8b6c26fab38b70a8495748e926efb1931954ccd3b280098153e55ceb5c37f0f4"
+    },
+    {
+      "fault_rows_authenticated": 8209,
+      "prior_frame": "duplicate",
+      "restart_and_replay_check_ms": 2.192269,
+      "restore_and_verification_ms": 1223.07183,
+      "restored_data_bytes": 8339456,
+      "restored_health": "unknown",
+      "retained_head": "1b4969d9573f881145a273b08fd594de9143fe37648c035cbc5fdfc6984b9fff",
+      "retained_observer_capture_sha256": "14ee59fead398ff63e5f1e4375af2bbf132c4c34af23ce609615ea19e3a6ea08"
+    },
+    {
+      "fault_rows_authenticated": 8209,
+      "prior_frame": "duplicate",
+      "restart_and_replay_check_ms": 2.219293,
+      "restore_and_verification_ms": 1274.303876,
+      "restored_data_bytes": 8339456,
+      "restored_health": "unknown",
+      "retained_head": "507e3657aeec59d522c82f7bd53242f1892415f964a6e1726c8488f87b2004d5",
+      "retained_observer_capture_sha256": "4d7d219a49d58c1b8d6723254b95e6c6aab7b147079dd90f85db4c38151366e6"
+    },
+    {
+      "fault_rows_authenticated": 8209,
+      "prior_frame": "duplicate",
+      "restart_and_replay_check_ms": 2.017808,
+      "restore_and_verification_ms": 1225.32284,
+      "restored_data_bytes": 8339456,
+      "restored_health": "unknown",
+      "retained_head": "87811b0129d4ec8041d4f34ad528bd5e6f86ab43d2c448aafb031640492d6d69",
+      "retained_observer_capture_sha256": "ff9405e944e7a6998bdee9fc32da25b789820f9ca856045b2ba2b8afb1257a73"
+    }
+  ],
+  "status": "LOCAL_RESTORE_PASS",
+  "wrong_capture_pin_control": {
+    "restored_sources": 0,
+    "sha256": "977ba3fae42c5c5e5da19dbbcdebd8fd46c20ff31c6b070c0a68041858097c2b",
+    "status": "REFUSED_BEFORE_COPY"
+  }
+}

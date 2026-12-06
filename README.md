@@ -2,7 +2,7 @@
 
 **BlackKrait’s security product. ChakraView is the operational interface.**
 
-Updated 4 December 2026. Agent reporting is merged with a bounded primary/reporting pass and a retained F05 fault failure. Stage 3 remains incomplete; Stage 4 has not started. The reviewed Android named-client checkpoint remains available; full physical qualification is open.
+Updated 6 December 2026. Prepared software and agent fixtures passed the scoped Stage 4 inventory, projection and monitoring checks. Stage 4 remains partial pending the live Android decision and remaining operating qualification. The original F05 failure is retained alongside the reviewed 20-case prepared-lab successor. [Current progress](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
 
 ChakraVyuh aims to protect an organization’s software and physical devices by understanding how its identities, applications, networks, AI agents and resources connect. The owner sets the access rules. ChakraView shows the evidence, DRONA helps interpret it, and the broker and native controls authorize and enforce scoped responses. An independent check establishes what happened and whether other authorized users kept access.
 
@@ -16,7 +16,7 @@ isolated deception and an independent Vault. DRONA analyzes evidence. A separate
 broker checks approval before disruptive actions. Full locked V1 acceptance
 remains **INCOMPLETE**.
 
-The owner approved the [reconciled execution plan](docs/product-consolidation-execution-plan-2026-12-01.md) on 1 December. The [authoritative six-stage progress table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) records qualification and blockers. The [amended roadmap](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs sequence. The MUTBI presentation is complete; consolidation and qualification are in progress. Complete the approved remaining work through Stage 3, then stop before Stage 4 for the owner’s operating-model requirements checkpoint.
+The owner approved the [reconciled execution plan](docs/product-consolidation-execution-plan-2026-12-01.md) on 1 December. The [authoritative six-stage progress table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) records qualification and blockers. The [amended roadmap](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs sequence. The MUTBI presentation is complete. Consolidation and qualification continue under the approved product operating model and the stage-specific prerequisites.
 
 **Current Android limitation.** The owner-installed 1.6 update preserved the enrolled key/file and completed two exact laptop reads. Native grant/revocation/recovery testing stopped after host-clock discontinuities. One owner-approved Windows resync succeeded, but the passive continuity check failed again after 18.474 seconds. No file policy change was applied. Temporary USB control was cleaned up. A later approved Ubuntu time-service correction passed finite host/container checks for agent qualification; it did not rerun Android qualification or establish permanent clock continuity. CPP-01 v1.0 permits implementation-only merge and continued Stages 1–3 work; Stage 1 qualification remains incomplete. The [file evidence viewer](docs/adapters/ANDROID_FILE_REPORTING.md) reuses the authenticated console and signed exports for the retained observations. [Retained attempts](docs/evidence/android-file-grant-attempts.json) · [Current component guide](docs/adapters/ANDROID_FILE_GRANTS.md)
 
