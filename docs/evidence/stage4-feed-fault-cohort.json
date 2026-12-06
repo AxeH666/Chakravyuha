@@ -1,0 +1,907 @@
+{
+  "schema": "stage4-native-feed-fault-qualification-v1",
+  "date_utc": "2026-12-06",
+  "runtime": "prepared WSL2 Docker Desktop 29.9.3; cached pinned image only",
+  "original": {
+    "requested_fault_cases": 36,
+    "requested_steady": 240,
+    "scheduled_ns": 1796537779561413816,
+    "scope": "synchronized samples and monitoring fault controls",
+    "status": "PASS",
+    "two_distinct_owner_pairs": true,
+    "verified_fault_cases": 36,
+    "verified_steady": 240,
+    "private_summary_sha256": "82fbed8d4e776658c3356f6018ac82c375ab454c82bb613f5993116aa71c636a",
+    "sources": {
+      "owner-1-agent": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "fault_cases_verified": true,
+          "helper_read_only": true,
+          "intentionally_quiet_native_journal": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "owned_network_fault_driver": true,
+          "role_denial": true,
+          "source_evidence_retained": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "fault_cases": {
+          "clock_discontinuity": {
+            "injected_wall_offset_ns": 1000000000,
+            "passed": true,
+            "reason": "clock_discontinuity",
+            "recovery_ns": 100382906
+          },
+          "disconnect_reconnect": {
+            "disconnected_ns": 30152200463,
+            "missed_opportunities": 5,
+            "passed": true,
+            "reconnect_reason": "sequence_gap",
+            "recovery_ns": 273366481,
+            "unavailable_ns": 495469901
+          },
+          "duplicate": {
+            "outcome": "duplicate",
+            "passed": true,
+            "receipt_unchanged": true
+          },
+          "permission_denial": {
+            "passed": true
+          },
+          "quiet_healthy": {
+            "passed": true
+          },
+          "reorder": {
+            "outcome": "out_of_order",
+            "passed": true,
+            "recorded_gap": "sequence_gap"
+          },
+          "restart_new_epoch": {
+            "old_epoch": "old_epoch",
+            "passed": true,
+            "recovery_ns": 159756896
+          },
+          "same_sequence_conflict": {
+            "outcome": "conflicting",
+            "passed": true,
+            "reason": "conflicting"
+          },
+          "saturated_queue": {
+            "outcome": "capacity",
+            "passed": true,
+            "reason": "capacity",
+            "rejected_records": 1,
+            "seeded_records": 8192
+          }
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 201.755929,
+          "p50": 156.9018635,
+          "p95": 190.202215
+        },
+        "profile": "quiet-native-agent",
+        "requested_steady": 60,
+        "scheduled_ns": 1796537779561413816,
+        "source_dirty": false,
+        "source_revision": "3ce9e74fc54c3b71b4676b665cc064cc6629e637",
+        "status": "PASS",
+        "verified_steady": 60
+      },
+      "owner-1-software": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "fault_cases_verified": true,
+          "helper_read_only": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "owned_network_fault_driver": true,
+          "role_denial": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "fault_cases": {
+          "clock_discontinuity": {
+            "injected_wall_offset_ns": 1000000000,
+            "passed": true,
+            "reason": "clock_discontinuity",
+            "recovery_ns": 94954298
+          },
+          "disconnect_reconnect": {
+            "disconnected_ns": 30129042723,
+            "missed_opportunities": 5,
+            "passed": true,
+            "reconnect_reason": "sequence_gap",
+            "recovery_ns": 233416558,
+            "unavailable_ns": 534063046
+          },
+          "duplicate": {
+            "outcome": "duplicate",
+            "passed": true,
+            "receipt_unchanged": true
+          },
+          "permission_denial": {
+            "passed": true
+          },
+          "quiet_healthy": {
+            "passed": true
+          },
+          "reorder": {
+            "outcome": "out_of_order",
+            "passed": true,
+            "recorded_gap": "sequence_gap"
+          },
+          "restart_new_epoch": {
+            "old_epoch": "old_epoch",
+            "passed": true,
+            "recovery_ns": 145564164
+          },
+          "same_sequence_conflict": {
+            "outcome": "conflicting",
+            "passed": true,
+            "reason": "conflicting"
+          },
+          "saturated_queue": {
+            "outcome": "capacity",
+            "passed": true,
+            "reason": "capacity",
+            "rejected_records": 1,
+            "seeded_records": 8192
+          }
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 193.540366,
+          "p50": 146.943531,
+          "p95": 175.531817
+        },
+        "profile": "software-workload",
+        "requested_steady": 60,
+        "scheduled_ns": 1796537779561413816,
+        "source_dirty": false,
+        "source_revision": "3ce9e74fc54c3b71b4676b665cc064cc6629e637",
+        "status": "PASS",
+        "verified_steady": 60
+      },
+      "owner-2-agent": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "fault_cases_verified": true,
+          "helper_read_only": true,
+          "intentionally_quiet_native_journal": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "owned_network_fault_driver": true,
+          "role_denial": true,
+          "source_evidence_retained": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "fault_cases": {
+          "clock_discontinuity": {
+            "injected_wall_offset_ns": 1000000000,
+            "passed": true,
+            "reason": "clock_discontinuity",
+            "recovery_ns": 119102527
+          },
+          "disconnect_reconnect": {
+            "disconnected_ns": 30135217370,
+            "missed_opportunities": 5,
+            "passed": true,
+            "reconnect_reason": "sequence_gap",
+            "recovery_ns": 248168236,
+            "unavailable_ns": 505734410
+          },
+          "duplicate": {
+            "outcome": "duplicate",
+            "passed": true,
+            "receipt_unchanged": true
+          },
+          "permission_denial": {
+            "passed": true
+          },
+          "quiet_healthy": {
+            "passed": true
+          },
+          "reorder": {
+            "outcome": "out_of_order",
+            "passed": true,
+            "recorded_gap": "sequence_gap"
+          },
+          "restart_new_epoch": {
+            "old_epoch": "old_epoch",
+            "passed": true,
+            "recovery_ns": 145088879
+          },
+          "same_sequence_conflict": {
+            "outcome": "conflicting",
+            "passed": true,
+            "reason": "conflicting"
+          },
+          "saturated_queue": {
+            "outcome": "capacity",
+            "passed": true,
+            "reason": "capacity",
+            "rejected_records": 1,
+            "seeded_records": 8192
+          }
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 206.619821,
+          "p50": 153.965352,
+          "p95": 185.493493
+        },
+        "profile": "quiet-native-agent",
+        "requested_steady": 60,
+        "scheduled_ns": 1796537779561413816,
+        "source_dirty": false,
+        "source_revision": "3ce9e74fc54c3b71b4676b665cc064cc6629e637",
+        "status": "PASS",
+        "verified_steady": 60
+      },
+      "owner-2-software": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "fault_cases_verified": true,
+          "helper_read_only": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "owned_network_fault_driver": true,
+          "role_denial": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "fault_cases": {
+          "clock_discontinuity": {
+            "injected_wall_offset_ns": 1000000000,
+            "passed": true,
+            "reason": "clock_discontinuity",
+            "recovery_ns": 109447459
+          },
+          "disconnect_reconnect": {
+            "disconnected_ns": 30132695851,
+            "missed_opportunities": 5,
+            "passed": true,
+            "reconnect_reason": "sequence_gap",
+            "recovery_ns": 228854888,
+            "unavailable_ns": 417110280
+          },
+          "duplicate": {
+            "outcome": "duplicate",
+            "passed": true,
+            "receipt_unchanged": true
+          },
+          "permission_denial": {
+            "passed": true
+          },
+          "quiet_healthy": {
+            "passed": true
+          },
+          "reorder": {
+            "outcome": "out_of_order",
+            "passed": true,
+            "recorded_gap": "sequence_gap"
+          },
+          "restart_new_epoch": {
+            "old_epoch": "old_epoch",
+            "passed": true,
+            "recovery_ns": 148618753
+          },
+          "same_sequence_conflict": {
+            "outcome": "conflicting",
+            "passed": true,
+            "reason": "conflicting"
+          },
+          "saturated_queue": {
+            "outcome": "capacity",
+            "passed": true,
+            "reason": "capacity",
+            "rejected_records": 1,
+            "seeded_records": 8192
+          }
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 194.673482,
+          "p50": 150.9054165,
+          "p95": 176.504369
+        },
+        "profile": "software-workload",
+        "requested_steady": 60,
+        "scheduled_ns": 1796537779561413816,
+        "source_dirty": false,
+        "source_revision": "3ce9e74fc54c3b71b4676b665cc064cc6629e637",
+        "status": "PASS",
+        "verified_steady": 60
+      }
+    }
+  },
+  "observed_outage_successor": {
+    "requested_fault_cases": 36,
+    "requested_steady": 4,
+    "scheduled_ns": 1796538254016686242,
+    "scope": "synchronized samples and monitoring fault controls",
+    "status": "PASS",
+    "two_distinct_owner_pairs": true,
+    "verified_fault_cases": 36,
+    "verified_steady": 4,
+    "private_summary_sha256": "dc03c7662ca954342d8845767439bf97fd0ad1e4ca4ecd0546543b6e25c2ad89",
+    "sources": {
+      "owner-1-agent": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "fault_cases_verified": true,
+          "helper_read_only": true,
+          "intentionally_quiet_native_journal": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "owned_network_fault_driver": true,
+          "role_denial": true,
+          "source_evidence_retained": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "fault_cases": {
+          "clock_discontinuity": {
+            "injected_wall_offset_ns": 1000000000,
+            "passed": true,
+            "reason": "clock_discontinuity",
+            "recovery_ns": 123951655
+          },
+          "disconnect_reconnect": {
+            "deliberately_dropped": [
+              5
+            ],
+            "disconnected_ns": 30135697926,
+            "observed_unavailable_slots": [
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 2,
+                "signed_observed_ns": 1796538255943939129,
+                "state": "unavailable",
+                "target_ns": 1796538255940792936
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 3,
+                "signed_observed_ns": 1796538260940973450,
+                "state": "unavailable",
+                "target_ns": 1796538260940792936
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 4,
+                "signed_observed_ns": 1796538265941349661,
+                "state": "unavailable",
+                "target_ns": 1796538265940792936
+              },
+              {
+                "health": "unknown",
+                "outcome": "delivery_suppressed",
+                "sequence": 5,
+                "signed_observed_ns": 1796538270940978626,
+                "state": "unavailable",
+                "target_ns": 1796538270940792936
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 6,
+                "signed_observed_ns": 1796538275941012140,
+                "state": "unavailable",
+                "target_ns": 1796538275940792936
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 7,
+                "signed_observed_ns": 1796538280941028294,
+                "state": "unavailable",
+                "target_ns": 1796538280940792936
+              }
+            ],
+            "passed": true,
+            "reconnect_reason": "sequence_gap",
+            "recovery_ns": 267966668,
+            "unavailable_ns": 445485545
+          },
+          "duplicate": {
+            "outcome": "duplicate",
+            "passed": true,
+            "receipt_unchanged": true
+          },
+          "permission_denial": {
+            "passed": true
+          },
+          "quiet_healthy": {
+            "passed": true
+          },
+          "reorder": {
+            "outcome": "out_of_order",
+            "passed": true,
+            "recorded_gap": "sequence_gap"
+          },
+          "restart_new_epoch": {
+            "old_epoch": "old_epoch",
+            "passed": true,
+            "recovery_ns": 120544113
+          },
+          "same_sequence_conflict": {
+            "outcome": "conflicting",
+            "passed": true,
+            "reason": "conflicting"
+          },
+          "saturated_queue": {
+            "outcome": "capacity",
+            "passed": true,
+            "reason": "capacity",
+            "rejected_records": 1,
+            "seeded_records": 8192
+          }
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 151.956408,
+          "p50": 151.956408,
+          "p95": 151.956408
+        },
+        "profile": "quiet-native-agent",
+        "reconciled_fault_journal_entries": 8209,
+        "requested_steady": 1,
+        "scheduled_ns": 1796538254016686242,
+        "source_dirty": false,
+        "source_revision": "c4f6e61f4d3ef65fe46aeea3bd20141d4583b113",
+        "status": "PASS",
+        "verified_steady": 1
+      },
+      "owner-1-software": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "fault_cases_verified": true,
+          "helper_read_only": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "owned_network_fault_driver": true,
+          "role_denial": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "fault_cases": {
+          "clock_discontinuity": {
+            "injected_wall_offset_ns": 1000000000,
+            "passed": true,
+            "reason": "clock_discontinuity",
+            "recovery_ns": 114996860
+          },
+          "disconnect_reconnect": {
+            "deliberately_dropped": [
+              5
+            ],
+            "disconnected_ns": 30130286548,
+            "observed_unavailable_slots": [
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 2,
+                "signed_observed_ns": 1796538256010315701,
+                "state": "unavailable",
+                "target_ns": 1796538255998855849
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 3,
+                "signed_observed_ns": 1796538260999208897,
+                "state": "unavailable",
+                "target_ns": 1796538260998855849
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 4,
+                "signed_observed_ns": 1796538265999040195,
+                "state": "unavailable",
+                "target_ns": 1796538265998855849
+              },
+              {
+                "health": "unknown",
+                "outcome": "delivery_suppressed",
+                "sequence": 5,
+                "signed_observed_ns": 1796538270999124014,
+                "state": "unavailable",
+                "target_ns": 1796538270998855849
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 6,
+                "signed_observed_ns": 1796538275999018778,
+                "state": "unavailable",
+                "target_ns": 1796538275998855849
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 7,
+                "signed_observed_ns": 1796538280999059044,
+                "state": "unavailable",
+                "target_ns": 1796538280998855849
+              }
+            ],
+            "passed": true,
+            "reconnect_reason": "sequence_gap",
+            "recovery_ns": 246684063,
+            "unavailable_ns": 507883039
+          },
+          "duplicate": {
+            "outcome": "duplicate",
+            "passed": true,
+            "receipt_unchanged": true
+          },
+          "permission_denial": {
+            "passed": true
+          },
+          "quiet_healthy": {
+            "passed": true
+          },
+          "reorder": {
+            "outcome": "out_of_order",
+            "passed": true,
+            "recorded_gap": "sequence_gap"
+          },
+          "restart_new_epoch": {
+            "old_epoch": "old_epoch",
+            "passed": true,
+            "recovery_ns": 108724423
+          },
+          "same_sequence_conflict": {
+            "outcome": "conflicting",
+            "passed": true,
+            "reason": "conflicting"
+          },
+          "saturated_queue": {
+            "outcome": "capacity",
+            "passed": true,
+            "reason": "capacity",
+            "rejected_records": 1,
+            "seeded_records": 8192
+          }
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 151.136654,
+          "p50": 151.136654,
+          "p95": 151.136654
+        },
+        "profile": "software-workload",
+        "reconciled_fault_journal_entries": 8209,
+        "requested_steady": 1,
+        "scheduled_ns": 1796538254016686242,
+        "source_dirty": false,
+        "source_revision": "c4f6e61f4d3ef65fe46aeea3bd20141d4583b113",
+        "status": "PASS",
+        "verified_steady": 1
+      },
+      "owner-2-agent": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "fault_cases_verified": true,
+          "helper_read_only": true,
+          "intentionally_quiet_native_journal": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "owned_network_fault_driver": true,
+          "role_denial": true,
+          "source_evidence_retained": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "fault_cases": {
+          "clock_discontinuity": {
+            "injected_wall_offset_ns": 1000000000,
+            "passed": true,
+            "reason": "clock_discontinuity",
+            "recovery_ns": 117240539
+          },
+          "disconnect_reconnect": {
+            "deliberately_dropped": [
+              5
+            ],
+            "disconnected_ns": 30143647497,
+            "observed_unavailable_slots": [
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 2,
+                "signed_observed_ns": 1796538256059849807,
+                "state": "unavailable",
+                "target_ns": 1796538256041205284
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 3,
+                "signed_observed_ns": 1796538261041481969,
+                "state": "unavailable",
+                "target_ns": 1796538261041205284
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 4,
+                "signed_observed_ns": 1796538266041488055,
+                "state": "unavailable",
+                "target_ns": 1796538266041205284
+              },
+              {
+                "health": "unknown",
+                "outcome": "delivery_suppressed",
+                "sequence": 5,
+                "signed_observed_ns": 1796538271041468949,
+                "state": "unavailable",
+                "target_ns": 1796538271041205284
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 6,
+                "signed_observed_ns": 1796538276041398968,
+                "state": "unavailable",
+                "target_ns": 1796538276041205284
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 7,
+                "signed_observed_ns": 1796538281041380887,
+                "state": "unavailable",
+                "target_ns": 1796538281041205284
+              }
+            ],
+            "passed": true,
+            "reconnect_reason": "sequence_gap",
+            "recovery_ns": 293386460,
+            "unavailable_ns": 538352431
+          },
+          "duplicate": {
+            "outcome": "duplicate",
+            "passed": true,
+            "receipt_unchanged": true
+          },
+          "permission_denial": {
+            "passed": true
+          },
+          "quiet_healthy": {
+            "passed": true
+          },
+          "reorder": {
+            "outcome": "out_of_order",
+            "passed": true,
+            "recorded_gap": "sequence_gap"
+          },
+          "restart_new_epoch": {
+            "old_epoch": "old_epoch",
+            "passed": true,
+            "recovery_ns": 115435929
+          },
+          "same_sequence_conflict": {
+            "outcome": "conflicting",
+            "passed": true,
+            "reason": "conflicting"
+          },
+          "saturated_queue": {
+            "outcome": "capacity",
+            "passed": true,
+            "reason": "capacity",
+            "rejected_records": 1,
+            "seeded_records": 8192
+          }
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 162.921996,
+          "p50": 162.921996,
+          "p95": 162.921996
+        },
+        "profile": "quiet-native-agent",
+        "reconciled_fault_journal_entries": 8209,
+        "requested_steady": 1,
+        "scheduled_ns": 1796538254016686242,
+        "source_dirty": false,
+        "source_revision": "c4f6e61f4d3ef65fe46aeea3bd20141d4583b113",
+        "status": "PASS",
+        "verified_steady": 1
+      },
+      "owner-2-software": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "fault_cases_verified": true,
+          "helper_read_only": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "owned_network_fault_driver": true,
+          "role_denial": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "fault_cases": {
+          "clock_discontinuity": {
+            "injected_wall_offset_ns": 1000000000,
+            "passed": true,
+            "reason": "clock_discontinuity",
+            "recovery_ns": 96358465
+          },
+          "disconnect_reconnect": {
+            "deliberately_dropped": [
+              5
+            ],
+            "disconnected_ns": 30126863204,
+            "observed_unavailable_slots": [
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 2,
+                "signed_observed_ns": 1796538255828892342,
+                "state": "unavailable",
+                "target_ns": 1796538255807719478
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 3,
+                "signed_observed_ns": 1796538260807996516,
+                "state": "unavailable",
+                "target_ns": 1796538260807719478
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 4,
+                "signed_observed_ns": 1796538265807921498,
+                "state": "unavailable",
+                "target_ns": 1796538265807719478
+              },
+              {
+                "health": "unknown",
+                "outcome": "delivery_suppressed",
+                "sequence": 5,
+                "signed_observed_ns": 1796538270807855358,
+                "state": "unavailable",
+                "target_ns": 1796538270807719478
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 6,
+                "signed_observed_ns": 1796538275808060676,
+                "state": "unavailable",
+                "target_ns": 1796538275807719478
+              },
+              {
+                "health": "unknown",
+                "outcome": "recorded",
+                "sequence": 7,
+                "signed_observed_ns": 1796538280807969816,
+                "state": "unavailable",
+                "target_ns": 1796538280807719478
+              }
+            ],
+            "passed": true,
+            "reconnect_reason": "sequence_gap",
+            "recovery_ns": 211012192,
+            "unavailable_ns": 380362862
+          },
+          "duplicate": {
+            "outcome": "duplicate",
+            "passed": true,
+            "receipt_unchanged": true
+          },
+          "permission_denial": {
+            "passed": true
+          },
+          "quiet_healthy": {
+            "passed": true
+          },
+          "reorder": {
+            "outcome": "out_of_order",
+            "passed": true,
+            "recorded_gap": "sequence_gap"
+          },
+          "restart_new_epoch": {
+            "old_epoch": "old_epoch",
+            "passed": true,
+            "recovery_ns": 103186335
+          },
+          "same_sequence_conflict": {
+            "outcome": "conflicting",
+            "passed": true,
+            "reason": "conflicting"
+          },
+          "saturated_queue": {
+            "outcome": "capacity",
+            "passed": true,
+            "reason": "capacity",
+            "rejected_records": 1,
+            "seeded_records": 8192
+          }
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 149.567815,
+          "p50": 149.567815,
+          "p95": 149.567815
+        },
+        "profile": "software-workload",
+        "reconciled_fault_journal_entries": 8209,
+        "requested_steady": 1,
+        "scheduled_ns": 1796538254016686242,
+        "source_dirty": false,
+        "source_revision": "c4f6e61f4d3ef65fe46aeea3bd20141d4583b113",
+        "status": "PASS",
+        "verified_steady": 1
+      }
+    }
+  },
+  "original_outage_scope": "Real cut and restore with five deliberately unmeasured sequence positions.",
+  "successor_scope": "All six outage slots probed; one signed no-data receipt intentionally withheld at ingestion.",
+  "limitations": [
+    "The active-source business workflow is assessed separately.",
+    "Restart reopens persisted product state in the harness process.",
+    "Clock offset is injected in a local monitor instance. Queue pressure uses signed no-data inputs.",
+    "No new performance, physical-device, Linux, custody, Q-01 or Q-02 qualification."
+  ]
+}
