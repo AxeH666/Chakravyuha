@@ -4741,3 +4741,30 @@ shutdown checks. An empty dependency cache left no installation prefix.
 The external operator handover, persistent active protection, integrated
 broker response and operating lifecycle gates remain open.
 [Account administration](docs/customer-distribution.md#prepare-and-rotate-account-grants).
+
+### Stage 5 fresh native Twenty response and local recovery
+
+Clean merged source `507553cbd2567f940b24f4630b025a780e4b7f0a` first stopped
+at source startup because the pinned helper digest was unavailable under its
+expected Docker repository. There were zero response or restore attempts
+and owned cleanup finished. The repeat used two temporary task-owned aliases
+for the exact already qualified image IDs, without changing the existing
+tags. Both aliases were removed after the run and existing IDs were checked.
+
+The repeated native case verified the matched ordinary target read and a
+closed wrong-workload 403. The real broker dispatched one approved revocation.
+The signed native verifier recorded three target refusals and three permitted
+sibling reads. All eight ordinary business checks remained recorded. The
+independently signed readback from the isolated destination observed HTTP 200
+for the exact Company and 57-byte attachment. Both source API keys and the
+source member session returned 401 while unexpired, and the source file
+capability returned 403 while unexpired. Source and destination cleanup
+removed all owned workloads, networks and volumes. The retained response and
+recovery signatures and source/destination bindings were verified again
+offline.
+
+This is one local restore in one prepared fixture. G11 still requires three
+independently protected restores. The customer-facing joined response and
+recovery, fresh agent and Android qualification, full software scope and
+performance, independent custody and cold Linux stay open.
+[Redacted evidence](docs/evidence/stage5-fresh-twenty-response-recovery.json).
