@@ -126,6 +126,17 @@ and protected records stay out of this projection. A retired Docker registration
 cannot return a current relationship view. Cross-system correlation, monitored
 freshness and effective policy claims require further qualification.
 
+The local operator process can supply `registered_agent` with the path to the
+task configuration, the owner public key, deployment ID and a separately
+retained signed-configuration digest. The reader verifies the finite native
+task schema on each read, including its deployment, signature and exact pin.
+If the configured artifact is replaced or unavailable, inventory reports an
+unknown enrollment and withholds the relationship projection. An operator
+activates a replacement by updating the trusted local configuration. Agent
+and task identifiers in the read model are opaque. The view reports assigned
+relationships and validity intervals. Observed activity and current protection
+require separate native evidence.
+
 The historical Android file viewer can grant a signed archived system entry
 when started with `show --pins` and a separately retained registration and
 source-tail pin file.

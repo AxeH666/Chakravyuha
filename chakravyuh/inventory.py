@@ -5,6 +5,7 @@ and their health do not participate in native authorization or broker dispatch.
 """
 from dataclasses import dataclass
 import hashlib
+from pathlib import Path
 import re
 import sqlite3
 import time
@@ -12,10 +13,13 @@ from typing import Callable
 
 from chakravyuh.adapters import registry
 from chakravyuh.adapters.android_file_report import FileVerifier
+from chakravyuh.agent_inventory import read_task_configuration
 from chakravyuh.decision_log import RouterFailure
 from chakravyuh.evidence import digest
 from chakravyuh.incident_report import ReportDenied
-from chakravyuh.ontology import Snapshot, agent_snapshot, android_file_snapshot, docker_snapshot
+from chakravyuh.ontology import (
+    Snapshot, agent_snapshot, android_file_snapshot, configured_agent_snapshot, docker_snapshot,
+)
 
 
 MAX_SYSTEMS = 64
@@ -86,6 +90,30 @@ def registered_docker(control, system_id, label):
         return docker_snapshot((owner, system_id), enrollment(deadline), "configured")
 
     return System(owner, system_id, label, "docker", "registered", binding, relationships)
+
+
+def registered_agent(path, *, owner_public, deployment, pin, label):
+    """Project the locally activated task configuration before any incident."""
+    if not registry.identifier(deployment) or not registry.identifier(pin, 64):
+        raise ValueError("agent inventory configuration")
+    owner = hashlib.sha256(owner_public.public_bytes_raw()).hexdigest()
+    identity = owner, deployment
+    path = Path(path).absolute()
+
+    def configuration(deadline):
+        remaining(deadline)
+        value = read_task_configuration(path, owner_public, deployment, pin)
+        remaining(deadline)
+        return value
+
+    def binding(deadline):
+        configuration(deadline)
+        return pin
+
+    def relationships(deadline):
+        return configured_agent_snapshot(identity, configuration(deadline), pin)
+
+    return System(owner, deployment, label, "agent", "registered", binding, relationships)
 
 
 def historical(report, *, kind):
