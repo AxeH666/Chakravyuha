@@ -79,6 +79,58 @@ class Fixture:
 
 
 class AgentReportTests(Fixture,unittest.TestCase):
+    def test_ontology_binds_observed_delegation_to_exact_parent_revision(self):
+        from chakravyuh.ontology import agent_snapshot
+
+        root = dict(self.a, delegates=[self.b['agent']])
+        roots = copy.deepcopy(self.registration['value'])
+        roots['roots'][root['task']] = root
+        revision = digest(roots)
+        child = dict(root, agent=self.b['agent'], key=self.b['key'], task=self.b['task'],
+                     execution=self.b['execution'], parent=root['task'], delegates=[],
+                     expires_ns=root['expires_ns']-10_000_000_000)
+        delegation = tasks.delegate(root, child, self.keys['a'])
+        self.args.update(registrations=[signed(roots,self.keys['owner'],domain=tasks.ROOT_DOMAIN)],
+                         delegations=[delegation])
+        event = self.events[0]
+        event['task_revision'] = revision
+        event['context'].update(agent=child['agent'],task=child['task'],execution=child['execution'],
+                               binding=digest(child),delegated=True)
+        self.events = [event]
+        self.captures = self.captures[:1]
+
+        verifier, report, tails = self.build()
+        verifier.verify_download(report, tails)
+        reporter = reports.Reporter(verifier, self.snapshots, self.keys['report'])
+        graph = agent_snapshot(('a'*64,verifier.system_id), reporter, report)
+        inherited, = [fact for fact in graph.facts if fact.predicate=='delegates']
+        parent = graph.node('task',(revision,root['agent'],root['task'],root['execution']))
+        unrelated = graph.node('task',(revision,self.b['agent'],self.b['task'],self.b['execution']))
+        invoked, = [fact for fact in graph.facts if fact.predicate=='invokes_tool']
+        self.assertEqual(inherited.subject,parent)
+        self.assertEqual(inherited.object,invoked.subject)
+        self.assertNotEqual(inherited.object,unrelated)
+        self.assertEqual((inherited.evidence,inherited.valid_until_ns),(digest(delegation),child['expires_ns']))
+        self.assertEqual(invoked.evidence,report['value']['agent']['requests'][0]['native_receipt_sha256'])
+
+    def test_ontology_exposes_only_natively_attributed_read_denial(self):
+        from chakravyuh.ontology import agent_snapshot
+
+        def facts():
+            verifier, report, _ = self.build()
+            reporter = reports.Reporter(verifier, self.snapshots, self.keys['report'])
+            graph = agent_snapshot(('a'*64,verifier.system_id), reporter, report)
+            return graph.facts, report
+
+        observed, report = facts()
+        denial, = [fact for fact in observed if fact.predicate=='denied_read']
+        denied, = [row for row in report['value']['agent']['requests'] if row['status']==403]
+        self.assertEqual(denial.evidence,denied['wire_receipt_sha256'])
+        self.assertNotIn(denial.object,{fact.object for fact in observed if fact.predicate=='observed_using'})
+        self.events.pop()
+        uncertain, _ = facts()
+        self.assertFalse(any(fact.predicate=='denied_read' for fact in uncertain))
+
     def test_projection_keeps_distinct_runs_when_signed_task_id_is_reused(self):
         from chakravyuh.ontology import agent_snapshot
 
