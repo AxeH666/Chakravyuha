@@ -38,11 +38,13 @@ def run(cohort, expected_capture_hashes, output):
               'status': 'INCOMPLETE', 'sources': [],
               'source_revision': fixture.run('git', 'rev-parse', 'HEAD'),
               'source_dirty': bool(fixture.run('git', 'status', '--porcelain'))}
-    captures = sorted(cohort.glob('*/collector-private.json'))
-    if {hashlib.sha256(path.read_bytes()).hexdigest() for path in captures} != set(expected_capture_hashes):
-        raise ValueError('captured histories do not match the pinned input list')
     try:
+        captures = sorted(cohort.glob('*/collector-private.json'))
+        if (len(captures) != 4 or len(expected_capture_hashes) != 4
+                or {hashlib.sha256(path.read_bytes()).hexdigest() for path in captures} != set(expected_capture_hashes)):
+            raise ValueError('captured histories do not match the pinned input list')
         for source in captures:
+            started = time.monotonic_ns()
             outer = source.parent
             journal = outer/'observer'
             captured = json.loads(source.read_bytes())
@@ -78,12 +80,16 @@ def run(cohort, expected_capture_hashes, output):
                 raise ValueError('restored signed history conferred current health')
             result['sources'].append(dict(fault_rows_authenticated=rows, restored_data_bytes=sum(
                 path.stat().st_size for path in destination.glob('*.sqlite')),
-                check_restore_and_replay_ms=(time.monotonic_ns()-before)/1e6,
+                restore_and_verification_ms=(time.monotonic_ns() - started) / 1e6,
+                restart_and_replay_check_ms=(time.monotonic_ns() - before) / 1e6,
                 retained_observer_capture_sha256=hashlib.sha256(source.read_bytes()).hexdigest(),
                 retained_head=recorded, restored_health=confirmation['state'], prior_frame=disposition))
         if len(result['sources']) != 4 or sum(item['fault_rows_authenticated'] for item in result['sources']) != 32836:
             raise ValueError('fault restore cohort count differs')
         result['status'] = 'LOCAL_RESTORE_PASS'
+    except Exception as error:
+        result['error_type'] = type(error).__name__
+        raise
     finally:
         fixture.write(output / 'result.json', result)
 
