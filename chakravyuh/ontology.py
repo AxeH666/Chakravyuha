@@ -82,10 +82,12 @@ class Snapshot:
         if len(self.facts) > SOURCE_LIMIT:
             raise ValueError("relationship source capacity")
 
-    def export(self, *, start=None, deadline):
-        if start is not None and start not in self.nodes:
+    def export(self, *, start=None, deadline, visible=None):
+        allowed = self.nodes.keys() if visible is None else visible | {self.system}
+        if start is not None and (start not in allowed or start not in self.nodes):
             raise LookupError("object unavailable")
-        facts = sorted(self.facts, key=lambda fact: (
+        facts = (fact for fact in self.facts if fact.subject in allowed and fact.object in allowed)
+        facts = sorted(facts, key=lambda fact: (
             fact.subject, fact.predicate, fact.object, fact.provenance, fact.evidence,
             fact.observed_ns or 0, fact.valid_from_ns or 0, fact.valid_until_ns or 0,
             fact.operation or ""))
@@ -133,12 +135,12 @@ class Snapshot:
             "owner_id": self.identity[0],
             "system_id": self.identity[1],
             "observation": self.observation,
-            "source_sha256": self.source,
+            "source_sha256": self.source if visible is None else None,
             "nodes": [self.nodes[ref] for ref in sorted(references)],
             "relationships": [fact.export() for fact in selected],
             "truncated": truncated,
             "depth_limit": 3,
-            "unsupported_relationships": self.unsupported,
+            "unsupported_relationships": self.unsupported if visible is None else None,
             "current_authority": "unknown",
         }
 

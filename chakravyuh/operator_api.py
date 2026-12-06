@@ -22,7 +22,7 @@ from chakravyuh.drona import decode
 from chakravyuh.evidence import canonical
 from chakravyuh.feed_health import FeedHealth
 from chakravyuh.incident_report import html_report, digest
-from chakravyuh.inventory import Inventory, READ_SECONDS, remaining
+from chakravyuh.inventory import Inventory, READ_SECONDS, RelationshipScope, remaining
 from chakravyuh.response_broker import BrokerDenied, identifier
 from runtime.transport import TLSServer
 
@@ -41,6 +41,7 @@ class Account:
     incidents: frozenset
     expires_ns: int
     system_grants: frozenset = frozenset()
+    relationship_scopes: tuple[RelationshipScope, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -105,6 +106,8 @@ class OperatorAPI:
                     or a.token_sha256 in seen or a.role not in {'viewer','operator'}
                     or not isinstance(a.incidents,frozenset) or not a.incidents <= self.incidents.keys()
                     or not self.inventory.permits(a.system_grants)
+                    or not self.inventory.permits_relationship_scopes(a.system_grants, a.relationship_scopes)
+                    or (a.relationship_scopes and a.incidents)
                     or type(a.expires_ns) is not int): raise ValueError("account registry")
             seen.add(a.token_sha256)
         self.key = audit_key; self.lock = threading.RLock(); self.mutation = threading.Lock()
@@ -222,8 +225,10 @@ class OperatorAPI:
             path)
         if method == 'GET' and relationships:
             owner, system, start = relationships.groups()
+            identity = owner, system
+            visible = next((scope.objects for scope in account.relationship_scopes if scope.identity == identity), None)
             try:
-                result = self.inventory.relationship_view(account.system_grants, (owner, system), start)
+                result = self.inventory.relationship_view(account.system_grants, identity, start, visible=visible)
             except PermissionError as error:
                 raise APIError(403, 'inventory system denied') from error
             except LookupError as error:

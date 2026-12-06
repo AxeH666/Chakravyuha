@@ -126,6 +126,16 @@ and protected records stay out of this projection. A retired Docker registration
 cannot return a current relationship view. Cross-system correlation, monitored
 freshness and effective policy claims require further qualification.
 
+A relationship-only account can use `RelationshipScope` to select opaque object
+IDs separately for every granted system. An empty selection exposes the system
+node. The read model excludes facts with hidden endpoints before traversal and
+result limits, and it omits the top-level source digest and unsupported-edge
+count for this view. Visible facts retain their evidence references. The
+endpoint returns the same unavailable response for a hidden
+or absent start object. Relationship-only accounts cannot also hold incident
+grants because the legacy reports use their own disclosure scope. Existing
+system-grant accounts keep their original relationship views.
+
 The local operator process can supply `registered_agent` with the path to the
 task configuration, the owner public key, deployment ID and a separately
 retained signed-configuration digest. The reader verifies the finite native
