@@ -14,6 +14,7 @@ from chakravyuh import backup_store as files, customer_console, customer_site_pa
 from chakravyuh.adapters.registry import identifier
 from chakravyuh.decision_log import _decode
 from chakravyuh.evidence import canonical, signed
+from chakravyuh.operator_api import validate_incidents
 
 
 def fingerprint(data):
@@ -37,7 +38,8 @@ def prepare(directory, site, owner, release, audit_public, policy):
     config = dict(schema='customer-console-v1', site_package_sha256=site['package_sha256'], archives=archives,
                   accounts=policy['accounts'], audit_key_sha256=audit_pin,
                   tls_sha256=fingerprint(customer_console.read_private(directory/'server.crt', 16384)))
-    _, _, _, _, trust_pins = customer_console.resolve_catalogue(directory, site, owner.public_key(), config)
+    _, _, incidents, _, trust_pins = customer_console.resolve_catalogue(directory, site, owner.public_key(), config)
+    validate_incidents(incidents)
     trust_pins.add(fingerprint(release.public_bytes_raw()))
     if audit_pin in trust_pins:
         raise ValueError('console requires a distinct audit key')

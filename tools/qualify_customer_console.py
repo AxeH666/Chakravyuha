@@ -151,11 +151,13 @@ def rotate_account(admin, directory, setup, commit, owner, catalogue, tokens):
                    '--customer-owner-key', str(signing_key), '--audit-public-key', str(audit_public),
                    '--policy', str(policy), '--output', str(new_catalogue)]
         result = subprocess.run(command, cwd=workspace, capture_output=True, timeout=10, check=True)
-        check(json.loads(result.stdout)['state']=='SIGNED', 'customer catalogue preparation')
+        prepared = json.loads(result.stdout)
+        check(prepared['state']=='SIGNED' and prepared['catalogue_sha256']==fingerprint(new_catalogue.read_bytes()),
+              'customer catalogue preparation')
         duplicate = subprocess.run(command, cwd=workspace, capture_output=True, timeout=10)
         check(duplicate.returncode==1, 'admin overwrote an existing catalogue')
         new_catalogue.replace(directory/'console.json')
-        return dict(tokens, retired=tokens['agent'], agent=new_token)
+        return dict(tokens, retired=tokens['agent'], agent=new_token), prepared['catalogue_sha256']
 
 
 def launch_and_read(command, cwd, port, pki, tokens, inputs):
@@ -195,29 +197,43 @@ def qualify(args):
                '--site-source', commit, '--release-key', str(directory/'release.pub'),
                '--owner-key', str(directory/'owner.pub')]
     cwd = directory if args.launcher else runtime.ROOT
-    result = launch_and_read(command, cwd, port, pki, tokens, inputs)
-    if args.admin_launcher:
-        rotated = rotate_account(args.admin_launcher, directory, setup, commit, owner, catalogue, tokens)
-        check(launch_and_read(command, cwd, port, pki, rotated, inputs)==result, 'rotation changed account scope')
-        result['offline_admin_rotation'] = 'PASS'
-        catalogue = json.loads((directory/'console.json').read_bytes())['value']
+    catalogue_path = directory/'console.json'
+    earlier = catalogue_path.read_bytes()
+    pin = fingerprint(earlier)
 
-    def refused(label):
-        attempt = subprocess.run(command, cwd=cwd, capture_output=True, timeout=10)
+    def pinned(expected):
+        return [*command, '--catalogue-sha256', expected]
+
+    def refused(label, expected):
+        attempt = subprocess.run(pinned(expected), cwd=cwd, capture_output=True, timeout=10)
         check(attempt.returncode==1 and b'signed site, catalogue and private inputs' in attempt.stderr, label)
+
+    result = launch_and_read(pinned(pin), cwd, port, pki, tokens, inputs)
+    if args.admin_launcher:
+        rotated, pin = rotate_account(args.admin_launcher, directory, setup, commit, owner, catalogue, tokens)
+        check(launch_and_read(pinned(pin), cwd, port, pki, rotated, inputs)==result, 'rotation changed account scope')
+        current = catalogue_path.read_bytes()
+        catalogue_path.write_bytes(earlier)
+        try:
+            refused('earlier signed catalogue was accepted under the new pin', pin)
+        finally:
+            catalogue_path.write_bytes(current)
+        result.update(offline_admin_rotation='PASS', retired_catalogue_refused=True)
+        catalogue = json.loads(current)['value']
 
     archive = directory/(ids['agent']+'.json')
     original = archive.read_bytes()
     archive.write_bytes(original+b' ')
-    refused('changed archive was not refused')
+    refused('changed archive was not refused', pin)
     archive.write_bytes(original)
-    audit_path, catalogue_path = directory/'audit.key', directory/'console.json'
+    audit_path = directory/'audit.key'
     original_audit, original_catalogue = audit_path.read_bytes(), catalogue_path.read_bytes()
     try:
         audit_path.write_bytes(owner.private_bytes_raw())
         catalogue['audit_key_sha256'] = fingerprint(owner.public_key().public_bytes_raw())
-        catalogue_path.write_bytes(canonical(signed(catalogue, owner, domain=customer_console.DOMAIN)))
-        refused('site owner key was reused for console audit')
+        altered = canonical(signed(catalogue, owner, domain=customer_console.DOMAIN))
+        catalogue_path.write_bytes(altered)
+        refused('site owner key was reused for console audit', fingerprint(altered))
     finally:
         audit_path.write_bytes(original_audit)
         catalogue_path.write_bytes(original_catalogue)

@@ -92,6 +92,7 @@ digest and expiry in the policy. To retire an account, remove its row. Review
 the exact source assignments before signing. Stop the site console, retain
 the current signed catalogue under the customer's evidence policy, and
 atomically replace `console.json` with the new private file in the same
-directory. Restart and confirm that the new or remaining grants work and
+directory. Restart with the new digest from the signing command and confirm
+that the new or remaining grants work and
 that the old token receives HTTP 401. The running console uses its startup
 catalogue until stopped. Have the new catalogue ready before the change.

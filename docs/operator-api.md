@@ -301,13 +301,14 @@ The catalogue value has schema `customer-console-v1` and fields
 and `sha256` (exact file bytes). Account entries contain `name`,
 `token_sha256`, `expires_ns` (Unix nanoseconds) and a list of `archives`.
 Keep the owner signing key and account bearer tokens outside the server state.
+Select the latest catalogue digest from the trusted owner handoff before launch.
 Use private permissions for all state files and directories.
 
 ```sh
 .venv/bin/python -m chakravyuh.customer_console \
   --directory .local/customer-console --site-package .local/customer-site.zip \
   --site-source "$EXPECTED_SITE_COMMIT" --release-key .local/trusted-site.pub \
-  --owner-key .local/customer-owner.pub
+  --owner-key .local/customer-owner.pub --catalogue-sha256 "$OWNER_SELECTED_CATALOGUE_SHA256"
 ```
 
 Use `GET /api/inventory`, `GET /api/incidents`, and the per-incident

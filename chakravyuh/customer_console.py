@@ -102,14 +102,17 @@ def resolve_catalogue(directory, site, owner, config):
     return config, Inventory(systems), incidents, accounts, trust_pins
 
 
-def load_console(directory, site, owner):
-    config = authentic(_decode(read_private(directory / 'console.json', 65536)), owner, domain=DOMAIN)
+def load_console(directory, site, owner, catalogue_pin):
+    body = read_private(directory / 'console.json', 65536)
+    if sha256(body).hexdigest() != catalogue_pin:
+        raise ValueError('catalogue differs from the customer-selected digest')
+    config = authentic(_decode(body), owner, domain=DOMAIN)
     return resolve_catalogue(directory, site, owner, config)
 
 
-def serve(directory, site, owner, release):
+def serve(directory, site, owner, release, catalogue_pin):
     directory = files.private(Path(directory).absolute(), directory=True)
-    config, inventory, incidents, accounts, trust_pins = load_console(directory, site, owner)
+    config, inventory, incidents, accounts, trust_pins = load_console(directory, site, owner, catalogue_pin)
     trust_pins.add(sha256(release.public_bytes_raw()).hexdigest())
     certificate = read_private(directory / 'server.crt', 16384)
     if sha256(certificate).hexdigest() != config['tls_sha256']:
@@ -138,13 +141,14 @@ def main():
     parser.add_argument('--release-key', type=Path, required=True)
     parser.add_argument('--site-source', required=True)
     parser.add_argument('--owner-key', type=Path, required=True)
+    parser.add_argument('--catalogue-sha256', required=True)
     args = parser.parse_args()
     os.umask(0o077)
     try:
         release = Ed25519PublicKey.from_public_bytes(customer_site_package.read_regular(args.release_key, 32))
         owner = Ed25519PublicKey.from_public_bytes(customer_site_package.read_regular(args.owner_key, 32))
         site = customer_site_package.verify(args.site_package, release, args.site_source)
-        api = serve(args.directory, site, owner, release)
+        api = serve(args.directory, site, owner, release, args.catalogue_sha256)
     except (ValueError, OSError, TypeError, KeyError, BadZipFile, InvalidSignature, runtime.RuntimeFailure):
         parser.exit(1, 'Customer console could not start. Check the signed site, catalogue and private inputs.\n')
     stopped = Event()
