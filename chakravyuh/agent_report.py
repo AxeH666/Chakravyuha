@@ -11,7 +11,7 @@ import time
 
 from chakravyuh import agent_authority as tasks, agent_response as restriction, agent_recovery as recovery
 from chakravyuh.agent_authority_runtime import DOMAIN as NATIVE_DOMAIN
-from chakravyuh.decision_log import DecisionLog
+from chakravyuh.decision_log import DecisionLog, _decode
 from chakravyuh.demo_proof import public
 from chakravyuh.evidence import authentic, canonical, digest, signed
 from chakravyuh.incident_report import Source, ReportDenied, build, verify
@@ -526,14 +526,22 @@ class AgentVerifier:
         return dict(integrity='VERIFIED',observation='historical',agent=value['agent'])
 
 
-class Reporter:
-    """Owner-created callbacks for the existing Incident and authenticated API."""
-    def __init__(self,verifier,loader,signer):
-        self.verifier,self.loader,self.signer=verifier,loader,signer
+def verifier_from_config(config):
+    """Read the public trust inputs used by native and archived agent reports."""
+    return AgentVerifier(incident_id=config['incident_id'],deployment=config['deployment'],
+        keys={name:public(encoded) for name,encoded in config['keys'].items()},
+        registrations=config['registrations'],delegations=config['delegations'],scopes=config['scopes'],
+        record_digests=config['record_digests'],expected_cases=frozenset(config['expected_cases']),
+        policy_revision=config['policy_revision'])
+
+
+class AgentReportView:
+    def __init__(self,verifier):
+        self.verifier=verifier
         self.system_id=verifier.system_id;self.system_label=verifier.system_label
         self.system_owner=verifier.system_owner;self.registration_revisions=verifier.registration_revisions
         self.scope_ids=verifier.scope_ids
-    def __call__(self):return self.verifier.build(self.loader(),self.signer)
+
     def view(self):
         report=self();value=report['value']['agent'];now=time.time_ns();last=value['last_observed_ns']
         from chakravyuh.demo_relations import Relationships
@@ -575,3 +583,24 @@ class Reporter:
                        and r['policy_decision']=='denied' and r['protected_bytes']==0
                        for r in value['requests']) else [],
             product_acceptance='INCOMPLETE')
+
+
+class Reporter(AgentReportView):
+    """Owner-created callback over native sources."""
+    def __init__(self,verifier,loader,signer):
+        super().__init__(verifier)
+        self.loader,self.signer=loader,signer
+
+    def __call__(self):
+        return self.verifier.build(self.loader(),self.signer)
+
+
+class AgentArchive(AgentReportView):
+    """Serve a verified archive using public verification material only."""
+    def __init__(self,verifier,report,tails):
+        super().__init__(verifier)
+        self._report=canonical(report)
+        verifier.verify_download(_decode(self._report),tails)
+
+    def __call__(self):
+        return _decode(self._report)
