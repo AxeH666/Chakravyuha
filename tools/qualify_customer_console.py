@@ -72,7 +72,7 @@ def prepare(directory, agent, setup):
                      audit_key_sha256=fingerprint(audit.public_key().public_bytes_raw()),
                      archives=archives, accounts=accounts)
     write(directory / 'console.json', signed(catalogue, owner, domain=customer_console.DOMAIN))
-    return port, pki, tokens, inputs, ids
+    return port, pki, tokens, inputs, ids, owner, catalogue
 
 
 def read_console(port, pki, tokens, inputs):
@@ -135,7 +135,7 @@ def qualify(args):
     directory = args.directory.absolute()
     directory.mkdir(mode=0o700)
     setup = directory / 'setup.zip'
-    port, pki, tokens, inputs, ids = prepare(directory, args.agent_archive, setup)
+    port, pki, tokens, inputs, ids, owner, catalogue = prepare(directory, args.agent_archive, setup)
     commit = source_binding(runtime.ROOT)['commit']
     launcher = ([str(args.launcher.absolute())] if args.launcher else
                 [sys.executable, '-m', 'chakravyuh.customer_console'])
@@ -163,12 +163,20 @@ def qualify(args):
     check(child.returncode==0, 'console did not shut down cleanly')
     with socket.socket() as observer:
         check(observer.connect_ex(('127.0.0.1', port)) != 0, 'console listener remained open')
+    def refused(label):
+        attempt = subprocess.run(command, cwd=cwd, capture_output=True, timeout=10)
+        check(attempt.returncode==1 and b'signed site, catalogue and private inputs' in attempt.stderr, label)
+
     archive = directory/(ids['agent']+'.json')
-    archive.write_bytes(archive.read_bytes()+b' ')
-    refused = subprocess.run(command, cwd=cwd, capture_output=True, timeout=10)
-    check(refused.returncode==1 and b'signed site, catalogue and private inputs' in refused.stderr,
-          'changed archive was not refused')
-    return dict(source=commit, status='PASS', mode='HISTORICAL_REPLAY', **result, tamper_refused=True,
+    original = archive.read_bytes()
+    archive.write_bytes(original+b' ')
+    refused('changed archive was not refused')
+    archive.write_bytes(original)
+    catalogue['audit_key_sha256'] = fingerprint(owner.public_key().public_bytes_raw())
+    (directory/'audit.key').write_bytes(owner.private_bytes_raw())
+    (directory/'console.json').write_bytes(canonical(signed(catalogue, owner, domain=customer_console.DOMAIN)))
+    refused('site owner key was reused for console audit')
+    return dict(source=commit, status='PASS', mode='HISTORICAL_REPLAY', **result, tamper_refused=True, audit_role_reuse_refused=True,
                 shutdown_verified=True, product_acceptance='INCOMPLETE')
 
 

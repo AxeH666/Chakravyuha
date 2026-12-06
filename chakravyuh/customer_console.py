@@ -7,9 +7,11 @@ import os
 from pathlib import Path
 import re
 import signal
+from tempfile import TemporaryDirectory
 from threading import Event
 from zipfile import BadZipFile
 
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
 from chakravyuh import agent_report, backup_store as files, customer_site_package, runtime
@@ -44,6 +46,7 @@ def load_console(directory, site, owner):
             or not isinstance(config['accounts'], list) or not 1 <= len(config['accounts']) <= 64):
         raise ValueError('invalid customer console configuration')
 
+    trust_pins = set(manifest['site']['trust_pins'].values())
     sources, systems, incidents, consumed = {}, [], [], 0
     for archive_id, entry in config['archives'].items():
         if (not identifier(archive_id) or not isinstance(entry, dict) or set(entry) != {'kind', 'label', 'sha256'}
@@ -62,6 +65,8 @@ def load_console(directory, site, owner):
             report = AdapterArchive(entry['label'], document, digest(document['public_trust']),
                                     digest(document['pinned_tails']))
             incident_id = report.id
+            verification_keys = (*report.keys.values(), report.report_public,
+                                 *(source.key for source in report.sources.values()))
         else:
             if not isinstance(document, dict) or set(document) != {'public_trust', 'report'}:
                 raise ValueError('invalid agent archive envelope')
@@ -70,6 +75,8 @@ def load_console(directory, site, owner):
             report = agent_report.AgentArchive(verifier, document['report'], trust['tails'])
             report.system_label = entry['label']
             incident_id = verifier.id
+            verification_keys = (*verifier.keys.values(), *(source.key for source in verifier.sources.values()))
+        trust_pins.update(sha256(key.public_bytes_raw()).hexdigest() for key in verification_keys)
         system = historical(report, kind=entry['kind'])
         sources[archive_id] = (incident_id, system.identity)
         systems.append(system)
@@ -90,22 +97,29 @@ def load_console(directory, site, owner):
         accounts.append(Account(account['name'], account['token_sha256'], 'viewer',
             frozenset(incident for incident, _ in allowed), account['expires_ns'],
             system_grants=frozenset(identity for _, identity in allowed)))
-    return config, Inventory(systems), incidents, accounts
+    return config, Inventory(systems), incidents, accounts, trust_pins
 
 
-def serve(directory, site, owner):
+def serve(directory, site, owner, release):
     directory = files.private(Path(directory).absolute(), directory=True)
-    config, inventory, incidents, accounts = load_console(directory, site, owner)
-    certificate, private_key = directory / 'server.crt', directory / 'server.key'
-    if sha256(read_private(certificate, 16384)).hexdigest() != config['tls_sha256']:
+    config, inventory, incidents, accounts, trust_pins = load_console(directory, site, owner)
+    trust_pins.add(sha256(release.public_bytes_raw()).hexdigest())
+    certificate = read_private(directory / 'server.crt', 16384)
+    if sha256(certificate).hexdigest() != config['tls_sha256']:
         raise ValueError('console TLS certificate differs from owner pin')
-    files.private(private_key)
+    private_key = read_private(directory / 'server.key', 16384)
     audit_key = Ed25519PrivateKey.from_private_bytes(read_private(directory / 'audit.key', 32))
-    if sha256(audit_key.public_key().public_bytes_raw()).hexdigest() != config['audit_key_sha256']:
-        raise ValueError('console audit key differs from owner pin')
-    api = OperatorAPI(directory, accounts=accounts, incidents=incidents, inventory=inventory,
-                      audit_key=audit_key, certificate=certificate, private_key=private_key,
-                      port=site['manifest']['site']['operator_port'])
+    audit_pin = sha256(audit_key.public_key().public_bytes_raw()).hexdigest()
+    if audit_pin != config['audit_key_sha256'] or audit_pin in trust_pins:
+        raise ValueError('console requires its own separately pinned audit key')
+    # SSLContext reads filenames. Give it private snapshots of the checked bytes.
+    with TemporaryDirectory(prefix='tls-', dir=directory) as tls:
+        tls = Path(tls)
+        files.write(tls / 'server.crt', certificate)
+        files.write(tls / 'server.key', private_key)
+        api = OperatorAPI(directory, accounts=accounts, incidents=incidents, inventory=inventory,
+                          audit_key=audit_key, certificate=tls / 'server.crt',
+                          private_key=tls / 'server.key', port=site['manifest']['site']['operator_port'])
     api.start()
     return api
 
@@ -123,8 +137,8 @@ def main():
         release = Ed25519PublicKey.from_public_bytes(customer_site_package.read_regular(args.release_key, 32))
         owner = Ed25519PublicKey.from_public_bytes(customer_site_package.read_regular(args.owner_key, 32))
         site = customer_site_package.verify(args.site_package, release, args.site_source)
-        api = serve(args.directory, site, owner)
-    except (ValueError, OSError, TypeError, KeyError, BadZipFile, runtime.RuntimeFailure):
+        api = serve(args.directory, site, owner, release)
+    except (ValueError, OSError, TypeError, KeyError, BadZipFile, InvalidSignature, runtime.RuntimeFailure):
         parser.exit(1, 'Customer console could not start. Check the signed site, catalogue and private inputs.\n')
     stopped = Event()
     for name in (signal.SIGINT, signal.SIGTERM):
