@@ -16,8 +16,8 @@ from tempfile import TemporaryDirectory
 from zipfile import BadZipFile, ZIP_STORED, ZipFile, ZipInfo
 
 
-DOMAIN = b'CHAKRAVYUH-CUSTOMER-DISTRIBUTION-v1\0'
-SCHEMA = 'customer-distribution-v1'
+DOMAIN = b'CHAKRAVYUH-CUSTOMER-DISTRIBUTION-v2\0'
+SCHEMA = 'customer-distribution-v2'
 PROFILE = 'LOCAL_HISTORICAL_CONSOLE'
 MANIFEST = 'distribution.json'
 MAX_BUNDLE = 8 * 1024 * 1024
@@ -33,7 +33,7 @@ MODULES = (
     'adapters/report.py', 'adapters/workload.py', 'agent_authority.py', 'agent_authority_runtime.py',
     'agent_inventory.py', 'agent_recovery.py', 'agent_report.py', 'agent_response.py',
     'artifact_store.py', 'authority_clock.py', 'authorization.py', 'authorization_lab.py',
-    'backup_store.py', 'business.py', 'customer_console.py', 'customer_site_package.py',
+    'backup_store.py', 'business.py', 'customer_administration.py', 'customer_console.py', 'customer_site_package.py',
     'dashboard.py', 'decision_log.py', 'demo_proof.py', 'demo_relations.py', 'demo_worker.py',
     'drona.py', 'evidence.py', 'evidence_lab.py', 'feed_health.py', 'incident_report.py',
     'inventory.py', 'ontology.py', 'operator_api.py', 'release_manifest.py', 'response_broker.py',
@@ -46,7 +46,7 @@ INPUTS = tuple('chakravyuh/' + path for path in MODULES) + (
     'docs/customer-distribution.md', 'pyproject.toml', 'uv.lock', 'runtime/transport.py',
     'runtime/world_server.py', 'tools/customer_distribution.py',
 )
-ENTRYPOINT = b'''#!/bin/sh
+CONSOLE_ENTRYPOINT = b'''#!/bin/sh
 set -eu
 prefix=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
 exec "$prefix/.venv/bin/python" -IB -c '
@@ -57,6 +57,9 @@ sys.path.insert(0, root)
 runpy.run_module("chakravyuh.customer_console", run_name="__main__")
 ' "$prefix" "$@"
 '''
+
+ADMIN_ENTRYPOINT = CONSOLE_ENTRYPOINT.replace(b'chakravyuh.customer_console', b'chakravyuh.customer_administration')
+EXECUTABLES = {'bin/chakra-console': CONSOLE_ENTRYPOINT, 'bin/chakra-console-admin': ADMIN_ENTRYPOINT}
 
 
 def canonical(value):
@@ -128,7 +131,7 @@ def build(root, signer_path, output):
         if len(data) != size:
             raise ValueError('source input changed size')
         files[name] = data
-    files['bin/chakra-console'] = ENTRYPOINT
+    files.update(EXECUTABLES)
     manifest = {'schema': SCHEMA, 'profile': PROFILE, 'source': source, 'activation': 'WITHHELD',
                 'python': 'CPython 3.12', 'uv': UV_VERSION, 'product_acceptance': 'INCOMPLETE',
                 'files': {name: file_record(data) for name, data in files.items()}}
@@ -164,7 +167,7 @@ def authenticate(envelope, public_key):
 
 def verify(package_path, trust_path, expected):
     raw = read_regular(package_path, MAX_BUNDLE)
-    required = (*INPUTS, 'bin/chakra-console')
+    required = (*INPUTS, *EXECUTABLES)
     with ZipFile(io.BytesIO(raw)) as bundle:
         members = bundle.infolist()
         if (len(members) != len(required) + 1 or {entry.filename for entry in members} != {*required, MANIFEST}
@@ -184,7 +187,7 @@ def verify(package_path, trust_path, expected):
     expected_manifest = {'schema': SCHEMA, 'profile': PROFILE, 'source': source, 'activation': 'WITHHELD',
         'python': 'CPython 3.12', 'uv': UV_VERSION, 'product_acceptance': 'INCOMPLETE',
         'files': {name: file_record(body) for name, body in files.items()}}
-    if (manifest != expected_manifest or files['bin/chakra-console'] != ENTRYPOINT
+    if (manifest != expected_manifest or any(files[name] != body for name, body in EXECUTABLES.items())
             or raw != encode(files, envelope)):
         raise ValueError('distribution differs from signed executable inventory')
     return manifest, files, fingerprint(raw)
@@ -209,7 +212,7 @@ def install(package_path, trust_path, expected, prefix, cache):
         for name, content in files.items():
             path = prefix / name
             path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-            write(path, content, 0o700 if name == 'bin/chakra-console' else 0o600)
+            write(path, content, 0o700 if name in EXECUTABLES else 0o600)
         environment = {'PATH': os.environ['PATH'], 'HOME': str(Path.home()),
                        'UV_PROJECT_ENVIRONMENT': str(prefix / '.venv')}
         subprocess.run([uv, '--no-config', '--offline', '--cache-dir', str(cache), 'sync', '--frozen',
@@ -218,8 +221,9 @@ def install(package_path, trust_path, expected, prefix, cache):
                        cwd=prefix, env=environment, capture_output=True, timeout=120, check=True)
         (prefix / '.local').mkdir(mode=0o700)
         # Check the actual installed interpreter and import closure before recording success.
-        subprocess.run([str(prefix / 'bin/chakra-console'), '--help'], cwd=prefix,
-                       env=environment, capture_output=True, timeout=10, check=True)
+        for executable in EXECUTABLES:
+            subprocess.run([str(prefix / executable), '--help'], cwd=prefix,
+                           env=environment, capture_output=True, timeout=10, check=True)
         receipt = {'integrity': 'PASS', 'profile': PROFILE, 'artifact_sha256': digest,
                    'source': manifest['source'], 'activation': 'WITHHELD',
                    'product_acceptance': 'INCOMPLETE'}
