@@ -12,6 +12,7 @@ import re
 from cryptography.exceptions import InvalidSignature
 
 from chakravyuh.evidence import canonical
+from chakravyuh.ontology import ENDPOINTS, RESULT_LIMIT
 from chakravyuh.response_broker import BrokerDenied, POLICY, SOURCE_DOMAIN
 from chakravyuh.sessions import IDENTITIES
 
@@ -77,6 +78,39 @@ from a recommendation or from historical test results."""
 
 class DronaError(ValueError):
     pass
+
+
+def relationship_context(view):
+    """Prepare a read-only DRONA input from the caller's minimized projection."""
+    nodes, relationships = view['nodes'], view['relationships']
+    kinds = {kind for endpoints in ENDPOINTS.values() for pair in endpoints for kind in pair}
+    if (len(nodes) + len(relationships) > RESULT_LIMIT
+            or any(set(node) != {'id', 'kind'} or node['kind'] not in kinds for node in nodes)
+            or view['observation'] not in {'configured', 'historical'}
+            or view['source_sha256'] is not None or view['current_authority'] != 'unknown'
+            or type(view['truncated']) is not bool):
+        raise DronaError('minimized relationship projection required')
+    objects = {node['id']: {'alias': f'object-{index}', 'kind': node['kind']}
+               for index, node in enumerate(nodes, start=1)}
+    if len(objects) != len(nodes):
+        raise DronaError('duplicate relationship object')
+    facts = {}
+    for relation in relationships:
+        subject, target = objects[relation['subject']], objects[relation['object']]
+        predicate = relation['predicate']
+        provenance = relation['provenance']
+        if ((subject['kind'], target['kind']) not in ENDPOINTS.get(predicate, ())
+                or provenance not in {'configured', 'observed'} or relation['evidence_sha256'] is not None):
+            raise DronaError('unverified relationship context')
+        fact = subject['alias'], predicate, target['alias'], provenance
+        facts[fact] = {'subject': fact[0], 'predicate': predicate, 'object': fact[2], 'basis': provenance}
+    context = {'schema': 'drona-relationship-context-v1', 'observation': view['observation'],
+               'objects': list(objects.values()),
+               'facts': [dict(fact, citation=f'fact-{index}') for index, fact in enumerate(facts.values(), start=1)],
+               'truncated': view['truncated'],
+               'current_authority': 'unknown'}
+    return {'status': 'offline', 'provider_response_received': False, 'recommendations': [],
+            'context': context, 'context_sha256': digest(context)}
 
 
 def digest(value):
