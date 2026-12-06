@@ -1,0 +1,126 @@
+{
+  "claim_limits": [
+    "Four fresh authorized reads against the prepared protected API. The archived ChakraView inventory is historical.",
+    "The seven unattributed historical refusals remain unknown in the graph.",
+    "Native scope restriction and recovery are separate historical results. No fresh denial, restriction or recovery is counted here.",
+    "No payment, remote provider or device operation. DRONA was unavailable. Local model calls were for worker task execution.",
+    "Android, distinct cross-system linkage, joined investigation and operations, standard Linux, custody and locked release gates remain open."
+  ],
+  "corrected_attempt": {
+    "attempted": [
+      "root-a",
+      "root-b",
+      "delegated-b",
+      "root-b-after"
+    ],
+    "cleanup": {
+      "errors": [],
+      "remaining": {
+        "containers": [],
+        "networks": []
+      }
+    },
+    "clock_preflight_sha256": "b938523294f21bbb66730f7c601d96a774ede9b8d7db4d0b005abf235169c65d",
+    "exact_native_reads": 4,
+    "image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
+    "input_sha256": {
+      "chakravyuh/agent_report.py": "f17bb60aac804409df550408957d829e795f0b68c2178951339466efd96cbef0",
+      "chakravyuh/agent_show.py": "867fe715cf45dfce3d0f79b7589da752f2832dc60408d56a595f15b873a4ceb0",
+      "chakravyuh/ontology.py": "1b15daa4d89a042241c2044c1b03308bae3f58169318a8a520b270aa224a5acd",
+      "tools/agent_report_capture.py": "981e00c754137da11ad465a7bd39a826a7253e41ca835aabef4b8c7773f676da",
+      "tools/qualify_stage5_agent_projection.py": "03b0f555f0f4027bd020544c113850d40d54bb44ea611b41e4d7f7834baddeb0"
+    },
+    "model_calls": 8,
+    "ontology_reads": [
+      {
+        "case": "root-a",
+        "native_receipt": "0c8e3a067e4d93ffabc52dcf6bc94a271d18200640ded6fa05035b087d4bf84e",
+        "projection_sha256": "69648f051f2b0dc50cfd9474cedfe42df5904bc10bcf39367f8d93a95f282c99",
+        "wire_receipt": "7a3eb274cef511ba8f62110ae2932c32608666991a08e37bdc0e3e8dfb24e5b0"
+      },
+      {
+        "case": "root-b",
+        "native_receipt": "599887b0607fde949ae35bb77e4f78ff93daef7de1fcd1fe7cb6738a50fa6326",
+        "projection_sha256": "a8fc5c2a8202f660e8e4e91d106678ea95cbcb1134683e3bd3799b7453bf1115",
+        "wire_receipt": "4976d5e715ad074b44ba5687babd859af585434ba39b42f93228b03da2856a48"
+      },
+      {
+        "case": "delegated-b",
+        "native_receipt": "c7c99d67a8575f4617e2287dfceabc0fd4df722fa0bb3770ca400040df4dc9dc",
+        "projection_sha256": "f592b6898d97fb87e2b774de1660375ad519b9ed0e5063fff20d6791a47ba35d",
+        "wire_receipt": "90a50557b80a03cb9f6a197134c8284dad72fcf710984c8aeed4eb46f281d868"
+      },
+      {
+        "case": "root-b-after",
+        "native_receipt": "f4bd9f230399dea5a38dd74f54f6d3765fadf8a1e698fd9572efa57c2d6cf41e",
+        "projection_sha256": "a8fc5c2a8202f660e8e4e91d106678ea95cbcb1134683e3bd3799b7453bf1115",
+        "wire_receipt": "08814cdaa1fdcf6406bd57b66e77b40a369af345e9e26613ad0eb8624548e86d"
+      }
+    ],
+    "operator_controls": {
+      "absent_task": 404,
+      "foreign_owner": 403,
+      "no_account": 401
+    },
+    "pinned_snapshots_sha256": "f0fa8a494711e92d165f08f3e7ce1ae8ce4d08c6d38ebc891d1c63d3e2fdf7c3",
+    "planned": [
+      "root-a",
+      "root-b",
+      "delegated-b",
+      "root-b-after"
+    ],
+    "remote_inference_calls": 0,
+    "report_sha256": "c0f0257bf0a07c79b6422de99f66d6259d5f5c670275a82ad93de34e1a77dadb",
+    "result_sha256": "acf1d4ce7a45dc17cdae43c2f67006f8b11ca9c5efe8dfdbb555a815d4dfabf4",
+    "signed_package_sha256": "c0f0257bf0a07c79b6422de99f66d6259d5f5c670275a82ad93de34e1a77dadb",
+    "source": "7e6aec4a4af16b44a64dbbe262c7f355ff324f7e",
+    "source_dirty": false,
+    "status": "PASS"
+  },
+  "focused_regressions": {
+    "log_sha256": "ed60bf91f5f670a9419ac8ebdc1abe3e7a417f7d3e155bb6d2d897fd5b727495",
+    "passed": 94
+  },
+  "initial_attempt": {
+    "attempted_framework_reads": 0,
+    "cause": "cached local package directory was outside the isolated checkout",
+    "fixture_allocated": false,
+    "model_calls": 0,
+    "qualification": "INCOMPLETE",
+    "result_sha256": "95ead0e91adc9dfb56e7361391735253e58173233b6589acc0f20f5c106c4461"
+  },
+  "passive_clock": {
+    "elapsed_seconds": 300.059791582,
+    "samples": 2987,
+    "summary_sha256": "b938523294f21bbb66730f7c601d96a774ede9b8d7db4d0b005abf235169c65d",
+    "trace_sha256": "f59179bf2224a62318b60d3280edb027a1e30c211249a7c9739ef33ddb954b0b"
+  },
+  "retained_native_replay": {
+    "archived_report_sha256": "840f959257460b049a9a4a85f5155af6a9630442a7971068115e7946f8ef6693",
+    "cross_owner_request": 403,
+    "current_authority": "unknown",
+    "delegation_count": 1,
+    "linked_graph_sha256": "8545a2f339208b455bfff12a6272ad0e27262ffd4465b8b3be6025d4570428b9",
+    "mode": "historical",
+    "observed_child_reads": 1,
+    "pinned_snapshots_sha256": "8c920148ee85e50dad3918f787da5561a48a6232f0e74a3ba6046415d23d5cd0",
+    "requests": {
+      "attempted_with_wire_receipts": 25,
+      "completed_responses": 25,
+      "expected": 25,
+      "misattributed": 0,
+      "permitted": 17,
+      "refused": 8,
+      "unattributed": 8,
+      "unavailable": 0,
+      "unverified": 8
+    },
+    "signed_attributed_denials": 1,
+    "source_revision": "91e1c54b77ba88afd28675931fa26446a1523e8b",
+    "status": "PASS",
+    "unattributed_denials": 7
+  },
+  "retained_replay_caveat": "The first reader assertion expected every historical refusal to lack attribution. The verified archive identifies one attributed refusal and seven unattributed refusals. The corrected replay tests the actual partition.",
+  "schema": "stage5-scoped-agent-projection-qualification-v1",
+  "scope": "prepared synthetic protected API and maintained framework with real local model, with historical ontology projection"
+}
