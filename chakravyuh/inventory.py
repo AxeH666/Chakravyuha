@@ -117,7 +117,7 @@ def registered_agent(path, *, owner_public, deployment, pin, label, authorizer_r
         workload = None
         if authorizer_registry is not None:
             enrollment = registry.read_current(authorizer_registry.path, owner_public, deployment,
-                verify=authorizer_registry.verify, timeout=remaining(deadline))
+                timeout=remaining(deadline))
             configured = enrollment['value']
             components = [item for item in configured['components'] if item['kind'] == 'workload'
                           and item['binding'].get('service') == 'authorizer']

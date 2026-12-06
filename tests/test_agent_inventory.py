@@ -13,6 +13,8 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import agent_authority
 from chakravyuh.adapters import docker, registry
+from chakravyuh.adapters.android_file_registration import DOMAIN as FILE_REGISTRATION, FileRegistry
+from chakravyuh.adapters.workload import sign
 from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import canonical, digest, signed
 from chakravyuh.inventory import Inventory, registered_agent
@@ -92,6 +94,22 @@ class AgentInventoryTests(Fixture, unittest.TestCase):
         with self.assertRaises(ValueError):
             registered_agent(self.path, **self.options, authorizer_registry=wrong)
         control.retire(deployment, 1)
+        self.assertEqual(inventory.describe(self.grants)['systems'][0]['enrollment'], 'unknown')
+        with self.assertRaises(TimeoutError):
+            inventory.relationship_view(self.grants, source.identity)
+
+    def test_same_owner_android_enrollment_cannot_supply_agent_workload(self):
+        owner = self.keys['owner']
+        deployment = self.options['deployment']
+        android = FileRegistry(self.directory / 'android-enrollment.sqlite', owner.public_key())
+        envelope = sign(dict(schema='android-private-file-v1', system_id=deployment, resource_id='a' * 32,
+            revision=1, profile='personal', package='org.chakravyuh.compat', minimum_version=4,
+            apk_signer_sha256='a' * 64, tls_sha256='b' * 64, installation_key_sha256='c' * 64,
+            file_sha256='d' * 64, file_bytes=4096, operation='read', invitation_nonce='e' * 64),
+            owner, FILE_REGISTRATION)
+        android._enroll(envelope, None)
+        source = registered_agent(self.path, **self.options, authorizer_registry=android)
+        inventory = Inventory([source])
         self.assertEqual(inventory.describe(self.grants)['systems'][0]['enrollment'], 'unknown')
         with self.assertRaises(TimeoutError):
             inventory.relationship_view(self.grants, source.identity)
