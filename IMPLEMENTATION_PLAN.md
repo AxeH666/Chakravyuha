@@ -4694,3 +4694,27 @@ private snapshots and enforces a separate audit key. The repeated local
 rehearsal confirmed the previous outcomes and refused the owner-key reuse.
 The negative qualifier restores its original private audit state and catalogue
 after the isolated refusal.
+
+### Stage 6 local executable console distribution
+
+The installer verifies the picked release key, exact source, signed inventory
+and full archive encoding before writing a private prefix. It installs the
+frozen dependencies offline and checks the executable import path before
+emitting an install receipt. The setup-input artifact remains separate. No
+service starts automatically and the installer issues no protection authority.
+
+The first package installed Python but omitted two modules used by the entry
+point. Its startup failure is retained. Source
+`806f9f68b5fc43635e66ddb58e0ef094f8d3a125` added the missing runtime modules
+and the installed command preflight. Two archives matched exactly
+(`49eb25f9c701026f95893487d25f432a6f7f08e2c4fb69b944ae01f284e1cafb`,
+1,039,157 bytes). A new local prefix installed in 1.179 seconds with pinned
+wheels already in cache. The installed executable independently loaded the
+two original signed captures and reproduced the two-source TLS checks,
+including tamper and role separation. A real empty-cache run refused the
+installation and left no prefix. The installed tree with dependencies and
+fixtures used 39 MiB on this host. These are prepared-host development
+measurements. Cold standard-Linux install, live first protection, upgraded
+and interrupted installation recovery, and external qualification are open.
+[Executable distribution](docs/customer-distribution.md) ·
+[Facility checklist](docs/qualification-infrastructure.md).
