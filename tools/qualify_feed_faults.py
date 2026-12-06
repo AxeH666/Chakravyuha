@@ -175,9 +175,32 @@ def check_faults(client, feed, signer, binding, *, root=ROOT):
 def verify_fault_journals(root, feed_public, identity, binding, fault_result):
     """Independently reconcile the persisted fault outcomes at fixture exit."""
     frames = fault_result['receipts']
+    if json.loads((root / 'feed-public.json').read_bytes()) != {'public': feed_public.public_bytes_raw().hex()}:
+        raise ValueError('retained fault public pin differs')
     if [json.loads((root / f'fault-sample-{i:03d}.json').read_bytes()) for i in range(1, len(frames) + 1)] != frames:
         raise ValueError('fault receipt files differ')
     retained = {digest(frame) for frame in frames}
+    unavailable = {}
+    for frame in frames:
+        value = authentic(frame, feed_public, domain=DOMAIN)
+        if ((value['owner_id'], value['system_id'], value['source_id']) != identity or value['binding_sha256'] != binding):
+            raise ValueError('fault frame scope differs')
+        if value['epoch'] == 1 and value['state'] == 'unavailable' and value['evidence_sha256'] is None:
+            unavailable[value['sequence'], value['observed_ns']] = frame
+    down = json.loads((root / 'link-down').read_bytes())
+    up = json.loads((root / 'link-up').read_bytes())
+    outage = fault_result['cases']['disconnect_reconnect']
+    slots = outage['observed_unavailable_slots']
+    if ([slot['sequence'] for slot in slots] != list(range(2, 8))
+            or outage['disconnected_ns'] != up['monotonic_ns'] - down['monotonic_ns']
+            or outage['disconnected_ns'] < 30 * SECOND):
+        raise ValueError('fault outage interval differed')
+    for slot in slots:
+        key = slot['sequence'], slot['signed_observed_ns']
+        start = down['wall_ns'] + (slot['sequence'] - 2) * 5 * SECOND
+        if (key not in unavailable or slot['target_ns'] != start or not start <= key[1] < start + 5 * SECOND
+                or key[1] >= up['wall_ns'] or slot['state'] != 'unavailable'):
+            raise ValueError('fault outage slot lacked an in-window unavailable receipt')
 
     def verify(raw, pin, epoch, sequence):
         envelope = json.loads(raw)
