@@ -4,14 +4,16 @@
   "cases": [
     "test_authorized_customer_posts_get_the_bounded_native_window",
     "test_broker_unavailable_produces_unknown_and_no_facade_retry",
+    "test_customer_admission_cannot_overlap_reserved_legacy_mutation",
     "test_existing_legacy_reader_cannot_dispatch_after_workflow_pin",
     "test_failed_customer_approval_record_cannot_unblock_dispatch",
     "test_generic_broker_cannot_be_registered_as_recovery",
     "test_recovery_has_distinct_request_role_and_requires_signed_approval",
-    "test_response_requires_request_owner_and_signed_separate_approval"
+    "test_response_requires_request_owner_and_signed_separate_approval",
+    "test_unresolved_legacy_result_blocks_customer_transition"
   ],
-  "focused_tests": 163,
-  "log_sha256": "4e9154e901fa32950347c8024378e1a7565a8b8fd7a383e4998792aea98d63c7",
+  "focused_tests": 165,
+  "log_sha256": "a821ac2e9ce1230cd3ef05dae8fbd7ac4aafeec485aacd29f3cc83b63edcd4c9",
   "mode": "authenticated loopback HTTPS with the signed broker and transport doubles",
   "prior_scoped_suite": {
     "cases": [
@@ -25,6 +27,20 @@
     "log_sha256": "70d5ce65e9fdbdcb6fd17ea20ef01e622f5c30f156c32a55096329c25d17cf7d",
     "source_revision": "c6b230f4eca30d46eacba7609337624306c73953"
   },
+  "prior_serialization_review_suite": {
+    "cases": [
+      "test_authorized_customer_posts_get_the_bounded_native_window",
+      "test_broker_unavailable_produces_unknown_and_no_facade_retry",
+      "test_existing_legacy_reader_cannot_dispatch_after_workflow_pin",
+      "test_failed_customer_approval_record_cannot_unblock_dispatch",
+      "test_generic_broker_cannot_be_registered_as_recovery",
+      "test_recovery_has_distinct_request_role_and_requires_signed_approval",
+      "test_response_requires_request_owner_and_signed_separate_approval"
+    ],
+    "focused_tests": 163,
+    "log_sha256": "4e9154e901fa32950347c8024378e1a7565a8b8fd7a383e4998792aea98d63c7",
+    "source_revision": "d0db0181a26e97bbfc0130665d27f8c344a477b5"
+  },
   "protected_customer_access": false,
   "provider_calls": 0,
   "remaining": [
@@ -36,10 +52,11 @@
   "review_findings": [
     "Persist the customer API workflow across legacy re-registration.",
     "Apply the existing bounded native connection window to authorized customer paths.",
-    "Separate stored approval status from independently verified native effects."
+    "Separate stored approval status from independently verified native effects.",
+    "Serialize legacy dispatch admission and customer workflow enrollment in their shared durable store."
   ],
   "schema": "stage5-customer-control-qualification-v1",
-  "source_revision": "d0db0181a26e97bbfc0130665d27f8c344a477b5",
+  "source_revision": "592da81f1ce1dd0aebf73b773c2e1c4d9a334bb5",
   "verified": [
     "Stored requester survives re-open and a later role change cannot approve its own request.",
     "Signed approval and a different approver are both required for dispatch.",
@@ -48,6 +65,7 @@
     "Failure between broker approval and durable role recording withholds dispatch.",
     "Pinned incident and broker cannot be re-registered as legacy, including use of an already-open legacy API sharing the store.",
     "Only the authorized customer native POST receives the existing bounded response window.",
-    "The broker-approved but locally unrecorded state remains unknown after status-only reconciliation."
+    "The broker-approved but locally unrecorded state remains unknown after status-only reconciliation.",
+    "Customer enrollment cannot overlap a reserved legacy mutation in the same store, and unresolved legacy work blocks transition."
   ]
 }

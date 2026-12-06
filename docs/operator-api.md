@@ -261,3 +261,10 @@ response window. If approval commits at the broker before the operator store
 records it, customer dispatch stays blocked. Reconciliation reports the stored
 broker status and the unknown native outcome. Use the approved native recovery
 procedure in that case. The current interface provides no approval-record repair.
+
+Enrollment and legacy dispatch admission serialize in the shared operator
+store. A legacy operation reserves its in-flight status before broker dispatch.
+Customer enrollment is refused while relevant work is reserved or its outcome
+remains unknown. The supported transition first resolves the outstanding native
+work. Older lab services and separate operator stores require their own approved
+migration procedure.
