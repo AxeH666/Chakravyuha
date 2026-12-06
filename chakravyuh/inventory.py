@@ -197,13 +197,17 @@ class Inventory:
             seen.add(scope.identity)
         return not scopes or seen == grants
 
-    def describe(self, grants):
+    def describe(self, grants, *, include_bindings=True):
         if not self.permits(grants):
             raise ValueError("invalid inventory grant")
         deadline = time.monotonic() + READ_SECONDS
+        systems = [self._systems[identity].describe(deadline) for identity in sorted(grants)]
+        if not include_bindings:
+            for system in systems:
+                system['binding_sha256'] = None
         return {
             "schema": "system-inventory-v1",
-            "systems": [self._systems[identity].describe(deadline) for identity in sorted(grants)],
+            "systems": systems,
         }
 
     def relationship_view(self, grants, identity, start=None, *, visible=None):

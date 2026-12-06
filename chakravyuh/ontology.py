@@ -1,7 +1,7 @@
 """Read projections from already verified, single-system source material."""
 
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 import time
 
 from chakravyuh.agent_authority import AUDIENCE
@@ -29,7 +29,7 @@ class Fact:
     predicate: str
     object: str
     provenance: str
-    evidence: str
+    evidence: str | None
     observed_ns: int | None = None
     valid_from_ns: int | None = None
     valid_until_ns: int | None = None
@@ -87,8 +87,10 @@ class Snapshot:
         if start is not None and (start not in allowed or start not in self.nodes):
             raise LookupError("object unavailable")
         facts = (fact for fact in self.facts if fact.subject in allowed and fact.object in allowed)
+        if visible is not None:
+            facts = {replace(fact, evidence=None) for fact in facts}
         facts = sorted(facts, key=lambda fact: (
-            fact.subject, fact.predicate, fact.object, fact.provenance, fact.evidence,
+            fact.subject, fact.predicate, fact.object, fact.provenance, fact.evidence or "",
             fact.observed_ns or 0, fact.valid_from_ns or 0, fact.valid_until_ns or 0,
             fact.operation or ""))
         if start is None:
@@ -130,17 +132,21 @@ class Snapshot:
             selected.append(fact)
         if time.monotonic() >= deadline:
             raise TimeoutError("relationship query deadline")
+        include_evidence = visible is None
+        nodes = [self.nodes[ref] for ref in sorted(references)]
+        if not include_evidence:
+            nodes = [{"id": node["id"], "kind": node["kind"]} for node in nodes]
         return {
             "schema": "system-relationships-v1",
             "owner_id": self.identity[0],
             "system_id": self.identity[1],
             "observation": self.observation,
-            "source_sha256": self.source if visible is None else None,
-            "nodes": [self.nodes[ref] for ref in sorted(references)],
+            "source_sha256": self.source if include_evidence else None,
+            "nodes": nodes,
             "relationships": [fact.export() for fact in selected],
             "truncated": truncated,
             "depth_limit": 3,
-            "unsupported_relationships": self.unsupported if visible is None else None,
+            "unsupported_relationships": self.unsupported if include_evidence else None,
             "current_authority": "unknown",
         }
 

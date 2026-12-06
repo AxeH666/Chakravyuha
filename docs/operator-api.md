@@ -130,11 +130,11 @@ A relationship-only account can use `RelationshipScope` to select opaque object
 IDs separately for every granted system. An empty selection exposes the system
 node. The read model excludes facts with hidden endpoints before traversal and
 result limits, and it omits the top-level source digest and unsupported-edge
-count for this view. Visible facts retain their evidence references. The
-endpoint returns the same unavailable response for a hidden
-or absent start object. Relationship-only accounts cannot also hold incident
-grants because the legacy reports use their own disclosure scope. Existing
-system-grant accounts keep their original relationship views.
+count for this view. The profile also withholds source-wide binding and fact
+digests, native instance fingerprints, feed health, and legacy incident exports.
+It consolidates facts that differ only in withheld evidence references. The
+endpoint returns the same unavailable response for a hidden or absent start
+object. Existing system-grant accounts keep their original relationship views.
 
 The local operator process can supply `registered_agent` with the path to the
 task configuration, the owner public key, deployment ID and a separately

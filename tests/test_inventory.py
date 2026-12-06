@@ -30,11 +30,13 @@ class InventoryTests(unittest.TestCase):
     def setUp(self):
         self.root = Path(self.enterContext(tempfile.TemporaryDirectory(dir=runtime.ROOT / ".local")))
         self.system_id = '1' * 32
+        self.owner_keys = {}
         self.a, self.source_a, self.enrollment = self.enroll("a")
         self.b, self.source_b, _ = self.enroll("b")
 
     def enroll(self, label):
         key = Ed25519PrivateKey.generate()
+        self.owner_keys[label] = key
         directory = self.root / label
         directory.mkdir(mode=0o700)
         control = registry.Registry(directory / "registry.sqlite", key.public_key())
@@ -110,7 +112,7 @@ class InventoryTests(unittest.TestCase):
 
     def test_tls_inventory_grant_does_not_need_incident_or_fall_through(self):
         pki = browser_pki(self.root)
-        first, second, restricted = "a" * 64, "b" * 64, "c" * 64
+        first, second, restricted, selected = tuple(char * 64 for char in 'abcd')
         own_grant = frozenset({self.source_a.identity})
         accounts = [Account(token[0], hashlib.sha256(token.encode()).hexdigest(),
                             "viewer", frozenset(), time.time_ns() + 60_000_000_000,
@@ -120,6 +122,11 @@ class InventoryTests(unittest.TestCase):
         accounts.append(Account('scoped', hashlib.sha256(restricted.encode()).hexdigest(), 'viewer', frozenset(),
                                 time.time_ns() + 60_000_000_000, system_grants=own_grant,
                                 relationship_scopes=(scope,)))
+        workload_id = digest([*self.source_a.identity, 'workload', 'server'])
+        chosen = RelationshipScope(self.source_a.identity, frozenset({workload_id}))
+        accounts.append(Account('selected', hashlib.sha256(selected.encode()).hexdigest(), 'viewer', frozenset(),
+                                time.time_ns() + 60_000_000_000, system_grants=own_grant,
+                                relationship_scopes=(chosen,)))
         key = Ed25519PrivateKey.generate()
         feed = Feed(*self.source_a.identity, "0" * 32, key.public_key())
         feed_health = FeedHealth(self.root / "feeds.sqlite", [feed])
@@ -187,7 +194,22 @@ class InventoryTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(health["feeds"][0]["state"], "healthy")
         self.assertEqual(health["current_protection"], "unknown")
-        self.a.retire(self.system_id, 1)
+        self.assertEqual(read(feed_path, selected)[0], 403)
+        before = read(own, selected)
+        inventory_before = read('/api/inventory', selected)
+        self.assertIsNone(inventory_before[1]['systems'][0]['binding_sha256'])
+        self.assertEqual(len(before[1]['relationships']), 1)
+        self.assertIsNone(before[1]['relationships'][0]['evidence_sha256'])
+        self.assertTrue(all('instance' not in node for node in before[1]['nodes']))
+        hidden_binding = {'id': 'private-storage'}
+        hidden = {'id': 'private-storage', 'kind': 'storage', 'native_id': 'private-storage',
+                  'binding': hidden_binding, 'binding_sha256': digest(hidden_binding)}
+        revised = self.enrollment['value'] | {'revision': 2, 'components': self.enrollment['value']['components'] + [hidden]}
+        self.a.enroll(registry.signed(revised, self.owner_keys['a']))
+        self.assertEqual(read(own, selected), before)
+        self.assertEqual(read('/api/inventory', selected), inventory_before)
+        self.assertEqual(len(read(own, first)[1]['relationships']), 2)
+        self.a.retire(self.system_id, 2)
         self.assertEqual(read(own, first)[0], 503)
         self.assertEqual(read(feed_path, first)[0], 503)
 
@@ -238,6 +260,7 @@ class RelationshipTests(unittest.TestCase):
         end = snapshot.node('workload', 'end')
         directly_visible = snapshot.node('workload', 'peer')
         snapshot.relate(start, 'depends_on', directly_visible, snapshot.source)
+        snapshot.relate(start, 'depends_on', directly_visible, 'd' * 64)
         for index in range(100):
             hidden = snapshot.node('workload', str(index))
             snapshot.relate(start, 'depends_on', hidden, snapshot.source)

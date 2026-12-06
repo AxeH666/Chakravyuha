@@ -219,7 +219,8 @@ class OperatorAPI:
 
     def dispatch(self,account,method,path,body):
         if method == 'GET' and path == '/api/inventory':
-            return 200, self.inventory.describe(account.system_grants), 'application/json'
+            return 200, self.inventory.describe(account.system_grants,
+                                                include_bindings=not account.relationship_scopes), 'application/json'
         relationships = re.fullmatch(
             r'/api/inventory/([a-f0-9]{64})/([a-f0-9]{32})/relationships(?:\?start=([a-f0-9]{64}))?',
             path)
@@ -237,7 +238,7 @@ class OperatorAPI:
         feed_path = re.fullmatch(r'/api/inventory/([a-f0-9]{64})/([a-f0-9]{32})/feeds', path)
         if method == 'GET' and feed_path:
             identity = feed_path.groups()
-            if identity not in account.system_grants:
+            if account.relationship_scopes or identity not in account.system_grants:
                 raise APIError(403, 'inventory system denied')
             if self.feed_health is None:
                 raise APIError(503, 'feed health unavailable')
