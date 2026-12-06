@@ -1,0 +1,176 @@
+{
+  "explicit_unverified_paths_per_owner": [
+    "runtime agent-to-task attribution in this quiet fixture",
+    "task-to-tool invocation",
+    "tool-to-resource effect"
+  ],
+  "historical_android": {
+    "mode": "historical",
+    "protection": "unknown",
+    "verified_snapshot_sha256": "b3c7ee3f1f0451c1f405ea685ccd755c550b54ff5adbf1a4b3ba54e58806b750"
+  },
+  "native_sources": {
+    "owner-1-agent": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "intentionally_quiet_native_journal": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "source_evidence_retained": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "sha256": "82d1102e6b4455a28655a4057dbc2e3ea604423612c4fe7abbb275626081be7c"
+    },
+    "owner-1-software": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "sha256": "3cdcf8d79ff2d49bbb989aab950ea6f827660f072435eb81e58688ef065b3aec"
+    },
+    "owner-2-agent": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "intentionally_quiet_native_journal": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "source_evidence_retained": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "sha256": "ded5b1f673ebf5e044c810b2c92d9e7414da779c24730ae8d1d281085c0738f2"
+    },
+    "owner-2-software": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "sha256": "34fbd653900a9f7fc3996d6a1c5f2bdf903a5f7177e35b3619c988c37b9a8a23"
+    }
+  },
+  "owners": [
+    {
+      "counts": {
+        "agent": 1,
+        "feed": 2,
+        "resource": 1,
+        "site": 1,
+        "system": 2,
+        "task": 1,
+        "tool": 1,
+        "workload": 2
+      },
+      "paths": {
+        "agent_task": "OWNER_SIGNED_CONFIGURATION_ONLY",
+        "enrollment_binding": "NATIVE_SIGNED_ENROLLMENTS",
+        "observation_source": "SIGNED_RECEIPTS_JOINED_TO_VERIFIED_NATIVE_SOURCE",
+        "software_workload": "NATIVE_ENROLLMENT_AND_OBSERVATION",
+        "task_tool": "GAP_NO_INVOCATION_IN_QUIET_PROFILE",
+        "tool_resource": "GAP_NO_WIRE_EFFECT_IN_QUIET_PROFILE"
+      },
+      "source_refs": [
+        {
+          "heartbeat_sha256": "41867844508ce4ac23d76df7ae604248444947c7728c25b6c4a106f597d9e704",
+          "native_result_sha256": "3cdcf8d79ff2d49bbb989aab950ea6f827660f072435eb81e58688ef065b3aec",
+          "producer_evidence_sha256": "1604c39a2d0be894b38badfe332d5d7ab2639167580888e7dbb1e67fe9d01a3f",
+          "registration_sha256": "2ca907aef137f8a79d1322d3880fb774d4a0e68db185519ea92f82e9c6c98eab"
+        },
+        {
+          "heartbeat_sha256": "9f9a8bcfd79f9cd2ea3d3c2befd99e420c9dd8e6907a1b5020b3f7a8efe95752",
+          "native_result_sha256": "82d1102e6b4455a28655a4057dbc2e3ea604423612c4fe7abbb275626081be7c",
+          "producer_evidence_sha256": "6050a67d2a05eec2cbb267ed40002434b81bd1d1794c81c475ac5da10db55369",
+          "registration_sha256": "4cbdbe686ef8f2973073e161687435bc22bfe4ed5583d639e29c69804138725c"
+        }
+      ]
+    },
+    {
+      "counts": {
+        "agent": 1,
+        "feed": 2,
+        "resource": 1,
+        "site": 1,
+        "system": 2,
+        "task": 1,
+        "tool": 1,
+        "workload": 2
+      },
+      "paths": {
+        "agent_task": "OWNER_SIGNED_CONFIGURATION_ONLY",
+        "enrollment_binding": "NATIVE_SIGNED_ENROLLMENTS",
+        "observation_source": "SIGNED_RECEIPTS_JOINED_TO_VERIFIED_NATIVE_SOURCE",
+        "software_workload": "NATIVE_ENROLLMENT_AND_OBSERVATION",
+        "task_tool": "GAP_NO_INVOCATION_IN_QUIET_PROFILE",
+        "tool_resource": "GAP_NO_WIRE_EFFECT_IN_QUIET_PROFILE"
+      },
+      "source_refs": [
+        {
+          "heartbeat_sha256": "f055c37a3bf797ac1cc9f95acf93b5935a4395d5f39c46535f3d09696d475652",
+          "native_result_sha256": "34fbd653900a9f7fc3996d6a1c5f2bdf903a5f7177e35b3619c988c37b9a8a23",
+          "producer_evidence_sha256": "02822cc3cfa6c770399d15d628679deac80faae0e23bddc6c84fd7f4f46aaf39",
+          "registration_sha256": "54881f9e2eaddce1adbd37f00ba8bbbabc675284b9cfe0154b41cc665bf79398"
+        },
+        {
+          "heartbeat_sha256": "4d988c2269c12bc28bbf4dad9c17a50a44e65f7f9bcfd87396ef59bdb0b7683b",
+          "native_result_sha256": "ded5b1f673ebf5e044c810b2c92d9e7414da779c24730ae8d1d281085c0738f2",
+          "producer_evidence_sha256": "50956fcf3885de87a57fa85dd08e50660f48e838d4d7f029e4a6148d3dddecbd",
+          "registration_sha256": "bf2a886e44f5c6657acc9f3b76fc61ef381d5bd14d91e61e1417174c2525d93e"
+        }
+      ]
+    }
+  ],
+  "qualified_objects": 22,
+  "raw_index_sha256": "eebdc8974ce4f4bb0dc601da525930acc056c6677926f8dc8411d36fd6bff2e7",
+  "reviewed_paths": 12,
+  "scope": "Q-01 prepared Docker Desktop, native observations captured before owned cleanup, separately qualified loopback TLS on the captured inventory, no current liveness or action implied",
+  "small_roster_https_ms": {
+    "max": 6.462426,
+    "median": 3.5887409999999997,
+    "samples": 14
+  },
+  "source_dirty": false,
+  "source_revision": "072e730a8ec891febbb8ccbbef4b7e347d8e2aa6",
+  "status": "PASS_WITH_RECORDED_PATH_GAPS"
+}
