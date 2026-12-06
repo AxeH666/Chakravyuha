@@ -186,3 +186,20 @@ execute a response. [Repeat the isolated one-feed scope](../tools/qualify_docker
 At four feeds and one heartbeat every five seconds per feed, an empty 8,192-entry
 journal reaches its cap in about 2 hours 51 minutes before conflicts are counted.
 Plan a reviewed retention and recovery procedure before long-running operation.
+
+The local `AgentFeedCollector` samples the enrolled Docker authorizer and
+requires a fresh signed readback that the exact workload is running. It also
+verifies the pinned task configuration and the independently configured native
+journal key. Read access belongs on the task configuration file and journal
+only. Keep the issuer's private keys and write mounts out of the collector.
+Each source receipt retains the signed native checkpoint and the workload
+observation and configuration digests in the separate collector journal. The
+agent's authorization and sessions do not depend on any collector result.
+
+The collector verifies up to 64 advancing signed journal records per sample,
+starting at genesis or an independently verified locally pinned anchor. Lost
+continuity, unreadable source evidence or excess backlog prevents a healthy
+result. Use independently held current pins when restoring a collector. Healthy
+source readback attests the enrolled process and readable signed sources.
+Native business/session availability and measured authorization performance
+require their own evidence.

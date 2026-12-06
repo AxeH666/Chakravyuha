@@ -52,9 +52,10 @@ class DockerFeedCollector:
                 if (value['component_id'] == self._component and value['identity'] == 'matched'
                         and value['state'] != 'unknown' and value['recorded_ns'] >= started
                         and 0 <= ended - started <= LAG_NS and source_sequence > self._source_sequence):
-                    evidence = digest(envelope)
-                    self._source_sequence = source_sequence
-                    state = 'ready'
+                    evidence = self._evidence(envelope, value, started)
+                    if evidence is not None:
+                        self._source_sequence = source_sequence
+                        state = 'ready'
         except (OSError, HTTPException, ValueError, RecursionError):
             pass
         owner, system, source = self._feed.identity
@@ -63,6 +64,9 @@ class DockerFeedCollector:
             'source_id': source, 'epoch': epoch, 'sequence': sequence, 'observed_ns': started,
             'state': state, 'binding_sha256': self._binding, 'evidence_sha256': evidence,
         }, self._signer, domain=DOMAIN)
+
+    def _evidence(self, envelope, value, started):
+        return digest(envelope)
 
     def run(self, journal, epoch, stop):
         """Run one writer per source and expose missed cadence slots as gaps."""

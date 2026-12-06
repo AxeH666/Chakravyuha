@@ -1,0 +1,275 @@
+{
+  "schema": "stage4-agent-and-software-monitoring-evidence-v1",
+  "date_utc": "2026-12-06",
+  "environment": "Prepared WSL2 and Docker Desktop 29.9.3 with isolated internal networks and cached pinned image",
+  "native_scope": "Software workload and quiet native TaskAuthority process and journal. The agent fixtures had no registry sessions or business traffic.",
+  "single_source_attempts": {
+    "agent-feed-smoke": {
+      "summary_sha256": "386bc76d9dbd8fcb8af04664ddd01328f9092d222340f4752460ab3e38705721",
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "intentionally_quiet_native_journal": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "lag_ms": {
+        "max": 126.392406,
+        "p50": 88.032562,
+        "p95": 126.392406
+      },
+      "profile": "quiet-native-agent",
+      "requested_steady": 3,
+      "source_dirty": false,
+      "source_revision": "eba491237d25e585659fa48a656bdb16cd37334d",
+      "status": "PASS"
+    },
+    "agent-feed-steady": {
+      "summary_sha256": "e437e47013f7bf39a2ce63123c45454b6b04cd79d42de76cb2edeeb25a3ecf49",
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "intentionally_quiet_native_journal": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "lag_ms": {
+        "max": 151.777173,
+        "p50": 107.89279049999999,
+        "p95": 140.266946
+      },
+      "profile": "quiet-native-agent",
+      "requested_steady": 60,
+      "source_dirty": false,
+      "source_revision": "eba491237d25e585659fa48a656bdb16cd37334d",
+      "status": "PASS"
+    },
+    "agent-feed-receipts-smoke": {
+      "summary_sha256": "1fd08617b003b0ecd44d18f63865c747c12fe0401ced633f695b46ab251dd803",
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "intentionally_quiet_native_journal": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "source_evidence_retained": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "lag_ms": {
+        "max": 85.900643,
+        "p50": 85.900643,
+        "p95": 85.900643
+      },
+      "owner_sha256": "01e5b744960f14c8901addfe2cfe5baf30db462b6a3269aacb805c1ff5b7c392",
+      "profile": "quiet-native-agent",
+      "requested_steady": 1,
+      "scheduled_ns": null,
+      "source_dirty": false,
+      "source_revision": "f02a0eb5707a5d817cc9169db48350bfe0eb3b3c",
+      "status": "PASS"
+    }
+  },
+  "synchronized_window": {
+    "raw_summary_sha256": "76fe80cc762c2eb06301bac8937c12c70db8eeb1793cc50226409019bff2c5fc",
+    "raw_revalidation_sha256": "ac1a27d835135db829aee121e08991cc607638868a14d3d7eb1139d0f0cd6142",
+    "scheduled_start_ns": 1796536453592141258,
+    "scheduled_cadence_seconds": 5,
+    "scope": "synchronized steady samples and role controls",
+    "status": "PASS",
+    "two_distinct_owner_pairs": true,
+    "requested_steady": 240,
+    "verified_steady": 240,
+    "sources": {
+      "owner-1-agent": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "helper_read_only": true,
+          "intentionally_quiet_native_journal": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "role_denial": true,
+          "source_evidence_retained": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 198.359834,
+          "p50": 157.579323,
+          "p95": 187.917736
+        },
+        "profile": "quiet-native-agent",
+        "requested_steady": 60,
+        "scheduled_ns": 1796536453592141258,
+        "source_dirty": false,
+        "source_revision": "f02a0eb5707a5d817cc9169db48350bfe0eb3b3c",
+        "status": "PASS",
+        "verified_steady": 60,
+        "maximum_measured_schedule_lag_ms": 0.4938259953632951,
+        "reverified": {
+          "heartbeats": 62,
+          "source_receipts": 61,
+          "steady": 60
+        }
+      },
+      "owner-1-software": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "helper_read_only": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "role_denial": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 187.261791,
+          "p50": 143.3729935,
+          "p95": 177.712087
+        },
+        "profile": "software-workload",
+        "requested_steady": 60,
+        "scheduled_ns": 1796536453592141258,
+        "source_dirty": false,
+        "source_revision": "f02a0eb5707a5d817cc9169db48350bfe0eb3b3c",
+        "status": "PASS",
+        "verified_steady": 60,
+        "maximum_measured_schedule_lag_ms": 0.637079996522516,
+        "reverified": {
+          "heartbeats": 62,
+          "source_receipts": 61,
+          "steady": 60
+        }
+      },
+      "owner-2-agent": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "helper_read_only": true,
+          "intentionally_quiet_native_journal": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "role_denial": true,
+          "source_evidence_retained": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 200.158704,
+          "p50": 156.9963575,
+          "p95": 191.319811
+        },
+        "profile": "quiet-native-agent",
+        "requested_steady": 60,
+        "scheduled_ns": 1796536453592141258,
+        "source_dirty": false,
+        "source_revision": "f02a0eb5707a5d817cc9169db48350bfe0eb3b3c",
+        "status": "PASS",
+        "verified_steady": 60,
+        "maximum_measured_schedule_lag_ms": 0.5160110013093799,
+        "reverified": {
+          "heartbeats": 62,
+          "source_receipts": 61,
+          "steady": 60
+        }
+      },
+      "owner-2-software": {
+        "checks": {
+          "all_opportunities_retained": true,
+          "helper_read_only": true,
+          "native_journal_verified": true,
+          "observer_no_authority_mounts": true,
+          "observer_recovery": true,
+          "one_native_observation_per_ready_sample": true,
+          "role_denial": true,
+          "steady_verified": true
+        },
+        "cleanup": {
+          "containers": 0,
+          "errors": [],
+          "networks": 0
+        },
+        "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+        "lag_ms": {
+          "max": 190.019167,
+          "p50": 144.772487,
+          "p95": 176.00264
+        },
+        "profile": "software-workload",
+        "requested_steady": 60,
+        "scheduled_ns": 1796536453592141258,
+        "source_dirty": false,
+        "source_revision": "f02a0eb5707a5d817cc9169db48350bfe0eb3b3c",
+        "status": "PASS",
+        "verified_steady": 60,
+        "maximum_measured_schedule_lag_ms": 0.6740119715686888,
+        "reverified": {
+          "heartbeats": 62,
+          "source_receipts": 61,
+          "steady": 60
+        }
+      }
+    }
+  },
+  "q03": "OPEN",
+  "q03_remaining": [
+    "Measure active native agent traffic and ensure monitor reads leave legitimate workflows intact.",
+    "Independently verify duplicate, reordered, same-sequence conflict, restart, 30-second network loss/recovery, clock discontinuity and saturation on the declared live feeds.",
+    "Complete long-running retention, independent source checkpoints and custody qualification for the supported deployment."
+  ],
+  "other_gates": {
+    "Q-01": "OPEN",
+    "Q-02": "OPEN",
+    "standard_linux": "NOT TESTED",
+    "independent_custody": "NOT TESTED",
+    "product": "INCOMPLETE"
+  }
+}
