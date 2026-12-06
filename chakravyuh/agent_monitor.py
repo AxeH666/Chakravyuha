@@ -10,10 +10,17 @@ from chakravyuh.agent_authority_runtime import DOMAIN as NATIVE_DOMAIN
 from chakravyuh.agent_inventory import read_task_configuration
 from chakravyuh.decision_log import (
     APPLICATION_ID, MAX_DATABASE_BYTES, MAX_ENTRY_BYTES, MAX_LOG_BYTES,
-    STATE_DOMAIN, ZERO, RouterFailure, _decode, _private,
+    STATE_DOMAIN, ZERO, DecisionLog, RouterFailure, _decode, _private,
 )
 from chakravyuh.evidence import authentic, digest
 from chakravyuh.feed_collector import DockerFeedCollector, LAG_NS
+
+
+MAX_ADVANCE = 64
+
+
+class AgentSourceEvidence(DecisionLog):
+    domain = b'CHAKRAVYUH-AGENT-FEED-SOURCES-v1\0'
 
 
 def _checkpoint(path, public, deployment, known):
@@ -40,35 +47,43 @@ def _checkpoint(path, public, deployment, known):
                 or type(tip['bytes']) is not int or not 0 <= tip['bytes'] <= MAX_LOG_BYTES
                 or not registry.identifier(tip['tail'], 64)):
             raise ValueError('agent journal checkpoint binding')
-        head = db.execute('SELECT sequence, CASE WHEN length(envelope)<=? THEN envelope END '
-                          'FROM journal ORDER BY sequence DESC LIMIT 1', (MAX_ENTRY_BYTES,)).fetchone()
-        if head is None:
-            if (tip['sequence'], tip['bytes'], tip['tail']) != (0, 0, ZERO):
-                raise ValueError('agent journal missing head')
-        else:
-            sequence, raw = head
-            if (sequence != tip['sequence'] or not raw or len(raw) > tip['bytes']
-                    or sha256(raw).hexdigest() != tip['tail']):
-                raise ValueError('agent journal head differs')
-            value = authentic(_decode(raw), public, domain=NATIVE_DOMAIN)
-            if (set(value) != {'sequence', 'previous', 'decision'} or type(value['sequence']) is not int
-                    or value['sequence'] != sequence or not registry.identifier(value['previous'], 64)
-                    or not isinstance(value['decision'], dict)
-                    or value['decision'].get('deployment') != deployment):
-                raise ValueError('agent journal deployment differs')
-        sequence, reference = known
-        if sequence:
+        admitted, reference = known
+        advance = tip['sequence'] - admitted
+        if not 0 <= advance <= MAX_ADVANCE:
+            raise ValueError('agent journal continuity window')
+        if admitted:
             prefix = db.execute('SELECT CASE WHEN length(envelope)<=? THEN envelope END FROM journal '
-                                'WHERE sequence=?', (MAX_ENTRY_BYTES, sequence)).fetchone()
+                                'WHERE sequence=?', (MAX_ENTRY_BYTES, admitted)).fetchone()
             if not prefix or not prefix[0] or sha256(prefix[0]).hexdigest() != reference:
                 raise ValueError('agent journal lost admitted history')
-        return digest(envelope), (tip['sequence'], tip['tail'])
+        rows = db.execute('SELECT sequence, CASE WHEN length(envelope)<=? THEN envelope END FROM journal '
+                          'WHERE sequence>? ORDER BY sequence LIMIT ?',
+                          (MAX_ENTRY_BYTES, admitted, advance + 1)).fetchall()
+        if len(rows) != advance:
+            raise ValueError('agent journal history length differs')
+        size = 0
+        for expected, (sequence, raw) in enumerate(rows, start=admitted + 1):
+            if not raw or sequence != expected:
+                raise ValueError('agent journal history gap')
+            value = authentic(_decode(raw), public, domain=NATIVE_DOMAIN)
+            if (set(value) != {'sequence', 'previous', 'decision'} or type(value['sequence']) is not int
+                    or value['sequence'] != sequence or value['previous'] != reference
+                    or not isinstance(value['decision'], dict)
+                    or value['decision'].get('deployment') != deployment):
+                raise ValueError('agent journal history binding')
+            reference = sha256(raw).hexdigest()
+            size += len(raw)
+        if (reference != tip['tail'] or size > tip['bytes']
+                or (admitted == 0 and size != tip['bytes'])):
+            raise ValueError('agent journal tip differs')
+        return envelope, (tip['sequence'], tip['tail'])
 
 
 class AgentFeedCollector(DockerFeedCollector):
     """Attests liveness of the enrolled issuer and readability of its sources."""
 
-    def __init__(self, *, task_configuration, task_pin, journal_path, journal_public, **options):
+    def __init__(self, *, task_configuration, task_pin, journal_path, journal_public, source_evidence_path,
+                 journal_anchor=(0, ZERO), **options):
         super().__init__(**options)
         owner = options['owner_public']
         component = next(row for row in self._registration['value']['components']
@@ -83,11 +98,19 @@ class AgentFeedCollector(DockerFeedCollector):
                 or self._feed.system_id != deployment
                 or not registry.identifier(task_pin, 64) or len(source_keys) != 4):
             raise ValueError('agent monitor requires distinct enrolled issuer sources')
+        sequence, reference = journal_anchor
+        if (type(sequence) is not int or not 0 <= sequence < 2**63 or not registry.identifier(reference, 64)
+                or (sequence == 0) != (reference == ZERO)):
+            raise ValueError('invalid independently verified agent journal anchor')
         self._source_keys = frozenset(value.hex() for value in source_keys)
         self._binding, self._owner, self._deployment = task_pin, owner, deployment
         self._task_configuration = Path(task_configuration).absolute()
         self._journal_path, self._journal_public = Path(journal_path).absolute(), journal_public
-        self._known = (0, ZERO)
+        evidence_path = Path(source_evidence_path).absolute()
+        if evidence_path.suffix != '.sqlite' or evidence_path.resolve() == self._journal_path.resolve():
+            raise ValueError('agent source evidence requires a separate local journal')
+        self._known = sequence, reference
+        self.source_evidence = AgentSourceEvidence(evidence_path, self._signer)
 
     def _evidence(self, envelope, value, started):
         if value['state'] != 'running':
@@ -98,10 +121,14 @@ class AgentFeedCollector(DockerFeedCollector):
             if self._source_keys.intersection(configuration['agents'].values()):
                 return None
             tip, known = _checkpoint(self._journal_path, self._journal_public, self._deployment, self._known)
+            evidence = {'issuer_observation': digest(envelope), 'task_configuration': self._binding,
+                        'native_checkpoint': tip}
+            if not 0 <= self._clock() - started <= LAG_NS:
+                return None
+            self.source_evidence.append(evidence)
         except (OSError, ValueError, RouterFailure, sqlite3.Error):
             return None
         if not 0 <= self._clock() - started <= LAG_NS:
             return None
         self._known = known
-        return digest({'issuer_observation': digest(envelope), 'task_configuration': self._binding,
-                       'native_checkpoint': tip})
+        return digest(evidence)

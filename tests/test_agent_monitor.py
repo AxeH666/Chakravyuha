@@ -1,8 +1,9 @@
 """Signed source and continuity checks for the passive agent feed."""
 
 from hashlib import sha256
-from pathlib import Path
+import json
 import shutil
+import sqlite3
 import ssl
 from unittest import TestCase
 from unittest.mock import patch
@@ -10,9 +11,10 @@ from unittest.mock import patch
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh.adapters import docker, registry
-from chakravyuh.agent_authority_runtime import AgentJournal
+from chakravyuh.agent_authority_runtime import AgentJournal, DOMAIN as NATIVE_DOMAIN
 from chakravyuh.agent_monitor import AgentFeedCollector
-from chakravyuh.evidence import canonical, digest
+from chakravyuh.decision_log import STATE_DOMAIN, ZERO, RouterFailure
+from chakravyuh.evidence import canonical, digest, signed
 from chakravyuh.feed_health import Feed, FeedHealth
 from tests.test_agent_report import Fixture
 from tests.test_docker_adapter import FakeEngine
@@ -49,7 +51,7 @@ class AgentMonitorTests(Fixture, TestCase):
             observation_public=self.observer_key.public_key(), component='authorizer', feed=self.feed,
             signer=self.signer, host='adapter-host', port=8443, context=context, task_configuration=self.path,
             task_pin=digest(self.registration), journal_path=self.native.path,
-            journal_public=self.keys['native'].public_key())
+            journal_public=self.keys['native'].public_key(), source_evidence_path=self.directory / 'source.sqlite')
         self.monitor = AgentFeedCollector(**self.options)
         self.request = self.enterContext(patch.object(docker, 'request', side_effect=self.reply))
 
@@ -68,6 +70,10 @@ class AgentMonitorTests(Fixture, TestCase):
         active = self.sample(2)
         self.assertEqual((quiet['state'], active['state']), ('ready', 'ready'))
         self.assertNotEqual(quiet['evidence_sha256'], active['evidence_sha256'])
+        evidence = self.monitor.source_evidence.entries()
+        self.assertEqual([digest(row['value']['decision']) for row in evidence],
+                         [quiet['evidence_sha256'], active['evidence_sha256']])
+        self.assertNotIn(self.a['session'], json.dumps(evidence))
         view = self.ledger.describe(self.feed.identity[:2], self.options['task_pin'])
         self.assertEqual(view['feeds'][0]['state'], 'healthy')
         self.assertEqual(view['current_protection'], 'unknown')
@@ -90,6 +96,8 @@ class AgentMonitorTests(Fixture, TestCase):
     def test_signer_separation_and_same_process_rollback(self):
         with self.assertRaises(ValueError):
             AgentFeedCollector(**(self.options | {'journal_public': self.signer.public_key()}))
+        with self.assertRaises(ValueError):
+            AgentFeedCollector(**(self.options | {'source_evidence_path': self.native.path}))
         earlier = self.directory / 'empty.sqlite'
         shutil.copyfile(self.native.path, earlier)
         self.native.append(self.events[0])
@@ -97,9 +105,27 @@ class AgentMonitorTests(Fixture, TestCase):
         shutil.copyfile(earlier, self.native.path)
         self.assertEqual(self.sample(2)['state'], 'unavailable')
 
+    def test_failure_to_preserve_source_evidence_leaves_health_unknown(self):
+        with patch.object(self.monitor.source_evidence, 'append', side_effect=RouterFailure):
+            self.assertEqual(self.sample(1)['state'], 'unavailable')
+        self.assertEqual(self.sample(2)['state'], 'ready')
+
     def test_foreign_signed_journal_record_cannot_establish_liveness(self):
         self.native.append(self.events[0] | {'deployment': 'c' * 32})
         self.assertEqual(self.sample(1)['state'], 'unavailable')
         wrong = Ed25519PrivateKey.generate()
         monitor = AgentFeedCollector(**(self.options | {'journal_public': wrong.public_key()}))
         self.assertEqual(self.sample(2, monitor)['state'], 'unavailable')
+
+    def test_signed_advance_requires_chain_continuity(self):
+        self.native.append(self.events[0])
+        self.assertEqual(self.sample(1)['state'], 'ready')
+        self.native.append(self.events[1])
+        with sqlite3.connect(self.native.path) as db:
+            row = self.native.entries()[-1]
+            fork = signed(row['value'] | {'previous': ZERO}, self.keys['native'], domain=NATIVE_DOMAIN)
+            tip = json.loads(db.execute('SELECT envelope FROM tip WHERE id=1').fetchone()[0])
+            tip = signed(tip['value'] | {'tail': digest(fork)}, self.keys['native'], domain=STATE_DOMAIN)
+            db.execute('UPDATE journal SET envelope=? WHERE sequence=2', (canonical(fork),))
+            db.execute('UPDATE tip SET envelope=? WHERE id=1', (canonical(tip),))
+        self.assertEqual(self.sample(2)['state'], 'unavailable')
