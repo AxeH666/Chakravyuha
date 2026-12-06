@@ -1,0 +1,199 @@
+{
+  "schema": "stage4-active-agent-continuity-v1",
+  "date_utc": "2026-12-06",
+  "profile": "isolated protected API with native sessions and synthetic permitted reads",
+  "clock_preflight": {
+    "sha256": "aaa681653f6a854370d1434fb878241974b0701cce02638ea4a0707291b03bb4",
+    "samples": 2988,
+    "elapsed_seconds": 300.055484555
+  },
+  "attempts": [
+    {
+      "attempt": "native-agent-continuity-01",
+      "outcome": {
+        "cleanup": {
+          "errors": [],
+          "remaining": {
+            "observer": {
+              "containers": [],
+              "networks": []
+            }
+          }
+        },
+        "clock_preflight_sha256": "f3e02d1c143ea712f2899037ddc8486a7a866e7a7cb0ef38d64574a2eaa580ab",
+        "image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
+        "remote_inference_calls": 0,
+        "source": "b3a1281fcf186250683ebf91259c866e0aa92858",
+        "status": "INCOMPLETE"
+      },
+      "artifact_sha256": {
+        "result.json": "4fccb8346ffe021ffa49cb3ff25e44d40e65a3853b521bada7e01005214d295b",
+        "runner_log": "abbce55bd05faa7d325853280c6ae6f084c7c1820b3dae4446fef38ccd22cd89"
+      }
+    },
+    {
+      "attempt": "native-agent-continuity-02",
+      "outcome": {
+        "cleanup": {
+          "errors": [],
+          "remaining": {
+            "native": {
+              "containers": [],
+              "networks": []
+            },
+            "observer": {
+              "containers": [],
+              "networks": []
+            }
+          }
+        },
+        "clock_preflight_sha256": "f3e02d1c143ea712f2899037ddc8486a7a866e7a7cb0ef38d64574a2eaa580ab",
+        "error_type": "TimeoutError",
+        "image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
+        "remote_inference_calls": 0,
+        "source": "bb2af97671bc225957b1c6d6e8b4ef30c9116627",
+        "status": "INCOMPLETE"
+      },
+      "artifact_sha256": {
+        "result.json": "8c831dd9e18ec906c7f40b5eca39bc9840618e1fcc11e1f507391b703a52bf8f",
+        "observations.json": "7bccc48758174a19ecd3814bf3cf285d98e5b0f0a00c5f2595d91927830b6498",
+        "native-agent-decisions.json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "image-source-check.json": "4b1310c40c394a09ee3ecd3519ab7e204875d67856ef3a76531a3f9fc17c783b",
+        "runner_log": "e43567836fc1ae355db687e205a48c007b3b93be4e66f940944ffabe313820f8"
+      }
+    },
+    {
+      "attempt": "native-agent-continuity-03",
+      "outcome": {
+        "attempted_phases": [
+          "before",
+          "during",
+          "after"
+        ],
+        "cleanup": {
+          "errors": [],
+          "remaining": {
+            "native": {
+              "containers": [],
+              "networks": []
+            },
+            "observer": {
+              "containers": [],
+              "networks": []
+            }
+          }
+        },
+        "clock_preflight_sha256": "aaa681653f6a854370d1434fb878241974b0701cce02638ea4a0707291b03bb4",
+        "disconnected_ns": 30184837862,
+        "image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
+        "phases": {
+          "after": {
+            "evidence_sha256": "9c0e4949352e866f413a6b89999af53924a669c085192f83e110b38d52e06465",
+            "monitor_state": "healthy",
+            "native_status": 200,
+            "wire_sha256": "a56246e257b16294b2426eafa490a730bba46a7e697e0c89152701f1aa66bbd5"
+          },
+          "before": {
+            "evidence_sha256": "3178c1216d2cca7a66417cab0947c1db8d1d28d1804e042b5f799721f796cf10",
+            "monitor_state": "healthy",
+            "native_status": 200,
+            "wire_sha256": "328b9305135cff4c0331df474fdf1ab73c8338d56729b73edf45e7365f9187b1"
+          },
+          "during": {
+            "evidence_sha256": null,
+            "monitor_state": "unknown",
+            "native_status": 200,
+            "wire_sha256": "eb4cb5dfdad4b38b76c4cc384a8d2de268e52f8e3c88b9c6146e7b827a535af8"
+          }
+        },
+        "planned_phases": [
+          "before",
+          "during",
+          "after"
+        ],
+        "recovery_ns": 270622355,
+        "remote_inference_calls": 0,
+        "signed_native_records": 9,
+        "source": "25986089808d6ceeb6b2f8ccc7421c1109c5e8df",
+        "status": "PASS"
+      },
+      "artifact_sha256": {
+        "result.json": "7bad3715c9a247d9a2e1449f46b3bb1aa2aa795991be15643eebf1cdf1122bc2",
+        "observations.json": "a27a55c97699b20e11022a344a412e5742d4462104842e9427a11785811d28fb",
+        "native-agent-decisions.json": "86e133b0a3c4554ba407ddea69acc4156e6e619fce7f7e72dfea64a9a6bc1d7f",
+        "image-source-check.json": "4b1310c40c394a09ee3ecd3519ab7e204875d67856ef3a76531a3f9fc17c783b",
+        "runner_log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    },
+    {
+      "attempt": "native-agent-continuity-04",
+      "outcome": {
+        "attempted_phases": [
+          "before",
+          "during",
+          "after"
+        ],
+        "cleanup": {
+          "errors": [],
+          "remaining": {
+            "native": {
+              "containers": [],
+              "networks": []
+            },
+            "observer": {
+              "containers": [],
+              "networks": []
+            }
+          }
+        },
+        "clock_preflight_sha256": "aaa681653f6a854370d1434fb878241974b0701cce02638ea4a0707291b03bb4",
+        "disconnected_ns": 30238949573,
+        "image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
+        "phases": {
+          "after": {
+            "evidence_sha256": "559e346bda972e5027daebd9338856be66a09a75f4c2df662e851bb10adf7743",
+            "monitor_state": "healthy",
+            "native_status": 200,
+            "wire_sha256": "5363fe3b5dfefce7e978b9ab8aaf0a0f222b9980e50c2c7e42f37477e5772273"
+          },
+          "before": {
+            "evidence_sha256": "34739e8c6b08ad79aa115c3b123bb3ee639be89be0815ba566d06f01208d9436",
+            "monitor_state": "healthy",
+            "native_status": 200,
+            "wire_sha256": "5810013d4b5686d590ce63baab9b0cb0d9d217796d9081edb6e437606a5e4e12"
+          },
+          "during": {
+            "evidence_sha256": null,
+            "monitor_state": "unknown",
+            "native_status": 200,
+            "wire_sha256": "01c221cc6b5895d13767dd8f6d50684d097990e539f47b1eb3dee1f96378e800"
+          }
+        },
+        "planned_phases": [
+          "before",
+          "during",
+          "after"
+        ],
+        "recovery_ns": 218535917,
+        "remote_inference_calls": 0,
+        "signed_native_records": 9,
+        "source": "25986089808d6ceeb6b2f8ccc7421c1109c5e8df",
+        "status": "PASS"
+      },
+      "artifact_sha256": {
+        "result.json": "17441112e705909855fec9aca68812b0570797c744e88c8c01e92ece5767ea96",
+        "observations.json": "5a84cbef1b18b53c524d82b243fccd1bb81fbe1dcdc7692bd8a9a8fe9a0e294a",
+        "native-agent-decisions.json": "36a245cafdf1d6da48c8fad6313248918ee5b5d09b968eb5402836abcaac32f2",
+        "image-source-check.json": "4b1310c40c394a09ee3ecd3519ab7e204875d67856ef3a76531a3f9fc17c783b",
+        "runner_log": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      }
+    }
+  ],
+  "distinct_verified_owners": 2,
+  "paid_provider_calls": 0,
+  "scope": "Native agent workflow continuity through loss and restoration of a separate monitored network.",
+  "limits": [
+    "The controls exercised ordinary authorized reads of one synthetic resource per owner.",
+    "DRONA and inference were absent throughout. No native authorization performance or production deployment claim."
+  ]
+}
