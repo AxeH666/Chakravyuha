@@ -174,7 +174,7 @@ def launch(output):
     suffix = 'stage4-projection-' + instance[:12]
     image = fixture.IMAGE
     code = []
-    for name in ('chakravyuh', 'tools'):
+    for name in ('chakravyuh', 'runtime', 'tools'):
         code.extend(('--mount', f'type=bind,src={fixture.ROOT / name},dst=/opt/chakra/{name},readonly'))
     container = fixture.run('docker', 'create', '--pull', 'never', '--name', suffix, '--network', 'none',
         '--label', 'io.chakravyuh.owner=local-poc', '--label', 'io.chakravyuh.instance=' + instance,
