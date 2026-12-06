@@ -258,7 +258,7 @@ class Inventory:
                 result['sites'] = [self._sites[site].copy() for site in sorted(requested_sites)]
         return result
 
-    def relationship_view(self, grants, identity, start=None, *, visible=None):
+    def relationship_view(self, grants, identity, start=None, *, visible=None, minimize=False):
         if not self.permits(grants) or identity not in grants:
             raise PermissionError("inventory system denied")
         deadline = time.monotonic() + READ_SECONDS
@@ -271,7 +271,7 @@ class Inventory:
             raise TimeoutError("relationship source unavailable") from error
         if snapshot.identity != identity:
             raise TimeoutError("relationship source scope differs")
-        return snapshot.export(start=start, deadline=deadline, visible=visible)
+        return snapshot.export(start=start, deadline=deadline, visible=visible, minimize=minimize)
 
     def require_current_registration(self, identity, deadline):
         source = self._systems[identity]

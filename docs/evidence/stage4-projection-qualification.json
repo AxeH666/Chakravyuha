@@ -1,0 +1,598 @@
+{
+  "independent_review_correction": "In-process scope reads require the exact registered Account instance. A reconstructed equal-value account is refused in both owner fixtures.",
+  "matrix": {
+    "cases": [
+      {
+        "case": "test_depth_exceeded",
+        "fixture": "GlobalLimits",
+        "status": "PASS"
+      },
+      {
+        "case": "test_depth_supported",
+        "fixture": "GlobalLimits",
+        "status": "PASS"
+      },
+      {
+        "case": "test_result_limit_exceeded",
+        "fixture": "GlobalLimits",
+        "status": "PASS"
+      },
+      {
+        "case": "test_result_limit_supported",
+        "fixture": "GlobalLimits",
+        "status": "PASS"
+      },
+      {
+        "case": "test_01_owner_scope_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_01_owner_scope_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_02_native_alias_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_02_native_alias_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_03_current_instance_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_03_current_instance_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_04_active_enrollment_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_04_active_enrollment_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_05_property_visibility_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_05_property_visibility_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_06_source_role_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_06_source_role_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_07_observation_versus_configuration_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_07_observation_versus_configuration_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_08_grant_expiry_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_08_grant_expiry_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_09_required_receipt_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_09_required_receipt_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_10_freshness_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_10_freshness_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_11_contradictory_fact_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_11_contradictory_fact_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_12_verified_effect_negative",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_12_verified_effect_positive",
+        "fixture": "OwnerOne",
+        "status": "PASS"
+      },
+      {
+        "case": "test_01_owner_scope_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_01_owner_scope_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_02_native_alias_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_02_native_alias_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_03_current_instance_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_03_current_instance_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_04_active_enrollment_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_04_active_enrollment_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_05_property_visibility_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_05_property_visibility_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_06_source_role_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_06_source_role_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_07_observation_versus_configuration_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_07_observation_versus_configuration_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_08_grant_expiry_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_08_grant_expiry_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_09_required_receipt_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_09_required_receipt_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_10_freshness_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_10_freshness_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_11_contradictory_fact_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_11_contradictory_fact_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_12_verified_effect_negative",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      },
+      {
+        "case": "test_12_verified_effect_positive",
+        "fixture": "OwnerTwo",
+        "status": "PASS"
+      }
+    ],
+    "focused_suite_total": 127,
+    "log_sha256": "f91ba7292845f97d067b25799bc1ca5e6fd7f87e09a72ff02c93e96a05b768dd",
+    "total": 52
+  },
+  "previous_q01_regression": {
+    "hands_on_setup": "not separately measured",
+    "object_count": 22,
+    "path_dispositions": 12,
+    "prepared_fixture_elapsed_seconds": 24.21,
+    "sha256": "2dce01a5950d88f439ac7d6e33393df4aecfac1ced9a53f3eb9a920598c68a77",
+    "status": "PASS_WITH_RECORDED_PATH_GAPS"
+  },
+  "prior_focused_log_sha256": "ccaea3e048a5681e0f045c9e8a4f7b47e0b0abd7fb81de1aeeb4ed3d70c423bf",
+  "prior_source_revision": "af492144139ef7047b3db0c84f750cb9eadf0bea",
+  "projection_envelope": {
+    "attempts": [
+      {
+        "private_diagnostic_sha256": [
+          "a47a746159c67d8e34f59a567df6b2cf7570dd9701565f3527e5bd2ee4dea318"
+        ],
+        "qualification_status": "INCOMPLETE_OR_SUPERSEDED",
+        "report.json": {
+          "error_type": "RegistrationDenied",
+          "sha256": "e17809df03e894bf0e71e4de6cbebb5680cb9f3ae65e60eb5a384e78b060cc17",
+          "source_dirty": false,
+          "source_revision": "25dfb6c2653e915d39af9edaafdcfa32bdf0ff96",
+          "status": "INCOMPLETE"
+        },
+        "retained_reason": "Declared component fields exceeded the signed registry byte ceiling before any read."
+      },
+      {
+        "private_diagnostic_sha256": [
+          "6f70161cb8830c3eb0125df7a13a939fc4e63d2f52eeebf51ecf119b78ee84a2"
+        ],
+        "qualification_status": "INCOMPLETE_OR_SUPERSEDED",
+        "report.json": {
+          "error_type": "RegistrationDenied",
+          "sha256": "ef097fdc2e74bd79b66acad377474de3d7917c0761d5ca1aa2112bd87c4c1ad4",
+          "source_dirty": false,
+          "source_revision": "5ce2109479af0919e3a560f8222348d915e4ef9d",
+          "status": "INCOMPLETE"
+        },
+        "retained_reason": "Shortened names still exceeded the signed registry byte ceiling before any read."
+      },
+      {
+        "private_diagnostic_sha256": [
+          "96d2b4744efe27d861043cfe3b71484d3fbb58b27e26f9034bbfe91e14d904bb"
+        ],
+        "qualification_status": "INCOMPLETE_OR_SUPERSEDED",
+        "report.json": {
+          "allocation_limit_bytes": 268435456,
+          "completed_reads": 198,
+          "error_type": "ValueError",
+          "expected_reads": 198,
+          "inventory_p95_from_retained_6_reads_ms": 459.038343,
+          "latency_ms": {
+            "max": 459.038343,
+            "p50": 33.562902,
+            "p95": 38.340786
+          },
+          "projection_disk_limit_bytes": 67108864,
+          "projection_live_disk_bytes": 2691248,
+          "request_concurrency": 1,
+          "sha256": "806e71fb4be6b48f99b76b82aec499763fb817f28c6a8cc93a2b198afedd3142",
+          "source_assertions_per_system": 256,
+          "source_components_per_system": 64,
+          "source_dirty": false,
+          "source_revision": "588b58b3b7df1324d4821aff7936bf3f7fe30faf",
+          "source_systems": 64,
+          "status": "INCOMPLETE",
+          "worker_cpu_seconds": 8.804478000000001,
+          "worker_peak_rss_bytes": 510603264
+        },
+        "retained_reason": "Completed 198 reads under the host virtual-address cap, then failed the reported resident memory budget. Endpoint-resolved inventory p95 exceeded 250 ms."
+      },
+      {
+        "qualification_status": "INCOMPLETE_OR_SUPERSEDED",
+        "report.json": {
+          "allocation_limit_bytes": 268435456,
+          "completed_reads": 198,
+          "expected_reads": 198,
+          "inventory_p95_from_retained_6_reads_ms": 447.672032,
+          "latency_ms": {
+            "max": 447.672032,
+            "p50": 34.110863499999994,
+            "p95": 40.856349
+          },
+          "projection_disk_limit_bytes": 67108864,
+          "projection_live_disk_bytes": 2691248,
+          "request_concurrency": 1,
+          "sha256": "d77d338db802fcaa2b7d98492919d74b705edb1ff268db566759f742160326e1",
+          "source_assertions_per_system": 256,
+          "source_components_per_system": 64,
+          "source_dirty": false,
+          "source_revision": "4f92ac5e7b523bd99f1939aa2e75437b2b987c2f",
+          "source_systems": 64,
+          "status": "PASS",
+          "worker_cpu_seconds": 9.102765999999999,
+          "worker_peak_rss_bytes": 57188352
+        },
+        "retained_reason": "The worker-local resident measure was within budget. The combined read statistic masked an inventory p95 above 250 ms. Superseded by per-endpoint qualification."
+      },
+      {
+        "launcher.json": {
+          "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+          "limits_bytes": 268435456,
+          "owned_containers": 0,
+          "sha256": "7560472d464400db0d35b759409acfbf5152fd355208d8c8f2648e974e56dfbb",
+          "source_revision": "7888eaf70e243a2c05f6396e9f9e0e0e2865fe2e"
+        },
+        "private_diagnostic_sha256": [
+          "a44e399f603ab9a3c0ed3d6b5403fad32ce9ca208aa97b17380bca27f70677ca"
+        ],
+        "qualification_status": "INCOMPLETE_OR_SUPERSEDED",
+        "retained_reason": "Contained worker lacked the checked-out runtime import. No measured reads."
+      },
+      {
+        "launcher.json": {
+          "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+          "limits_bytes": 268435456,
+          "owned_containers": 0,
+          "sha256": "553c5d584f70a703ab734c6eb4695e4a2ac7dad06b32acf588f22e6a14432211",
+          "source_revision": "c545eced3288656e3041289e2de2d89d235275dc"
+        },
+        "private_diagnostic_sha256": [
+          "4549a3b1dff688668099ebf99ce53926e18d1ef8c3f6f31595e133481ae868e3",
+          "2f92fc407bf58fde72148e8aef065fd787846931fc44bc2eaeebc85fad1645d9"
+        ],
+        "qualification_status": "INCOMPLETE_OR_SUPERSEDED",
+        "report.json": {
+          "error_type": "RuntimeFailure",
+          "sha256": "b68bb1f7ccfc430cf91f44ddba3693299a853b03e24d1b7dc82e3eaafdb9d8ba",
+          "source_revision": "c545eced3288656e3041289e2de2d89d235275dc",
+          "status": "INCOMPLETE"
+        },
+        "retained_reason": "Runtime mounted, but the output path did not meet the existing owned-private path requirement. No measured reads."
+      },
+      {
+        "launcher.json": {
+          "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+          "limits_bytes": 268435456,
+          "owned_containers": 0,
+          "sha256": "d26100fba8b0baf7150362aef3df1152b43e29930c53041ef95e2f656062c127",
+          "source_revision": "af492144139ef7047b3db0c84f750cb9eadf0bea"
+        },
+        "qualification_status": "PASS",
+        "report.json": {
+          "completed_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "expected_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "latency_ms": {
+            "inventory": {
+              "max": 83.321094,
+              "p50": 80.1760725,
+              "p95": 83.321094
+            },
+            "relationships": {
+              "max": 17.31622,
+              "p50": 7.577358,
+              "p95": 8.778752
+            }
+          },
+          "projection_disk_limit_bytes": 67108864,
+          "projection_live_disk_bytes": 2691248,
+          "request_concurrency": 1,
+          "resident_limit_bytes": 268435456,
+          "sha256": "3aa7c265c12c5d7379a2d741ba536c4aeaf74faa51cbb280eff49f541c59fe99",
+          "source_assertions_per_system": 256,
+          "source_components_per_system": 64,
+          "source_revision": "af492144139ef7047b3db0c84f750cb9eadf0bea",
+          "source_systems": 64,
+          "status": "PASS",
+          "worker_cpu_seconds": 1.9609130000000001,
+          "worker_peak_rss_bytes": 57229312
+        }
+      },
+      {
+        "launcher.json": {
+          "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+          "limits_bytes": 268435456,
+          "owned_containers": 0,
+          "sha256": "d26100fba8b0baf7150362aef3df1152b43e29930c53041ef95e2f656062c127",
+          "source_revision": "af492144139ef7047b3db0c84f750cb9eadf0bea"
+        },
+        "qualification_status": "PASS",
+        "report.json": {
+          "completed_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "expected_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "latency_ms": {
+            "inventory": {
+              "max": 84.749239,
+              "p50": 81.380398,
+              "p95": 84.749239
+            },
+            "relationships": {
+              "max": 17.496935,
+              "p50": 7.8601209999999995,
+              "p95": 9.686367
+            }
+          },
+          "projection_disk_limit_bytes": 67108864,
+          "projection_live_disk_bytes": 2691248,
+          "request_concurrency": 1,
+          "resident_limit_bytes": 268435456,
+          "sha256": "974580bdb772492ed778c8edfe5443395d520909fdf7a1900f29276c73bd608e",
+          "source_assertions_per_system": 256,
+          "source_components_per_system": 64,
+          "source_revision": "af492144139ef7047b3db0c84f750cb9eadf0bea",
+          "source_systems": 64,
+          "status": "PASS",
+          "worker_cpu_seconds": 2.106106,
+          "worker_peak_rss_bytes": 57360384
+        }
+      },
+      {
+        "launcher.json": {
+          "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+          "limits_bytes": 268435456,
+          "owned_containers": 0,
+          "sha256": "80b39d6b5947a89d5659f55f71c4e667ce00e2d2811345d777db64a2ddc89f9a",
+          "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b"
+        },
+        "qualification_status": "PASS",
+        "report.json": {
+          "completed_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "expected_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "latency_ms": {
+            "inventory": {
+              "max": 94.303054,
+              "p50": 79.39826450000001,
+              "p95": 94.303054
+            },
+            "relationships": {
+              "max": 21.439366,
+              "p50": 7.848858,
+              "p95": 9.122722
+            }
+          },
+          "projection_disk_limit_bytes": 67108864,
+          "projection_live_disk_bytes": 2691248,
+          "request_concurrency": 1,
+          "resident_limit_bytes": 268435456,
+          "sha256": "88f98b1c51d1a7ac173c78d264881a52340c5ee5366e3f2f0c553e102abb000e",
+          "source_assertions_per_system": 256,
+          "source_components_per_system": 64,
+          "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b",
+          "source_systems": 64,
+          "status": "PASS",
+          "worker_cpu_seconds": 2.041494,
+          "worker_peak_rss_bytes": 57335808
+        }
+      },
+      {
+        "launcher.json": {
+          "image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+          "limits_bytes": 268435456,
+          "owned_containers": 0,
+          "sha256": "80b39d6b5947a89d5659f55f71c4e667ce00e2d2811345d777db64a2ddc89f9a",
+          "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b"
+        },
+        "qualification_status": "PASS",
+        "report.json": {
+          "completed_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "expected_reads": {
+            "inventory": 6,
+            "relationships": 192
+          },
+          "latency_ms": {
+            "inventory": {
+              "max": 96.525277,
+              "p50": 80.13986,
+              "p95": 96.525277
+            },
+            "relationships": {
+              "max": 18.549662,
+              "p50": 7.557216,
+              "p95": 8.797248
+            }
+          },
+          "projection_disk_limit_bytes": 67108864,
+          "projection_live_disk_bytes": 2691248,
+          "request_concurrency": 1,
+          "resident_limit_bytes": 268435456,
+          "sha256": "88983d38479cbf693511e18dfcbb72b34739d93eb174fb015fb191d560a7df56",
+          "source_assertions_per_system": 256,
+          "source_components_per_system": 64,
+          "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b",
+          "source_systems": 64,
+          "status": "PASS",
+          "worker_cpu_seconds": 2.0072890000000005,
+          "worker_peak_rss_bytes": 57286656
+        }
+      }
+    ],
+    "population": "Current product registry limit: 64 systems, 64 declared components and 256 configured edges per system. This is a synthetic fixture and is distinct from the 4.1 storage comparison.",
+    "thresholds": {
+      "max_ms": 2000,
+      "p95_ms_per_route": 250,
+      "projection_disk_bytes": 67108864,
+      "ram_bytes": 268435456
+    }
+  },
+  "q01_regression": {
+    "hands_on_setup": "not separately measured",
+    "object_count": 22,
+    "path_dispositions": 12,
+    "prepared_fixture_elapsed_seconds": 23.33,
+    "sha256": "5edfd328859b775ca45eaf16d126acf8a2244595f2d37501106b3bda06a8dbfe",
+    "status": "PASS_WITH_RECORDED_PATH_GAPS"
+  },
+  "source_revision": "10c720680a05fcf256b5fd7e5459e098c9bb671b",
+  "verification_scope": "Signed off-device contract controls and loopback HTTPS; corroborating bounded native Q-01 regression. No external model input or protected business fields sent."
+}

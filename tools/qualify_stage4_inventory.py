@@ -67,7 +67,7 @@ def capture(directory, profile, owner, reservation):
         require(digest(envelope) == binding, 'owner task pin')
         tasks = authentic(envelope, owner_public, domain=ROOT_DOMAIN)
         selected, = [row for row in tasks['roots'].values() if row['agent'] == 'service-a']
-        task = node(identity, 'task', (digest(tasks), selected['agent'], selected['task'], selected['execution']))
+        task = node(identity, 'task', (digest(selected), selected['agent'], selected['task'], selected['execution']))
         agent = node(identity, 'agent', selected['key'])
         tool = node(identity, 'tool', AUDIENCE)
         resource = node(identity, 'resource', selected['resource'])
