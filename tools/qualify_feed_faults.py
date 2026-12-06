@@ -6,6 +6,7 @@ import time
 
 from chakravyuh.evidence import signed
 from chakravyuh.feed_health import DOMAIN, MAX_RECORDS, STALE_NS, FeedHealth
+from tools.qualify_docker_observation import write
 
 
 ROOT = Path('/journal')
@@ -31,6 +32,7 @@ def check_faults(client, feed, signer, binding, *, root=ROOT):
     def sample(epoch, sequence, source=observer):
         envelope = source.sample(epoch, sequence)
         receipts.append(envelope)
+        write(root / f'fault-sample-{len(receipts):03d}.json', envelope)
         return envelope
 
     def admit(journal, epoch, sequence, source=observer):
@@ -94,9 +96,20 @@ def check_faults(client, feed, signer, binding, *, root=ROOT):
         raise TimeoutError(f'fixture signal missing: {name}')
 
     detached = signal('link-down', 15)
-    registered, down = admit(link, 1, 2)
-    unavailable = health(link)
-    unavailable_ns = time.time_ns() - verified['value']['observed_ns']
+    outage = []
+    unavailable_ns = None
+    for sequence in range(2, 8):
+        target = detached['wall_ns'] + (sequence - 2) * 5 * SECOND
+        time.sleep(max(0, (target - time.time_ns()) / SECOND))
+        down = sample(1, sequence)
+        # One measured no-data receipt is deliberately dropped at ingestion.
+        outcome = 'delivery_suppressed' if sequence == 5 else link.record(down)
+        unavailable = health(link)
+        if sequence == 2:
+            unavailable_ns = time.time_ns() - verified['value']['observed_ns']
+        outage.append(dict(sequence=sequence, outcome=outcome, state=down['value']['state'],
+                           health=unavailable['state'], signed_observed_ns=down['value']['observed_ns'],
+                           target_ns=target))
     restored = signal('link-up', 50)
     delivered, first_after_outage = admit(link, 1, 8)
     reconnect_gap = health(link)
@@ -104,14 +117,19 @@ def check_faults(client, feed, signer, binding, *, root=ROOT):
     reconnect = health(link)
     recovery_ns = time.time_ns() - restored['wall_ns']
     disconnected_ns = restored['monotonic_ns'] - detached['monotonic_ns']
-    cases['disconnect_reconnect'] = dict(passed=initial == registered == delivered == resumed == 'recorded'
-        and reachable['state'] == 'healthy' and unavailable['state'] == 'unknown'
-        and down['value']['state'] == 'unavailable' and 0 <= unavailable_ns <= STALE_NS
+    controlled_drop = [slot['sequence'] for slot in outage if slot['outcome'] == 'delivery_suppressed']
+    all_unavailable = all(slot['state'] == 'unavailable' and slot['health'] == 'unknown'
+                          and slot['outcome'] in ('recorded', 'delivery_suppressed')
+                          and 0 <= slot['signed_observed_ns'] - slot['target_ns'] < 5 * SECOND for slot in outage)
+    cases['disconnect_reconnect'] = dict(passed=initial == delivered == resumed == 'recorded'
+        and reachable['state'] == 'healthy' and len(outage) == 6 and all_unavailable
+        and controlled_drop == [5] and 0 <= unavailable_ns <= STALE_NS
         and disconnected_ns >= 30 * SECOND and reconnect_gap['reason'] == 'sequence_gap'
         and first_after_outage['value']['state'] == 'ready'
         and reconnect['state'] == 'healthy' and 0 <= recovery_ns <= RECOVERY_NS,
         disconnected_ns=disconnected_ns, unavailable_ns=unavailable_ns, recovery_ns=recovery_ns,
-        missed_opportunities=5, reconnect_reason=reconnect_gap['reason'])
+        observed_unavailable_slots=outage, deliberately_dropped=controlled_drop,
+        reconnect_reason=reconnect_gap['reason'])
 
     offset = 0
     def wall():

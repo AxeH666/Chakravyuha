@@ -61,6 +61,7 @@ def observe(config):
     producer = Ed25519PublicKey.from_public_bytes(bytes.fromhex(config['producer']))
     signer = Ed25519PrivateKey.generate()
     feed = Feed(config['owner_id'], registration['value']['system_id'], config['source_id'], signer.public_key())
+    fixture.write(Path('/journal/feed-public.json'), {'public': feed.key.public_bytes_raw().hex()})
     journal = FeedHealth(Path('/journal/feeds.sqlite'), [feed])
     binding = config.get('task_pin', digest(registration))
 
