@@ -1,6 +1,7 @@
 """Verify the signed broker and separated customer API roles off-device."""
 
 from contextlib import contextmanager
+from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import http.client
 import json
@@ -8,6 +9,7 @@ from pathlib import Path
 import secrets
 import ssl
 import tempfile
+from threading import Event
 import time
 import unittest
 from unittest.mock import patch
@@ -185,3 +187,41 @@ class CustomerControlTests(unittest.TestCase):
                 self.assertEqual(submit('customer-a', 'request')[1]['state'], 'requested')
                 self.assertEqual(legacy('operator', 'approve', approval=fixture.approval(request))[0], 403)
                 self.assertEqual(fixture.registry.dispatches, 0)
+
+    def test_customer_admission_cannot_overlap_reserved_legacy_mutation(self):
+        fixture = self.response()
+        request = fixture.propose()
+        started, release = Event(), Event()
+        approve = fixture.broker.approve
+
+        def pause(*args):
+            started.set()
+            if not release.wait(timeout=5):
+                raise TimeoutError('legacy test wait expired')
+            return approve(*args)
+
+        with ThreadPoolExecutor(1) as pool, self.service(fixture.broker, request, None) as legacy:
+            with patch.object(fixture.broker, 'approve', side_effect=pause):
+                pending = pool.submit(legacy, 'operator', 'approve', approval=fixture.approval(request))
+                try:
+                    self.assertTrue(started.wait(timeout=3))
+                    with self.assertRaisesRegex(ValueError, 'legacy mutation requires completion'):
+                        with self.service(fixture.broker, request, 'response'):
+                            self.fail('legacy reservation allowed a parallel customer workflow')
+                finally:
+                    release.set()
+                self.assertEqual(pending.result(timeout=5)[1]['state'], 'approved')
+            with self.service(fixture.broker, request, 'response') as submit:
+                self.assertEqual(submit('customer-a', 'request')[1]['state'], 'denied')
+            self.assertEqual(fixture.registry.dispatches, 0)
+
+    def test_unresolved_legacy_result_blocks_customer_transition(self):
+        fixture = self.response()
+        request = fixture.propose()
+        with self.service(fixture.broker, request, None) as legacy:
+            with patch.object(fixture.broker, 'approve', side_effect=OSError()):
+                outcome = legacy('operator', 'approve', approval=fixture.approval(request))
+            self.assertEqual(outcome[1]['state'], 'unknown')
+        with self.assertRaisesRegex(ValueError, 'legacy mutation requires completion'):
+            with self.service(fixture.broker, request, 'response'):
+                self.fail('unresolved legacy work was allowed to transition')

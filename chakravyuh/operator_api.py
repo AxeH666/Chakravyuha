@@ -157,7 +157,9 @@ class OperatorAPI:
                 incident TEXT NOT NULL, request TEXT NOT NULL, broker TEXT NOT NULL,
                 requester TEXT NOT NULL, approver TEXT, PRIMARY KEY(incident,request));
             CREATE TABLE IF NOT EXISTS customer_workflows(
-                incident TEXT PRIMARY KEY, broker_key TEXT NOT NULL UNIQUE, binding TEXT NOT NULL);''')
+                incident TEXT PRIMARY KEY, broker_key TEXT NOT NULL UNIQUE, binding TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS legacy_inflight(
+                operation_id TEXT PRIMARY KEY, incident TEXT NOT NULL, broker_key TEXT);''')
         columns={r[1] for r in self.db.execute('PRAGMA table_info(journal)')}
         if columns!={'sequence','incident','envelope'}: self.db.close();raise ValueError('operator audit schema mismatch')
         try:
@@ -281,10 +283,16 @@ class OperatorAPI:
                         raise ValueError('customer workflow cannot be registered as legacy')
                     continue
                 record = (incident.id, *customer_broker(incident))
+                if self.db.execute('SELECT 1 FROM legacy_inflight WHERE incident=? OR broker_key=?',
+                                   (incident.id, key)).fetchone():
+                    raise ValueError('legacy mutation requires completion or reconciliation')
                 if matches:
                     if [tuple(row) for row in matches] != [record]:
                         raise ValueError('customer workflow binding changed')
                 else:
+                    if self.db.execute('SELECT 1 FROM mutations WHERE incident=? AND result IS NULL',
+                                       (incident.id,)).fetchone():
+                        raise ValueError('legacy mutation requires completion or reconciliation')
                     self.db.execute('INSERT INTO customer_workflows VALUES (?,?,?)', record)
             self.db.execute('COMMIT')
         except Exception:
@@ -297,6 +305,13 @@ class OperatorAPI:
             return False
         incident = self.incidents[match[1]]
         return incident.customer_workflow is not None and account.role == customer_role(incident, match[2])
+
+    def require_legacy_workflow(self, incident):
+        key = incident_broker_key(incident)
+        if self.db.execute('SELECT 1 FROM customer_workflows WHERE incident=? OR broker_key=?',
+                           (incident.id, key)).fetchone():
+            raise APIError(403, 'customer workflow required')
+        return key
 
     def check_customer_request(self, incident, account, operation, request_id):
         _, broker = customer_broker(incident)
@@ -422,10 +437,8 @@ class OperatorAPI:
         try:
             with self.lock:
                 if account.expires_ns <= time.time_ns(): raise APIError(401,'authentication required')
-                if not customer and self.db.execute(
-                        'SELECT 1 FROM customer_workflows WHERE incident=? OR broker_key=?',
-                        (incident.id, incident_broker_key(incident))).fetchone():
-                    raise APIError(403, 'customer workflow required')
+                if not customer:
+                    self.require_legacy_workflow(incident)
                 row=self.db.execute('SELECT * FROM mutations WHERE id=?',(body['operation_id'],)).fetchone()
                 if row:
                     if (row['incident'],row['actor'],row['operation'],row['body_hash'])!=(incident_id,account.name,operation,digest(body)):
@@ -438,6 +451,10 @@ class OperatorAPI:
                 if operation=='reset': self.archive(incident) # retain before destructive disposable reset
                 self.db.execute('BEGIN IMMEDIATE')
                 try:
+                    if not customer:
+                        legacy_key = self.require_legacy_workflow(incident)
+                        self.db.execute('INSERT INTO legacy_inflight VALUES (?,?,?)',
+                                        (body['operation_id'], incident_id, legacy_key))
                     self.db.execute('INSERT INTO mutations VALUES (?,?,?,?,?,NULL)',(body['operation_id'],incident_id,account.name,operation,digest(body)))
                     self._audit(account.name,incident_id,operation,'requested',body['operation_id']);self.db.execute('COMMIT')
                 except Exception:
@@ -480,6 +497,8 @@ class OperatorAPI:
                         if updated.rowcount != 1:
                             raise APIError(503, 'approval requires reconciliation')
                     self.db.execute('UPDATE mutations SET result=? WHERE id=?',(canonical(result).decode(),body['operation_id']))
+                    if not customer and result.get('state') not in {'unknown', 'started', 'running', 'executing'}:
+                        self.db.execute('DELETE FROM legacy_inflight WHERE operation_id=?', (body['operation_id'],))
                     self._audit(account.name,incident_id,operation,'returned',digest(result));self.db.execute('COMMIT')
                 except Exception:
                     self.db.execute('ROLLBACK');raise
