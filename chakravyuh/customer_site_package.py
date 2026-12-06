@@ -13,10 +13,9 @@ from zipfile import BadZipFile, ZIP_STORED, ZipFile, ZipInfo
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey, Ed25519PublicKey
 
-from chakravyuh.decision_log import _decode, _private
+from chakravyuh.decision_log import _decode
 from chakravyuh.evidence import authentic, canonical, signed
 from chakravyuh.release_manifest import source_binding
-from chakravyuh.router import RouterFailure
 
 
 DOMAIN = b'CHAKRAVYUH-LOCAL-CUSTOMER-SITE-PACKAGE-v1\0'
@@ -102,15 +101,21 @@ def encode_package(inputs, envelope):
     return stream.getvalue()
 
 
-def verify(package_path, trusted_key, expected_commit):
-    descriptor = os.open(package_path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
+def read_regular(path, maximum, *, private=False):
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW)
     with os.fdopen(descriptor, 'rb') as stream:
         info = os.fstat(stream.fileno())
-        if not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= MAX_PACKAGE:
-            raise ValueError('bounded regular site package required')
-        data = stream.read(MAX_PACKAGE + 1)
+        if (not stat.S_ISREG(info.st_mode) or not 0 < info.st_size <= maximum
+                or (private and (info.st_uid != os.getuid() or info.st_mode & 0o077))):
+            raise ValueError('invalid package input file')
+        data = stream.read(maximum + 1)
     if len(data) != info.st_size:
-        raise ValueError('package bytes changed or exceeded the size bound')
+        raise ValueError('package input changed size')
+    return data
+
+
+def verify(package_path, trusted_key, expected_commit):
+    data = read_regular(package_path, MAX_PACKAGE)
     with ZipFile(io.BytesIO(data)) as archive:
         members = archive.infolist()
         if (len(members) != len(INPUTS) + 1 or {item.filename for item in members} != {*INPUTS, MANIFEST}
@@ -135,11 +140,6 @@ def verify(package_path, trusted_key, expected_commit):
     return {'integrity': 'PASS', 'package_sha256': sha256(data).hexdigest(), 'manifest': manifest}
 
 
-def read_key(path):
-    with path.open('rb') as stream:
-        return stream.read(33)
-
-
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
@@ -154,18 +154,14 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == 'build':
-            with args.site.open('rb') as configuration:
-                data = configuration.read(MAX_MANIFEST + 1)
-            if len(data) > MAX_MANIFEST:
-                raise ValueError('site configuration exceeds its size bound')
-            site = _decode(data)
-            signer = Ed25519PrivateKey.from_private_bytes(read_key(_private(args.signing_key)))
+            site = _decode(read_regular(args.site, MAX_MANIFEST))
+            signer = Ed25519PrivateKey.from_private_bytes(read_regular(args.signing_key, 32, private=True))
             root = Path(__file__).resolve().parents[1]
             result = build(root, site, signer, args.output)
         else:
-            trusted_key = Ed25519PublicKey.from_public_bytes(read_key(args.trusted_key))
+            trusted_key = Ed25519PublicKey.from_public_bytes(read_regular(args.trusted_key, 32))
             result = verify(args.package, trusted_key, args.expected_source)
-    except (OSError, ValueError, TypeError, KeyError, BadZipFile, RouterFailure, RecursionError, subprocess.SubprocessError):
+    except (OSError, ValueError, TypeError, KeyError, BadZipFile, RecursionError, subprocess.SubprocessError):
         parser.exit(1, 'Site package check failed. Activation remains withheld.\n')
     print(json.dumps(result, sort_keys=True))
 

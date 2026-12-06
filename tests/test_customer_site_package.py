@@ -102,3 +102,15 @@ class CustomerSitePackageTests(unittest.TestCase):
             stream.write(b'synthetic trailing marker')
         with self.assertRaisesRegex(ValueError, 'package wrapping differs'):
             package.verify(path, self.trusted, self.expected)
+
+    def test_key_reader_requires_a_private_regular_file(self):
+        path = self.directory / 'key-placeholder'
+        path.write_bytes(b'fixture')
+        path.chmod(0o644)
+        with self.assertRaisesRegex(ValueError, 'invalid package input'):
+            package.read_regular(path, 32, private=True)
+        self.assertEqual(package.read_regular(path, 32), b'fixture')
+        link = self.directory / 'link'
+        link.symlink_to(path)
+        with self.assertRaises(OSError):
+            package.read_regular(link, 32)
