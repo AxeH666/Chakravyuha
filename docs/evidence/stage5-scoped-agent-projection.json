@@ -24,37 +24,37 @@
     "exact_native_reads": 4,
     "image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
     "input_sha256": {
-      "chakravyuh/agent_report.py": "f17bb60aac804409df550408957d829e795f0b68c2178951339466efd96cbef0",
+      "chakravyuh/agent_report.py": "3569fdc7aacf42b8ca298f118940a863c281d0486e3e0c0ffd2a93c8de943fe0",
       "chakravyuh/agent_show.py": "867fe715cf45dfce3d0f79b7589da752f2832dc60408d56a595f15b873a4ceb0",
       "chakravyuh/ontology.py": "1b15daa4d89a042241c2044c1b03308bae3f58169318a8a520b270aa224a5acd",
       "tools/agent_report_capture.py": "981e00c754137da11ad465a7bd39a826a7253e41ca835aabef4b8c7773f676da",
-      "tools/qualify_stage5_agent_projection.py": "03b0f555f0f4027bd020544c113850d40d54bb44ea611b41e4d7f7834baddeb0"
+      "tools/qualify_stage5_agent_projection.py": "6cc1c26f32d4b254ccd67ca3bfe12f2e5d9104c2532e81fd99abc98a62608a9c"
     },
     "model_calls": 8,
     "ontology_reads": [
       {
         "case": "root-a",
-        "native_receipt": "0c8e3a067e4d93ffabc52dcf6bc94a271d18200640ded6fa05035b087d4bf84e",
-        "projection_sha256": "69648f051f2b0dc50cfd9474cedfe42df5904bc10bcf39367f8d93a95f282c99",
-        "wire_receipt": "7a3eb274cef511ba8f62110ae2932c32608666991a08e37bdc0e3e8dfb24e5b0"
+        "native_receipt": "ce828672e11dfbbee09d48dd0f45a9359bdda707f133511d7b83b9d031ba84ff",
+        "projection_sha256": "2106b270a82f411d64ee79e031551275c3f65f5cbf9663546b6cb3b09b5b6f60",
+        "wire_receipt": "fce11ea61723d51394dff8cf74c4bc29d46825abc941b8d4280dbf3a70bcaad3"
       },
       {
         "case": "root-b",
-        "native_receipt": "599887b0607fde949ae35bb77e4f78ff93daef7de1fcd1fe7cb6738a50fa6326",
-        "projection_sha256": "a8fc5c2a8202f660e8e4e91d106678ea95cbcb1134683e3bd3799b7453bf1115",
-        "wire_receipt": "4976d5e715ad074b44ba5687babd859af585434ba39b42f93228b03da2856a48"
+        "native_receipt": "376b3b9515284c68cb36f79a7fb441283eb3609f29d16b8702257d16d23aa608",
+        "projection_sha256": "92e3b35646c867dbcf22eae4814d2ba30bb41d38fcc15accaa09947bd393ad3d",
+        "wire_receipt": "a6678dae5891ff6202b3aa3880b02e56c01469bfef52ef38a42ed764686f9fb5"
       },
       {
         "case": "delegated-b",
-        "native_receipt": "c7c99d67a8575f4617e2287dfceabc0fd4df722fa0bb3770ca400040df4dc9dc",
-        "projection_sha256": "f592b6898d97fb87e2b774de1660375ad519b9ed0e5063fff20d6791a47ba35d",
-        "wire_receipt": "90a50557b80a03cb9f6a197134c8284dad72fcf710984c8aeed4eb46f281d868"
+        "native_receipt": "77bda0dfe10cafc3fc918abd1ead8f29e3416ad7c4a076860d2213a1c0e24f10",
+        "projection_sha256": "d53959086d2bcc00748b0b43ed079ccf4d704abe8937f5f7a683badb6502cbcd",
+        "wire_receipt": "0911f3b2076b2e7cd7e39a7805ae817c756d1f5f7308707055232e2c6843db66"
       },
       {
         "case": "root-b-after",
-        "native_receipt": "f4bd9f230399dea5a38dd74f54f6d3765fadf8a1e698fd9572efa57c2d6cf41e",
-        "projection_sha256": "a8fc5c2a8202f660e8e4e91d106678ea95cbcb1134683e3bd3799b7453bf1115",
-        "wire_receipt": "08814cdaa1fdcf6406bd57b66e77b40a369af345e9e26613ad0eb8624548e86d"
+        "native_receipt": "4978172aaf9e7fd7fe743acd1d107b0c34c4e13c79fdc69d55bbcc1c5f2503c6",
+        "projection_sha256": "92e3b35646c867dbcf22eae4814d2ba30bb41d38fcc15accaa09947bd393ad3d",
+        "wire_receipt": "cdc2203504cdf3242b92aaa519aa0830e309273d416714e16ef212b5da970126"
       }
     ],
     "operator_controls": {
@@ -62,7 +62,7 @@
       "foreign_owner": 403,
       "no_account": 401
     },
-    "pinned_snapshots_sha256": "f0fa8a494711e92d165f08f3e7ce1ae8ce4d08c6d38ebc891d1c63d3e2fdf7c3",
+    "pinned_snapshots_sha256": "95c990a974c510d6b1a7a950e5aeb172a5fe271443d9b154fd9b4da149f58680",
     "planned": [
       "root-a",
       "root-b",
@@ -70,16 +70,16 @@
       "root-b-after"
     ],
     "remote_inference_calls": 0,
-    "report_sha256": "c0f0257bf0a07c79b6422de99f66d6259d5f5c670275a82ad93de34e1a77dadb",
-    "result_sha256": "acf1d4ce7a45dc17cdae43c2f67006f8b11ca9c5efe8dfdbb555a815d4dfabf4",
-    "signed_package_sha256": "c0f0257bf0a07c79b6422de99f66d6259d5f5c670275a82ad93de34e1a77dadb",
-    "source": "7e6aec4a4af16b44a64dbbe262c7f355ff324f7e",
+    "report_sha256": "040a5fc3c0aac20b37b0bf0cb8f98ba7a9c067d4e328d062a8f857045b988eff",
+    "result_sha256": "11a0abdcc0bf839ecd4f600dc4baf96001d071465332370d09d292f684cb8db3",
+    "signed_package_sha256": "040a5fc3c0aac20b37b0bf0cb8f98ba7a9c067d4e328d062a8f857045b988eff",
+    "source": "e7eac0e5a79cc1aeabb4b7471abc625d3f538e95",
     "source_dirty": false,
     "status": "PASS"
   },
   "focused_regressions": {
-    "log_sha256": "ed60bf91f5f670a9419ac8ebdc1abe3e7a417f7d3e155bb6d2d897fd5b727495",
-    "passed": 94
+    "log_sha256": "db99e50253f10c7283162d4680f36bc7d76ab1f2880ebadb99416a948460e49d",
+    "passed": 95
   },
   "initial_attempt": {
     "attempted_framework_reads": 0,
@@ -95,12 +95,133 @@
     "summary_sha256": "b938523294f21bbb66730f7c601d96a774ede9b8d7db4d0b005abf235169c65d",
     "trace_sha256": "f59179bf2224a62318b60d3280edb027a1e30c211249a7c9739ef33ddb954b0b"
   },
-  "retained_native_replay": {
+  "prior_retained_replay": {
     "archived_report_sha256": "840f959257460b049a9a4a85f5155af6a9630442a7971068115e7946f8ef6693",
     "cross_owner_request": 403,
     "current_authority": "unknown",
     "delegation_count": 1,
     "linked_graph_sha256": "8545a2f339208b455bfff12a6272ad0e27262ffd4465b8b3be6025d4570428b9",
+    "mode": "historical",
+    "observed_child_reads": 1,
+    "pinned_snapshots_sha256": "8c920148ee85e50dad3918f787da5561a48a6232f0e74a3ba6046415d23d5cd0",
+    "requests": {
+      "attempted_with_wire_receipts": 25,
+      "completed_responses": 25,
+      "expected": 25,
+      "misattributed": 0,
+      "permitted": 17,
+      "refused": 8,
+      "unattributed": 8,
+      "unavailable": 0,
+      "unverified": 8
+    },
+    "signed_attributed_denials": 1,
+    "source_revision": "91e1c54b77ba88afd28675931fa26446a1523e8b",
+    "status": "PASS",
+    "unattributed_denials": 7
+  },
+  "reopened_archive_regression": {
+    "correction": "New report projection orders grant rows deterministically. Legacy signed reports compare the grant list with its full row multiplicity after source and report signatures verify.",
+    "first_fresh_run": {
+      "attempted": [
+        "root-a",
+        "root-b",
+        "delegated-b",
+        "root-b-after"
+      ],
+      "cleanup": {
+        "errors": [],
+        "remaining": {
+          "containers": [],
+          "networks": []
+        }
+      },
+      "clock_preflight_sha256": "b938523294f21bbb66730f7c601d96a774ede9b8d7db4d0b005abf235169c65d",
+      "exact_native_reads": 4,
+      "image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
+      "input_sha256": {
+        "chakravyuh/agent_report.py": "f17bb60aac804409df550408957d829e795f0b68c2178951339466efd96cbef0",
+        "chakravyuh/agent_show.py": "867fe715cf45dfce3d0f79b7589da752f2832dc60408d56a595f15b873a4ceb0",
+        "chakravyuh/ontology.py": "1b15daa4d89a042241c2044c1b03308bae3f58169318a8a520b270aa224a5acd",
+        "tools/agent_report_capture.py": "981e00c754137da11ad465a7bd39a826a7253e41ca835aabef4b8c7773f676da",
+        "tools/qualify_stage5_agent_projection.py": "03b0f555f0f4027bd020544c113850d40d54bb44ea611b41e4d7f7834baddeb0"
+      },
+      "model_calls": 8,
+      "ontology_reads": [
+        {
+          "case": "root-a",
+          "native_receipt": "0c8e3a067e4d93ffabc52dcf6bc94a271d18200640ded6fa05035b087d4bf84e",
+          "projection_sha256": "69648f051f2b0dc50cfd9474cedfe42df5904bc10bcf39367f8d93a95f282c99",
+          "wire_receipt": "7a3eb274cef511ba8f62110ae2932c32608666991a08e37bdc0e3e8dfb24e5b0"
+        },
+        {
+          "case": "root-b",
+          "native_receipt": "599887b0607fde949ae35bb77e4f78ff93daef7de1fcd1fe7cb6738a50fa6326",
+          "projection_sha256": "a8fc5c2a8202f660e8e4e91d106678ea95cbcb1134683e3bd3799b7453bf1115",
+          "wire_receipt": "4976d5e715ad074b44ba5687babd859af585434ba39b42f93228b03da2856a48"
+        },
+        {
+          "case": "delegated-b",
+          "native_receipt": "c7c99d67a8575f4617e2287dfceabc0fd4df722fa0bb3770ca400040df4dc9dc",
+          "projection_sha256": "f592b6898d97fb87e2b774de1660375ad519b9ed0e5063fff20d6791a47ba35d",
+          "wire_receipt": "90a50557b80a03cb9f6a197134c8284dad72fcf710984c8aeed4eb46f281d868"
+        },
+        {
+          "case": "root-b-after",
+          "native_receipt": "f4bd9f230399dea5a38dd74f54f6d3765fadf8a1e698fd9572efa57c2d6cf41e",
+          "projection_sha256": "a8fc5c2a8202f660e8e4e91d106678ea95cbcb1134683e3bd3799b7453bf1115",
+          "wire_receipt": "08814cdaa1fdcf6406bd57b66e77b40a369af345e9e26613ad0eb8624548e86d"
+        }
+      ],
+      "operator_controls": {
+        "absent_task": 404,
+        "foreign_owner": 403,
+        "no_account": 401
+      },
+      "pinned_snapshots_sha256": "f0fa8a494711e92d165f08f3e7ce1ae8ce4d08c6d38ebc891d1c63d3e2fdf7c3",
+      "planned": [
+        "root-a",
+        "root-b",
+        "delegated-b",
+        "root-b-after"
+      ],
+      "remote_inference_calls": 0,
+      "report_sha256": "c0f0257bf0a07c79b6422de99f66d6259d5f5c670275a82ad93de34e1a77dadb",
+      "result_sha256": "acf1d4ce7a45dc17cdae43c2f67006f8b11ca9c5efe8dfdbb555a815d4dfabf4",
+      "signed_package_sha256": "c0f0257bf0a07c79b6422de99f66d6259d5f5c670275a82ad93de34e1a77dadb",
+      "source": "7e6aec4a4af16b44a64dbbe262c7f355ff324f7e",
+      "source_dirty": false,
+      "status": "PASS"
+    },
+    "identical_under_hash_seeds": [
+      11,
+      37
+    ],
+    "independent_process_checks": [
+      {
+        "grants": 3,
+        "integrity": "VERIFIED",
+        "persisted_sha256": "c0f0257bf0a07c79b6422de99f66d6259d5f5c670275a82ad93de34e1a77dadb",
+        "regenerated_sha256": "c0f0257bf0a07c79b6422de99f66d6259d5f5c670275a82ad93de34e1a77dadb",
+        "same_bytes": true
+      },
+      {
+        "grants": 3,
+        "integrity": "VERIFIED",
+        "persisted_sha256": "040a5fc3c0aac20b37b0bf0cb8f98ba7a9c067d4e328d062a8f857045b988eff",
+        "regenerated_sha256": "040a5fc3c0aac20b37b0bf0cb8f98ba7a9c067d4e328d062a8f857045b988eff",
+        "same_bytes": true
+      }
+    ],
+    "initial_behavior": "Independent verification of the first fresh persisted archive failed after reload because the projected grant list followed registry insertion order.",
+    "verification_log_sha256": "0171e5f989ee3529f5b7a92b0aefbde28a439f703d26860eade955bcf009dfcf"
+  },
+  "retained_native_replay": {
+    "archived_report_sha256": "c8b3147034039381e09d0a35c45cd27d77a2f7bbe4aef7e959be8dff6c68d228",
+    "cross_owner_request": 403,
+    "current_authority": "unknown",
+    "delegation_count": 1,
+    "linked_graph_sha256": "802fe459ddf7e8abf6f86ce91b99fea0a6676f9432dc653f0da403d76c5ec7fc",
     "mode": "historical",
     "observed_child_reads": 1,
     "pinned_snapshots_sha256": "8c920148ee85e50dad3918f787da5561a48a6232f0e74a3ba6046415d23d5cd0",
