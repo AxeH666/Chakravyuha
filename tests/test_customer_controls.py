@@ -18,6 +18,7 @@ from chakravyuh import runtime
 from chakravyuh.dashboard_lab import browser_pki
 from chakravyuh.evidence import canonical
 from chakravyuh.operator_api import Account, Incident, OperatorAPI
+from runtime.transport import TLSServer
 from tests.test_agent_recovery import AgentRecoveryTests as RecoveryFixture
 from tests.test_agent_response import AgentResponseTests as ResponseFixture
 
@@ -130,7 +131,29 @@ class CustomerControlTests(unittest.TestCase):
             self.assertEqual((status, body['state']), (503, 'unknown'))
             self.assertEqual(fixture.broker.get(request['request_id'])['state'], 'approved')
             self.assertEqual(submit('customer-a', 'execute')[0], 403)
+            status, reconciliation = submit('customer-a', 'reconcile')
+            self.assertEqual((status, reconciliation['state'], reconciliation['broker_state']),
+                             (200, 'unknown', 'approved'))
+            self.assertNotIn('observed_at_ns', reconciliation)
             self.assertEqual(fixture.registry.dispatches, 0)
+        with self.assertRaisesRegex(ValueError, 'registered as legacy'):
+            with self.service(fixture.broker, request, None):
+                self.fail('legacy registration discarded the customer workflow')
+        self.incident_id = 'd' * 32
+        with self.assertRaisesRegex(ValueError, 'registered as legacy'):
+            with self.service(fixture.broker, request, None):
+                self.fail('legacy alias discarded the broker workflow binding')
+
+    def test_authorized_customer_posts_get_the_bounded_native_window(self):
+        fixture = self.response()
+        request = fixture.propose()
+        with self.service(fixture.broker, request, 'response') as submit:
+            with patch.object(TLSServer, 'extend_export', autospec=True,
+                              side_effect=TLSServer.extend_export) as extend:
+                self.assertEqual(submit('viewer', 'execute')[0], 403)
+                extend.assert_not_called()
+                self.assertEqual(submit('customer-a', 'request')[1]['state'], 'requested')
+                extend.assert_called_once()
 
     def test_recovery_has_distinct_request_role_and_requires_signed_approval(self):
         fixture = RecoveryFixture()
@@ -153,3 +176,12 @@ class CustomerControlTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'customer workflow registration'):
             with self.service(fixture.broker, fixture.propose(), 'recovery'):
                 self.fail('route accepted a response broker as recovery')
+
+    def test_existing_legacy_reader_cannot_dispatch_after_workflow_pin(self):
+        fixture = self.response()
+        request = fixture.propose()
+        with self.service(fixture.broker, request, None) as legacy:
+            with self.service(fixture.broker, request, 'response') as submit:
+                self.assertEqual(submit('customer-a', 'request')[1]['state'], 'requested')
+                self.assertEqual(legacy('operator', 'approve', approval=fixture.approval(request))[0], 403)
+                self.assertEqual(fixture.registry.dispatches, 0)
