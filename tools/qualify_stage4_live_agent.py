@@ -2,12 +2,14 @@
 
 import argparse
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import closing
 from hashlib import sha256
 from http.client import HTTPException
 import json
 import os
 from pathlib import Path
 import secrets
+import sqlite3
 import time
 import uuid
 
@@ -19,7 +21,8 @@ from chakravyuh.agent_authority_runtime import AgentJournal
 from chakravyuh.agent_monitor import AgentFeedCollector, AgentSourceEvidence, _checkpoint
 from chakravyuh.attempts import AttemptLedger
 from chakravyuh.authority_clock import DeadlineEpoch
-from chakravyuh.evidence import authentic, digest, signed
+from chakravyuh.decision_log import STATE_DOMAIN
+from chakravyuh.evidence import authentic, canonical, digest, signed
 from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
 from chakravyuh.incident_report import verify_stream
 from tools import qualify_docker_observation as fixture
@@ -154,6 +157,59 @@ def verify_owned_network(network, instance):
         raise ValueError('continuity network scope differs')
 
 
+def records(path, statement):
+    with closing(sqlite3.connect(path.as_uri() + '?mode=ro', uri=True, timeout=1)) as db:
+        db.execute('PRAGMA query_only=ON')
+        return db.execute(statement).fetchall()
+
+
+def readback(scope, config, feed_key, native):
+    """Reconcile persisted monitor records and the independent source journals."""
+    root = scope / 'observer'
+    observations = {}
+    raw_rows = records(root / 'feeds.sqlite', 'SELECT envelope,digest,received_ns FROM observation ORDER BY sequence')
+    if len(raw_rows) != len(PHASES):
+        raise ValueError('persisted active feed case count differs')
+    for sequence, (phase, (raw, reference, received)) in enumerate(zip(PHASES, raw_rows), start=1):
+        frame = json.loads(raw)
+        view = json.loads((root / f'{phase}.json').read_bytes())
+        value = authentic(frame, feed_key, domain=DOMAIN)
+        if (canonical(frame).decode() != raw or digest(frame) != reference or view['receipt'] != frame
+                or value['epoch'] != 1 or value['sequence'] != sequence
+                or view['health']['feeds'][0]['received_ns'] != received):
+            raise ValueError('persisted active feed receipt differs')
+        observations[phase] = value, received
+
+    producer = Ed25519PublicKey.from_public_bytes(bytes.fromhex(config['producer']))
+    db = scope / 'helper/observations.sqlite'
+    rows = [json.loads(row[0]) for row in records(db, 'SELECT envelope FROM journal ORDER BY sequence')]
+    raw_tip, = records(db, 'SELECT envelope FROM tip WHERE id=1')[0]
+    tip = authentic(json.loads(raw_tip), producer, domain=STATE_DOMAIN)
+    verify_stream(rows, producer, docker.OBSERVATION_DOMAIN, {'count': tip['sequence'], 'head': tip['tail']})
+    native_observations = {digest(row): row for row in rows}
+
+    sources = json.loads((root / 'source-evidence.json').read_bytes())
+    verify_stream(sources, feed_key, AgentSourceEvidence.domain, {'count': 2, 'head': digest(sources[-1])})
+    archived = {digest(row['value']['decision']): row['value']['decision'] for row in sources}
+    checkpoints = {}
+    used = set()
+    for phase in ('before', 'after'):
+        value, received = observations[phase]
+        evidence = archived[value['evidence_sha256']]
+        reference = evidence['issuer_observation']
+        observation = docker.verify_observation(native_observations[reference], producer, config['registration'],
+                                                now_ns=received, max_age_seconds=5)
+        if (reference in used or evidence['task_configuration'] != config['task_pin']
+                or observation['component_id'] != 'authorizer' or observation['identity'] != 'matched'
+                or observation['state'] != 'running' or observation['recorded_ns'] < value['observed_ns']):
+            raise ValueError('native active source readback differs')
+        used.add(reference)
+        checkpoints[phase] = authentic(evidence['native_checkpoint'], native.witness.public_key(), domain=STATE_DOMAIN)
+    if used != native_observations.keys():
+        raise ValueError('native active source observation set differs')
+    return checkpoints
+
+
 def collect(native, scope):
     network, observer, config = prepare_monitor(native, scope)
     root = scope / 'observer'
@@ -213,17 +269,14 @@ def collect(native, scope):
         and entry['value']['decision']['principal'] == binding['principal']
         and entry['value']['decision']['resource'] == binding['resource']
         and entry['value']['decision']['context']['task'] == binding['task']}
-    sources = json.loads((root / 'source-evidence.json').read_bytes())
-    verify_stream(sources, key, AgentSourceEvidence.domain,
-                  {'count': 2, 'head': digest(sources[-1])})
-    checkpoints = {digest(row['value']['decision']): row['value']['decision']['native_checkpoint'] for row in sources}
+    checkpoints = readback(scope, config, key, native)
     retained = {phase: authenticated_outputs[result[phase]['correlation']] for phase in PHASES}
     for phase in ('before', 'after'):
-        checkpoint = checkpoints[result[phase]['evidence_sha256']]
-        head = checkpoint['value']['sequence']
+        checkpoint = checkpoints[phase]
+        head = checkpoint['sequence']
         _, verified = _checkpoint(native.journal / 'decisions.sqlite', native.witness.public_key(),
-                                  config['system'], (head, checkpoint['value']['tail']))
-        if head < retained[phase] or verified[0] < head or digest(entries[head - 1]) != checkpoint['value']['tail']:
+                                  config['system'], (head, checkpoint['tail']))
+        if head < retained[phase] or verified[0] < head or digest(entries[head - 1]) != checkpoint['tail']:
             raise ValueError('monitor did not retain current native workflow evidence')
     if (recovery > 15_000_000_000 or restored - disconnected < 30_000_000_000
             or not bounds['before'][1] <= detached_wall <= bounds['during'][0] <= bounds['during'][1]
