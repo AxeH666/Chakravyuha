@@ -3,8 +3,8 @@
   "data_bytes": 176180,
   "first_local_build_sha256": "2dddfe575bcfa9d62e4f813d7f2a4295c7440d2a22d34d6f29c2f91518b3e025",
   "focused_suite": {
-    "count": 42,
-    "log_sha256": "a634e632fcc311b1b7edbe0890fbd9319110416ff50e6f65053c85eacf3be78f"
+    "count": 43,
+    "log_sha256": "18130fc6e497d4035e2d9be5a4b9d4edc22d8f1fef16a045322360b512eb454b"
   },
   "gates_open": [
     "Executable distribution and clean installation, activation and removal",
@@ -43,22 +43,35 @@
     }
   },
   "mode": "LOCAL_DEVELOPMENT",
-  "package_sha256": "a4a1468813a8c8238d8bdcfd8d1fc8371c3ebd71f60be5f29243c522cce0aec3",
+  "package_sha256": "948b9d28d0d08dd3c0ef72e470f297075eb281e0b1f59081c0a6fe44890aa23e",
+  "previous_development_rehearsal": {
+    "focused_suite": {
+      "count": 42,
+      "log_sha256": "a634e632fcc311b1b7edbe0890fbd9319110416ff50e6f65053c85eacf3be78f"
+    },
+    "package_sha256": "a4a1468813a8c8238d8bdcfd8d1fc8371c3ebd71f60be5f29243c522cce0aec3",
+    "source": {
+      "commit": "c6ab39ae98c92c98403b5b64fca25bb4ca0865b0",
+      "tree": "37e075ea9422e1dbe6466059af55d6f158ec7e55"
+    },
+    "verification_sha256": "f053f1106423a14f07d6138da248d2f4c25f6adb600ddfd46d604663d90a85a2"
+  },
   "product_acceptance": "INCOMPLETE",
-  "repeat_sha256": "a4a1468813a8c8238d8bdcfd8d1fc8371c3ebd71f60be5f29243c522cce0aec3",
+  "repeat_sha256": "948b9d28d0d08dd3c0ef72e470f297075eb281e0b1f59081c0a6fe44890aa23e",
+  "review_correction": "The source binding and input blob reads now share the same isolated Git environment. Replacement objects and ambient Git directory settings cannot select different setup inputs.",
   "schema": "stage6-local-site-package-qualification-v1",
   "scope": "exact-source local setup inputs only",
   "site_trust_profile": "synthetic, locally held development fingerprints",
   "source": {
-    "commit": "c6ab39ae98c92c98403b5b64fca25bb4ca0865b0",
-    "tree": "37e075ea9422e1dbe6466059af55d6f158ec7e55"
+    "commit": "d1680a920e572c274067eccc33d05b29f33b5dc6",
+    "tree": "d2a0e8a1b7630ae5ad9ffccfb7e8b366fda2d6f5"
   },
   "standard_linux": {
     "available_host_preflight": "BLOCKED",
-    "preflight_sha256": "fbfb41425041bafbf5a93fe476c95dfc0cb39db1c42579a6439ee6e54644cbd6",
+    "preflight_sha256": "c18af55f150ec91cf57190ad74215352b6372a51be0de99259170426f0818508",
     "reason": "WSL2 / Docker Desktop",
     "status": "NOT TESTED"
   },
-  "verification_sha256": "f053f1106423a14f07d6138da248d2f4c25f6adb600ddfd46d604663d90a85a2",
+  "verification_sha256": "8751757c7077c323a4da9291414f508518cf3a91edab5ac86107d2a2fb460202",
   "wrong_source_refusal_sha256": "8fba7395055dc104c7f71cb25aff85e60a2e666327a59115c1a161c5bcf46d89"
 }
