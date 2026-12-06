@@ -38,7 +38,7 @@ def registration(system):
         if index == 0:
             binding['private'] = 'STAGE4_PROJECTED_DATA_CANARY'
         native_id = (int(system, 16) << 8) + index
-        return dict(id=binding['id'], kind='workload', native_id=f'{native_id:064x}',
+        return dict(id=binding['id'], kind='workload', native_id=f'n{native_id:x}',
                     binding=binding, binding_sha256=digest(binding))
 
     return dict(schema=registry.SCHEMA, technology='docker', system_id=system, adapter_id='c' * 32, revision=1,
