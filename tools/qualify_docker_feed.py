@@ -25,7 +25,7 @@ from chakravyuh.feed_collector import DockerFeedCollector
 from chakravyuh.feed_health import DOMAIN, Feed, FeedHealth
 from chakravyuh.incident_report import verify_stream
 from tools import qualify_docker_observation as fixture
-from tools.qualify_feed_faults import check_faults
+from tools.qualify_feed_faults import check_faults, verify_fault_journals
 
 
 WORKLOAD_IMAGE = 'chakravyuh-agent-qualified-evidence@' + fixture.IMAGE
@@ -309,6 +309,8 @@ def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None, faul
             cases['permission_denial'] = {'passed': result['checks']['role_denial'] and result['checks']['observer_recovery']}
             result['fault_cases'] = cases
             result['checks']['fault_cases_verified'] = len(cases) == 9 and all(case['passed'] for case in cases.values())
+            result['reconciled_fault_journal_entries'] = verify_fault_journals(output / 'observer', feed_key,
+                (config['owner_id'], system, config['source_id']), binding, observed['faults'])
             for receipt in observed['faults']['receipts']:
                 value = authentic(receipt, feed_key, domain=DOMAIN)
                 if value['state'] != 'ready':

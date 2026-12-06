@@ -1,10 +1,12 @@
 """Bounded monitoring fault controls and raw receipts for an owned fixture."""
 
+from contextlib import closing
 import json
 from pathlib import Path
+import sqlite3
 import time
 
-from chakravyuh.evidence import signed
+from chakravyuh.evidence import authentic, canonical, digest, signed
 from chakravyuh.feed_health import DOMAIN, MAX_RECORDS, STALE_NS, FeedHealth
 from tools.qualify_docker_observation import write
 
@@ -168,3 +170,48 @@ def check_faults(client, feed, signer, binding, *, root=ROOT):
         seeded_records=accepted, rejected_records=1 if expired == 'capacity' else 0,
         outcome=expired, reason=after_pressure['reason'])
     return dict(cases=cases, receipts=receipts)
+
+
+def verify_fault_journals(root, feed_public, identity, binding, fault_result):
+    """Independently reconcile the persisted fault outcomes at fixture exit."""
+    frames = fault_result['receipts']
+    if [json.loads((root / f'fault-sample-{i:03d}.json').read_bytes()) for i in range(1, len(frames) + 1)] != frames:
+        raise ValueError('fault receipt files differ')
+    retained = {digest(frame) for frame in frames}
+
+    def verify(raw, pin, epoch, sequence):
+        envelope = json.loads(raw)
+        value = authentic(envelope, feed_public, domain=DOMAIN)
+        if (canonical(envelope).decode() != raw or digest(envelope) != pin
+                or (value['owner_id'], value['system_id'], value['source_id']) != identity
+                or value['binding_sha256'] != binding or (value['epoch'], value['sequence']) != (epoch, sequence)):
+            raise ValueError('persisted fault receipt differs')
+        return value
+
+    expected = {
+        'duplicate': ([(1, 1)], (1, 1, None), 0),
+        'reorder': ([(1, 1), (1, 2), (1, 3), (2, 1)], (2, 1, None), 0),
+        'conflict': ([(1, 1)], (1, 1, 'conflicting'), 1),
+        'disconnect': ([(1, n) for n in (1, 2, 3, 4, 6, 7, 8)] + [(2, 1)], (2, 1, None), 0),
+        'clock': ([(1, 1), (2, 1)], (2, 1, None), 0),
+        'capacity': ([(1, n) for n in range(1, MAX_RECORDS + 1)], (1, MAX_RECORDS, 'capacity'), 0),
+    }
+    verified = 0
+    for name, (positions, head, conflicts) in expected.items():
+        with closing(sqlite3.connect((root / f'{name}.sqlite').as_uri() + '?mode=ro', uri=True)) as db:
+            db.execute('PRAGMA query_only=ON')
+            actual_head = db.execute('SELECT epoch,sequence,issue FROM head').fetchall()
+            rows = db.execute('SELECT epoch,sequence,envelope,digest FROM observation ORDER BY epoch,sequence').fetchall()
+            actual_conflicts = db.execute('SELECT epoch,sequence,envelope,digest FROM conflict').fetchall()
+        if actual_head != [head] or [(epoch, sequence) for epoch, sequence, _, _ in rows] != positions \
+                or len(actual_conflicts) != conflicts:
+            raise ValueError('persisted fault journal positions differ')
+        for epoch, sequence, raw, pin in rows + actual_conflicts:
+            value = verify(raw, pin, epoch, sequence)
+            if name == 'capacity' and sequence > 1:
+                if value['state'] != 'unavailable' or value['evidence_sha256'] is not None:
+                    raise ValueError('seeded pressure record claimed a native observation')
+            elif pin not in retained:
+                raise ValueError('persisted fault receipt lacks retained input')
+            verified += 1
+    return verified
