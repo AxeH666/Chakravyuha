@@ -191,11 +191,15 @@ def configured_roots(snapshot, value, reference):
         snapshot.relate(task, "authorized_for", target, reference, operation="read", **validity)
 
 
-def configured_agent_snapshot(identity, configuration, pin):
+def configured_agent_snapshot(identity, configuration, pin, *, workload=None):
     snapshot = Snapshot(identity, pin, "configured")
     tool = snapshot.node("tool", AUDIENCE)
     snapshot.relate(tool, "part_of", snapshot.system, pin)
     configured_roots(snapshot, configuration, pin)
+    if workload is not None:
+        component, reference = workload
+        node = snapshot.node("workload", component["id"], revision=component["binding_sha256"])
+        snapshot.relate(node, "part_of", snapshot.system, reference)
     return snapshot
 
 

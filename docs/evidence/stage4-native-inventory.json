@@ -1,0 +1,185 @@
+{
+  "explicit_unverified_paths_per_owner": [
+    "runtime agent-to-task attribution in this quiet fixture",
+    "task-to-tool invocation",
+    "tool-to-resource effect"
+  ],
+  "historical_android": {
+    "mode": "historical",
+    "protection": "unknown",
+    "verified_snapshot_sha256": "b3c7ee3f1f0451c1f405ea685ccd755c550b54ff5adbf1a4b3ba54e58806b750"
+  },
+  "native_sources": {
+    "owner-1-agent": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "intentionally_quiet_native_journal": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "source_evidence_retained": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "sha256": "39c102cec0a4c4fb851d545920c3fcf39a71188098f310507d681d796adfa5a4"
+    },
+    "owner-1-software": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "sha256": "ef5f54e376eddaeab609867e59ea1080742d5e67dbe0df807c67fefd8d11f48a"
+    },
+    "owner-2-agent": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "intentionally_quiet_native_journal": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "source_evidence_retained": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "sha256": "ddf9cf0e50b7041e0db5d118dc5d2fdf81193431fbe16d3cf0b7a932695d316f"
+    },
+    "owner-2-software": {
+      "checks": {
+        "all_opportunities_retained": true,
+        "helper_read_only": true,
+        "native_journal_verified": true,
+        "observer_no_authority_mounts": true,
+        "observer_recovery": true,
+        "one_native_observation_per_ready_sample": true,
+        "role_denial": true,
+        "steady_verified": true
+      },
+      "cleanup": {
+        "containers": 0,
+        "errors": [],
+        "networks": 0
+      },
+      "image": "chakravyuh-agent-qualified-evidence@sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+      "sha256": "b5bb88be513fb331a7e9e032478a7810cad6823a6db114ed8e5393d880505921"
+    }
+  },
+  "original_run_before_review_correction": {
+    "qualified_objects": 22,
+    "raw_index_sha256": "eebdc8974ce4f4bb0dc601da525930acc056c6677926f8dc8411d36fd6bff2e7",
+    "review_finding": "Reader needed to pin the Docker enrollment contract when a same-owner registry used another technology.",
+    "reviewed_paths": 12,
+    "source_dirty": false,
+    "source_revision": "072e730a8ec891febbb8ccbbef4b7e347d8e2aa6",
+    "status": "PASS_WITH_RECORDED_PATH_GAPS"
+  },
+  "owners": [
+    {
+      "counts": {
+        "agent": 1,
+        "feed": 2,
+        "resource": 1,
+        "site": 1,
+        "system": 2,
+        "task": 1,
+        "tool": 1,
+        "workload": 2
+      },
+      "paths": {
+        "agent_task": "OWNER_SIGNED_CONFIGURATION_ONLY",
+        "enrollment_binding": "NATIVE_SIGNED_ENROLLMENTS",
+        "observation_source": "SIGNED_RECEIPTS_JOINED_TO_VERIFIED_NATIVE_SOURCE",
+        "software_workload": "NATIVE_ENROLLMENT_AND_OBSERVATION",
+        "task_tool": "GAP_NO_INVOCATION_IN_QUIET_PROFILE",
+        "tool_resource": "GAP_NO_WIRE_EFFECT_IN_QUIET_PROFILE"
+      },
+      "source_refs": [
+        {
+          "heartbeat_sha256": "091f266532545233d218d4809b805fc169ea11647b5761e7a872cdd92ba107c0",
+          "native_result_sha256": "ef5f54e376eddaeab609867e59ea1080742d5e67dbe0df807c67fefd8d11f48a",
+          "producer_evidence_sha256": "13abf643631a296a28e3c59ac15708915fefa39ceb80651ad34b45a302db5b8b",
+          "registration_sha256": "76d57359b25538307ecdaa13de09fd46bee453d8d64930cec558a6af87bf7e70"
+        },
+        {
+          "heartbeat_sha256": "dc55d70866e376073b802d57036361ed813f071d44d4f29827a94517dafe9673",
+          "native_result_sha256": "39c102cec0a4c4fb851d545920c3fcf39a71188098f310507d681d796adfa5a4",
+          "producer_evidence_sha256": "b8401b39dad43da664a3fba3cc606863c40641c74c365a1d90949944670f1fd2",
+          "registration_sha256": "7f88bb55e7b175d92c8c20fb330b80e376682d9a6cbbd9424838bdd88083fd18"
+        }
+      ]
+    },
+    {
+      "counts": {
+        "agent": 1,
+        "feed": 2,
+        "resource": 1,
+        "site": 1,
+        "system": 2,
+        "task": 1,
+        "tool": 1,
+        "workload": 2
+      },
+      "paths": {
+        "agent_task": "OWNER_SIGNED_CONFIGURATION_ONLY",
+        "enrollment_binding": "NATIVE_SIGNED_ENROLLMENTS",
+        "observation_source": "SIGNED_RECEIPTS_JOINED_TO_VERIFIED_NATIVE_SOURCE",
+        "software_workload": "NATIVE_ENROLLMENT_AND_OBSERVATION",
+        "task_tool": "GAP_NO_INVOCATION_IN_QUIET_PROFILE",
+        "tool_resource": "GAP_NO_WIRE_EFFECT_IN_QUIET_PROFILE"
+      },
+      "source_refs": [
+        {
+          "heartbeat_sha256": "49f557edd639f392e759c4b4cc2f6d49565b0f3de4f9370b380bf2710e1e6dfc",
+          "native_result_sha256": "b5bb88be513fb331a7e9e032478a7810cad6823a6db114ed8e5393d880505921",
+          "producer_evidence_sha256": "a30b4a691e15188d9d915b44d4d47d5619fbb1a4fde4b01cd635859116b9115d",
+          "registration_sha256": "16e35d2cf6d3ab4576aad72bc02b6b0b4e52f649c61c37dd38a2999ca9c72982"
+        },
+        {
+          "heartbeat_sha256": "10c2f0e232aaeeadbde596e76edceaaedb34ecca973ea0f26fe5a8523b4fcb22",
+          "native_result_sha256": "ddf9cf0e50b7041e0db5d118dc5d2fdf81193431fbe16d3cf0b7a932695d316f",
+          "producer_evidence_sha256": "eedf0c199d69474b00ab064e8aba67bc2600d00cd534fcc2de2a21934500aae0",
+          "registration_sha256": "30333a656c478ed55f8ba118d4eb7edf43a968005ba3bbcafb07b5ab3a96a6ba"
+        }
+      ]
+    }
+  ],
+  "qualified_objects": 22,
+  "raw_index_sha256": "de2650911f9f62ceb2c20ffc42bc76ed25e9865502a9952993d3f04825a3f194",
+  "reviewed_paths": 12,
+  "scope": "Q-01 prepared Docker Desktop, native observations captured before owned cleanup, separately qualified loopback TLS on the captured inventory, no current liveness or action implied",
+  "small_roster_https_ms": {
+    "max": 7.142115,
+    "median": 3.9272535,
+    "samples": 14
+  },
+  "source_dirty": false,
+  "source_revision": "c030ab8287d86ba03f59b5cfeb124c59abb8eeae",
+  "status": "PASS_WITH_RECORDED_PATH_GAPS"
+}

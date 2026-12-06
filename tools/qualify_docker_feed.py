@@ -147,14 +147,20 @@ def toggle_fixture_network(output, network, observer, instance, cancelled, error
         errors.append(type(error).__name__)
 
 
-def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None, faults=False):
+def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None, faults=False, reservation=None):
     if report.exists():
         raise FileExistsError('fresh qualification output required')
-    output = report.parent / uuid.uuid4().hex
+    if reservation is None:
+        instance = uuid.uuid4().hex
+        system = instance if agent else uuid.uuid4().hex
+    else:
+        instance, system = reservation
+    if not registry.identifier(instance) or not registry.identifier(system) or (agent and instance != system):
+        raise ValueError('invalid fixture reservation')
+    output = report.parent / instance
     output.mkdir(mode=0o700)
     fixture.FAILURES = output
     run = fixture.run
-    instance = output.name
     owner, producer = owner or Ed25519PrivateKey.generate(), Ed25519PrivateKey.generate()
     private_dirs = ('pki', 'config', 'helper', 'observer')
     for directory in private_dirs:
@@ -164,7 +170,6 @@ def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None, faul
     fixture.write(output / 'config/owner.pub', owner.public_key().public_bytes_raw())
     registry_path = output / 'config/registry.sqlite'
     control = registry.Registry(registry_path, owner.public_key())
-    system = instance if agent else uuid.uuid4().hex
     component = 'authorizer' if agent else 'workload'
     result = {'status': 'INCOMPLETE', 'source_revision': run('git', 'rev-parse', 'HEAD'),
               'source_dirty': bool(run('git', 'status', '--porcelain')), 'image': WORKLOAD_IMAGE,
@@ -222,6 +227,8 @@ def qualify(samples, report, *, agent=False, owner=None, scheduled_ns=None, faul
                   'producer': producer.public_key().public_bytes_raw().hex(), 'source_id': uuid.uuid4().hex,
                   'owner_id': sha256(owner.public_key().public_bytes_raw()).hexdigest(), 'samples': samples,
                   'component': component, 'scheduled_ns': scheduled_ns, 'faults': faults, **profile}
+        if reservation is not None:
+            fixture.write(output / 'observer-config.json', config)
         command = ('import json,sys; from tools.qualify_docker_feed import observe; '
                    'print(json.dumps(observe(json.load(sys.stdin))))')
         wait = max(0, (scheduled_ns - time.time_ns()) / 1e9) if scheduled_ns is not None else 0
