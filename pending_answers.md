@@ -1278,3 +1278,7 @@ Q-01, Q-02 and the prepared Q-03 software and agent monitoring evidence are veri
 ### 6 December 2026 — Customer action and recovery authority
 
 The owner selected **Approve this authority design**. Use separate customer requester, approver and recovery accounts through the existing signed broker, with no self-approval. If the broker is unavailable, the customer uses its authorized native recovery procedure and reconciles the observed state afterward. The approval covers the customer role and broker design. No emergency dispatch path, customer production access, provider budget or independent-custody exception was granted.
+
+### 6 December 2026 — Local Stage 6 packaging disposition
+
+Requested a specific owner decision to start local Stage 6 packaging while genuine joined investigation, fresh native response and recovery, actual DRONA analysis and the matched operator trial remain open. Until a disposition is recorded, the approved roadmap retains its Stage 5 exit prerequisite for Stage 6. Local packaging would not authorize customer deployment, paid infrastructure, baseline freeze or release acceptance. The fresh standard-Linux and independent-custody facilities remain separate prerequisites.
