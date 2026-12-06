@@ -271,6 +271,9 @@ def main():
         save_private(native.state / 'demo-compose.json', native.overlay)
         native.start()
         result.update(collect(native, telemetry), status='PASS')
+    except Exception as error:
+        result['error_type'] = type(error).__name__
+        raise
     finally:
         errors = []
         remaining = {}
@@ -298,7 +301,8 @@ def main():
             if errors or any(items for scope in remaining.values() for items in scope.values()):
                 result['status'] = 'INCOMPLETE'
             fixture.write(output / 'result.json', result)
-            attempt.finish('PASS' if result['status'] == 'PASS' else 'FAIL', cleanup=result['cleanup'])
+            attempt.finish('PASS' if result['status'] == 'PASS' else 'FAIL', error_type=result.get('error_type'),
+                           cleanup_errors=errors, cleanup_remaining=remaining)
     raise SystemExit(result['status'] != 'PASS')
 
 
