@@ -24,3 +24,11 @@ Use the same pinned environment and fresh five-minute clock evidence as the [joi
 .venv/bin/python -m tools.qualify_stage5_customer verify .local/stage5-customer-run \
   --trust-sha256 "$INDEPENDENT_CUSTOMER_EVIDENCE_DIGEST"
 ```
+
+## Native result on 9 December 2026
+
+The clean CPU-only candidate `fac6e4d27ad3684d282c6cde651b252c9021789a` passed all four joined reads, followed by one verified restriction and one separately authorized recovery. The original root and its delegation returned zero protected bytes after the restriction and after recovery. The replacement read the original in-scope resource, while the legitimate sibling completed two verified reads of its enrolled Twenty Company. Both lost replies reconciled read-only, and the respective brokers each dispatched once.
+
+The live HTTPS checks exercised 14 response requests and 15 recovery requests, including self-approval, expired and replayed approvals, ungranted incidents, pre-approval dispatch and operation retries. The offline verifier refused a wrong digest, a modified operator capture and an altered denial frame. All 172 focused tests passed. The eight model calls served the preceding joined case from the pinned local model, with zero remote provider calls and DRONA offline. Both operator listeners closed, and exact owned inventories returned empty.
+
+Three earlier captures remain private. The first stopped at the checkout-local worker package check. The second stopped during the first model request after the runtime selected the GPU. The third verified all joined reads, then stopped before broker dispatch because the root denial was compared to the delegate’s execution. The final run used verified checkout-local packages, CPU-only inference and the corrected root binding. [Redacted results and attempt digests](../evidence/stage5-joined-customer-response-recovery.json)
