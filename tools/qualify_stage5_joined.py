@@ -192,9 +192,6 @@ def qualify(args):
         result['error_type'] = type(error).__name__
         write(output / 'failure.txt', traceback.format_exc().encode())
     finally:
-        clock.close()
-        if model is not None:
-            write(output / 'model-calls.json', model.calls)
         if joined is not None:
             try:
                 errors, remaining = joined.close()
@@ -224,7 +221,19 @@ def qualify(args):
             except Exception as error:
                 cleanup_errors.append('twenty-fixture:' + type(error).__name__)
         for actor in ('service-a', 'service-b', 'delegated-b'):
-            (output / 'agent' / actor / 'dispatch.key').unlink(missing_ok=True)
+            try:
+                (output / 'agent' / actor / 'dispatch.key').unlink(missing_ok=True)
+            except OSError as error:
+                cleanup_errors.append(f'{actor}-key-cleanup:{type(error).__name__}')
+        try:
+            clock.close()
+        except OSError as error:
+            cleanup_errors.append('clock-close:' + type(error).__name__)
+        if model is not None:
+            try:
+                write(output / 'model-calls.json', model.calls)
+            except (OSError, ValueError, TypeError) as error:
+                cleanup_errors.append('model-evidence:' + type(error).__name__)
         expected_cleanup = {'twenty_ingress', 'agent', 'twenty_fixture'}
         clean = (not cleanup_errors and set(cleanup) == expected_cleanup
                  and all(not ids for group in cleanup.values() for ids in group.values()))
@@ -232,7 +241,11 @@ def qualify(args):
             result['status'] = 'INCOMPLETE'
         result.update(cleanup=cleanup, cleanup_errors=cleanup_errors,
                       attempted_cases=attempt.value.get('attempted_cases', []), product_acceptance='INCOMPLETE')
-        write(output / 'result.json', result)
+        try:
+            write(output / 'result.json', result)
+        except (OSError, ValueError, TypeError) as error:
+            result['status'] = 'INCOMPLETE'
+            cleanup_errors.append('result-evidence:' + type(error).__name__)
         attempt.finish('PASS' if result['status'] == 'PASS' else 'FAIL',
                        error_type=result.get('error_type'), cleanup_errors=cleanup_errors, cleanup_remaining=cleanup)
     return result
