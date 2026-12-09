@@ -213,7 +213,8 @@ def qualify(args, *, follow_up=None):
             except Exception as error:
                 cleanup_errors.append('agent-export:' + type(error).__name__)
         manifest = attempt.value.get('fixture')
-        if manifest is not None:
+        # records_for registers the Twenty fixture until Native registers its own.
+        if manifest is not None and 'state_dir' in manifest:
             try:
                 demo_native.cleanup(manifest)
                 cleanup['agent'] = {kind: demo_native.owned_ids(manifest, kind) for kind in ('container', 'network')}

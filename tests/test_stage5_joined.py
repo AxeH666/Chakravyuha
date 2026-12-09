@@ -76,16 +76,18 @@ class TwentyReceiptTests(unittest.TestCase):
 
 
 class QualificationCleanupTests(unittest.TestCase):
-    def test_clock_and_evidence_failures_do_not_skip_owned_fixture_teardown(self):
+    def test_owned_teardown_handles_startup_clock_and_evidence_failures(self):
         base = qualification.runtime.ROOT / '.local'
         base.mkdir(mode=0o700, exist_ok=True)
-        for failed_receipt in ('model-calls.json', 'result.json'):
+        for failed_receipt in ('model-calls.json', 'result.json', 'agent-startup'):
             with self.subTest(failed_receipt=failed_receipt), ExitStack() as stack:
                 output = Path(stack.enter_context(TemporaryDirectory(dir=base)))
                 output.rmdir()
                 args = SimpleNamespace(output=output, upstream=Mock(read_bytes=lambda: b'recipe'),
                                        clock_preflight=Mock(), packages=Mock())
-                manifest = {'project': 'owned-agent'}
+                early = failed_receipt == 'agent-startup'
+                manifest = ({'project': 'owned-twenty', 'deployment_id': 'twenty-fixture'} if early
+                            else {'project': 'owned-agent', 'state_dir': str(output / 'state')})
                 attempt = Mock(value={'fixture': manifest})
                 native = Mock(state=output / 'agent', overlay={'services': {'authorizer': {}}})
                 ingress = Mock(instance='owned-ingress')
@@ -109,21 +111,30 @@ class QualificationCleanupTests(unittest.TestCase):
                 stack.enter_context(patch.object(qualification.runtime, 'run', return_value=''))
                 cleanup = stack.enter_context(patch.object(qualification.demo_native, 'cleanup'))
                 stack.enter_context(patch.object(qualification.demo_native, 'owned_ids', return_value=[]))
+                native_factory = Mock(return_value=native)
+                if early:
+                    native_factory.side_effect = ValueError('agent fixture not registered')
                 stack.enter_context(patch.multiple(
                     qualification, preflight=Mock(return_value='clock-pin'), attempt_for=Mock(return_value=attempt),
                     DeadlineEpoch=Mock(return_value=clock), LocalModel=Mock(return_value=SimpleNamespace(calls=[])),
                     prepare=prepare, inspected_origin=Mock(return_value={}),
-                    records_for=Mock(return_value={'customer_a': {'company': 'record'}}), Native=Mock(return_value=native),
+                    records_for=Mock(return_value={'customer_a': {'company': 'record'}}), Native=native_factory,
                     JoinedTwenty=Mock(return_value=ingress), run_investigation=Mock(return_value={}),
                     retire=retire, write=write))
                 result = qualification.qualify(args)
                 self.assertEqual(result['status'], 'INCOMPLETE')
                 if failed_receipt == 'model-calls.json':
                     self.assertIn('clock-close:OSError', result['cleanup_errors'])
-                kind = 'model' if failed_receipt == 'model-calls.json' else 'result'
-                self.assertIn(f'{kind}-evidence:OSError', result['cleanup_errors'])
-                ingress.close.assert_called_once_with()
-                native.export.assert_called_once_with()
-                cleanup.assert_called_once_with(manifest)
+                if early:
+                    self.assertEqual(result['cleanup_errors'], [])
+                    ingress.close.assert_not_called()
+                    native.export.assert_not_called()
+                    cleanup.assert_not_called()
+                else:
+                    kind = 'model' if failed_receipt == 'model-calls.json' else 'result'
+                    self.assertIn(f'{kind}-evidence:OSError', result['cleanup_errors'])
+                    ingress.close.assert_called_once_with()
+                    native.export.assert_called_once_with()
+                    cleanup.assert_called_once_with(manifest)
                 retire.assert_called_once_with({})
                 self.assertEqual(attempt.finish.call_args.args, ('FAIL',))

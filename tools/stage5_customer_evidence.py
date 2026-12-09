@@ -69,8 +69,11 @@ def verify_workflow(directory, name, incident, request_id, controller, outcome, 
     verify_stream(entries, broker, policy.DOMAIN, {f: checkpoint[f] for f in ('count', 'head')})
     events = [entry['value'] for entry in entries]
     states = [event['state'] for event in events if event['request_id'] == request_id]
+    dispatch_field = 'action' if name == 'response' else 'ticket_id'
+    dispatched = [event for event in events if event['state'] == 'executing'
+                  and event['request_id'] == request_id and dispatch_field in event['detail']]
     result = rows['verified']['reply']['result']
-    require(checkpoint['policy'] == policy.POLICY_ID and states.count('verified') == 1
+    require(checkpoint['policy'] == policy.POLICY_ID and len(dispatched) == states.count('verified') == 1
             and states.index('approved') < states.index('executing') < states.index('verified')
             and result['outcome'] == outcome and events[-1]['detail'] == result,
             'verified effect not bound to the approved broker journal')
