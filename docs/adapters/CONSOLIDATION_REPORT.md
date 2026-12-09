@@ -233,7 +233,7 @@ sha256sum --check qualified-helpers.tar.sha256 && docker image load --input qual
 python3 tools/onboard_twenty.py --fresh-dependencies
 ```
 
-The qualified host exported a 60,290,560-byte archive. On the same containerd-backed daemon, each image was also saved under a unique temporary name, removed under that name and reloaded. Both digests resolved under their restored names. The test removed its temporary tags and checked the original qualified tags again. A separate fresh daemon remains untested.
+The qualified host exported a 60,290,560-byte archive. On the same containerd-backed daemon, each image was also saved under a unique temporary name, removed under that name and reloaded. Both digests resolved under their restored names. The test removed its temporary tags and checked the original qualified tags again. The later standard-Linux rehearsal used a separate daemon with both helper images already provisioned.
 
 The printed measurement covers installation through independent verification of the exact native trial after cleanup. The local ledger separates locked dependency installation, Compose acquisition, image preparation, fixture work and archive verification. Add `--full-demo` to request the Treasury, world, worker and restore checks described above.
 
@@ -242,6 +242,16 @@ The first checkout exited before Docker preflight because the launcher used an u
 Clean source `ae11853` passed 15 focused tests and native attempt `91e2880b8877436fb1897117547ab248`. A fresh shallow checkout took 2.039 seconds using local Git transport. The one launcher invocation took 302.363 seconds, including 13.595 seconds for the locked Python install, 25.378 seconds for the pinned upstream recipe, 262.025 seconds for owned deployment and response, and 0.276 seconds for archive verification. The checkout-through-verification wall duration was 304.472 seconds. The broker recorded one operator-authorized write, independent evidence confirmed exact-key revocation and continued sibling reads, and cleanup completed before the final verification.
 
 The run used Python 3.12.3, uv 0.10.9, Docker Engine 29.9.3 and Docker Compose 5.7.0. It reused all seven pinned runtime images and downloaded Python dependencies into an empty cache. Host and Docker installation, release image transfer and remote Git clone time are outside this measurement. The short prepared-host enrollment timings of 6.588 seconds for Twenty and 6.888 seconds for Paperless measured a later, narrower step. [Redacted measurement](../evidence/twenty-fresh-onboarding.json) · [Earlier measurement boundaries](PAPERLESS_REUSE.md) · [PR #158](https://github.com/AxeH666/Chakravyuha/pull/158)
+
+### Prepared standard-Linux rehearsal
+
+On 10 December 2026, a fresh checkout of `bbccd0e` ran the launcher in a restricted Ubuntu 24.04.5 LTS VM using the guest's own Docker daemon. The launcher created a new virtual environment with a staged uv cache, read the pinned local Twenty Compose recipe and reused seven verified images. The non-root runner had temporary Docker access inside the guest. This run used one owned synthetic Twenty workspace with local approval and signing roles.
+
+The target and sibling credentials could both read before the response. One signed operator approval produced one persisted writer claim. The distinct readback signer recorded three target HTTP 403 responses with zero protected bytes and three permitted sibling reads. A separate signer attested to two completed business workflows. The launcher verified the signed archive after removing the fixture. A second offline verification accepted the retained archive and refused altered trial bytes and a substituted workspace.
+
+The launcher took 232.895 seconds from invocation through verification, including 231.286 seconds for the owned deployment and response and 0.205 seconds for archive verification. Preparation and transfer of the checkout, VM, images and dependency cache are outside this timing. The first image import left five public images without names. Their exact names and digests were resolved and checked before runtime. An interrupted native attempt produced no final protection proof. Its VM state was retained before its two scope-labelled fixture groups were removed.
+
+The successful fixture left no guest containers, volumes or extra networks and no application listener on the reserved guest port. The guest was powered off and reset to the qualification entry snapshot after preserving both attempts. The standard-Linux preflight reported `READY_TO_MEASURE`. Full platform qualification, the customer-controlled cold installation and activation cohort, independent customer administration and custody remain open. [Redacted measurement](../evidence/stage6-native-twenty-first-protection.json)
 
 ## Paperless broker integration
 
