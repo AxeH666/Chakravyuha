@@ -1,0 +1,181 @@
+{
+  "agent_image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
+  "authenticated_image_sources": 13,
+  "cleanup": {
+    "agent": {
+      "container": [],
+      "network": [],
+      "volume": []
+    },
+    "twenty_fixture": {
+      "network": [],
+      "storage": [],
+      "workload": []
+    },
+    "twenty_ingress": {
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    }
+  },
+  "cleanup_errors": [],
+  "clock_preflight_sha256": "b11dec1d4ee02d4cb96a68a437504aaae4e114213fdeeb50e7a07408fc4ccaa9",
+  "clock_samples": 2992,
+  "clock_seconds": 300.035864206,
+  "date": "2026-12-09",
+  "drona": "OFFLINE",
+  "focused_tests": {
+    "failed": 0,
+    "passed": 172,
+    "skipped": 0
+  },
+  "inference_device": "CPU",
+  "linked_reads": 4,
+  "model": "qwen3:1.7b",
+  "model_calls": 8,
+  "model_manifest_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "model_objects_verified": 5,
+  "native_source": "fac6e4d27ad3684d282c6cde651b252c9021789a",
+  "native_workflow": {
+    "current_authority": "UNKNOWN",
+    "dispatches": {
+      "recovery": 1,
+      "response": 1
+    },
+    "evidence_sha256": "3965ab6788a68b1ea3176dfab954f8e489c65fcd0c6635b53f9c44553b429bb5",
+    "product_acceptance": "INCOMPLETE",
+    "recovery": "AGENT_TASK_AUTHORITY_RECOVERED",
+    "restriction": "AGENT_TASK_AUTHORITY_RESTRICTED",
+    "retired_protected_bytes": 0,
+    "sibling_company_reads": 2,
+    "state": "VERIFIED_NATIVE_CAPTURE"
+  },
+  "offline_tamper_controls": [
+    "Refused: customer evidence pin differs",
+    "Refused: private workflow capture altered",
+    "Refused: API framing differs"
+  ],
+  "ollama": "0.17.7",
+  "operator_http": {
+    "recovery": 15,
+    "response": 14
+  },
+  "private_capture_sha256": {
+    "customer/evidence.json": "3965ab6788a68b1ea3176dfab954f8e489c65fcd0c6635b53f9c44553b429bb5",
+    "customer/recovery-checkpoint.json": "e3ac67ecf8b8ff7b885c1eedfbd11d67e64d93f74780e3ed49ea8f38f51c0db9",
+    "customer/response-checkpoint.json": "e87e0c4038526ecd2b6ba19cdc9509cdab77af80880d01b8e026508b0a6cdaf0",
+    "result.json": "eb14c4ad2d0f4ddf3f740b8b5119fa2bb4d4a124de5e2307c76f6c92aa1fdead"
+  },
+  "product_acceptance": "INCOMPLETE",
+  "profile": "Ubuntu 24.04.5 LTS amd64; Docker 29.9.3/API 1.56; Compose 5.7.0",
+  "recipe_sha256": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
+  "refused_customer_controls": {
+    "recovery": [
+      "approval-already-used",
+      "approval-replay",
+      "approver-dispatch",
+      "expired-approval",
+      "foreign-owner",
+      "premature-approval",
+      "self-approval",
+      "unapproved",
+      "wrong-request-role"
+    ],
+    "response": [
+      "approval-already-used",
+      "approver-dispatch",
+      "expired-approval",
+      "foreign-owner",
+      "premature-approval",
+      "self-approval",
+      "unapproved",
+      "wrong-request-role"
+    ]
+  },
+  "remote_provider_calls": 0,
+  "requirements": [
+    "Q-04",
+    "Q-05",
+    "D-OI-05",
+    "D-OI-08",
+    "D-OI-09"
+  ],
+  "retained_incomplete_attempts": [
+    {
+      "attempted_cases": [],
+      "cleanup": {
+        "twenty_fixture": {
+          "network": [],
+          "storage": [],
+          "workload": []
+        }
+      },
+      "cleanup_errors": [
+        "agent:RuntimeFailure"
+      ],
+      "diagnosis": "Worker packages were outside the fixed checkout-local package directory. Twenty cleanup verified. An early cleanup diagnostic used the Twenty manifest as an agent manifest.",
+      "receipt_sha256": "ee5cab24048e3e35979a354fa0d6cfed4124b7d2fc410b358530d24abd843825",
+      "source": "9118f738ddddf338f6ade9fe2c36c48658bd4b36",
+      "state": "INCOMPLETE"
+    },
+    {
+      "attempted_cases": [
+        "root-a"
+      ],
+      "cleanup": {
+        "agent": {
+          "container": [],
+          "network": [],
+          "volume": []
+        },
+        "twenty_fixture": {
+          "network": [],
+          "storage": [],
+          "workload": []
+        },
+        "twenty_ingress": {
+          "containers": [],
+          "networks": [],
+          "volumes": []
+        }
+      },
+      "cleanup_errors": [],
+      "diagnosis": "The first model request timed out during automatic GPU loading. All owned inventories returned empty.",
+      "receipt_sha256": "4707096de2fe27d890048a5552a119bb5c2ff89a4f03c277cb87e1033e74b4c8",
+      "source": "db90c7b3bef530e2a7d288f11a341bff5fddb745",
+      "state": "INCOMPLETE"
+    },
+    {
+      "attempted_cases": [
+        "root-a",
+        "root-b",
+        "delegated-b",
+        "root-b-after"
+      ],
+      "cleanup": {
+        "agent": {
+          "container": [],
+          "network": [],
+          "volume": []
+        },
+        "twenty_fixture": {
+          "network": [],
+          "storage": [],
+          "workload": []
+        },
+        "twenty_ingress": {
+          "containers": [],
+          "networks": [],
+          "volumes": []
+        }
+      },
+      "cleanup_errors": [],
+      "diagnosis": "All four joined reads verified. The final root denial was compared to the delegate execution instead of the separately verified root execution. No broker dispatched. All owned inventories returned empty.",
+      "receipt_sha256": "f44e2e268c4330210ce02176e0de490ac4f22b37b467297ec185f87ac917f737",
+      "source": "9c2d49ee429856dd123bb94446ef4baab5c8c4f5",
+      "state": "INCOMPLETE"
+    }
+  ],
+  "schema": "stage5-customer-native-index-v1",
+  "state": "PASS"
+}

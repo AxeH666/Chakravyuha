@@ -2,6 +2,7 @@
 
 import argparse
 from hashlib import sha256
+from functools import partial
 import json
 import os
 from pathlib import Path
@@ -107,7 +108,7 @@ def records_for(prepared, enrollment, attempt):
     return records
 
 
-def run_investigation(output, native, model, source, attempt, joined):
+def run_investigation(output, native, model, source, attempt, joined, *, follow_up=None):
     native.start()
     joined.roots, joined.incident = native.workers, secrets.token_hex(16)
     joined.start()
@@ -142,16 +143,22 @@ def run_investigation(output, native, model, source, attempt, joined):
                  twenty_tail=dict(count=len(entries), head=digest(entries[-1])))
     write(output / 'joined-trust.json', trust)
     result = verify(output, digest(trust))
-    return result | {'trust_sha256': digest(trust), 'operator_inventory_controls': scoped_read_controls}
+    result.update(trust_sha256=digest(trust), operator_inventory_controls=scoped_read_controls)
+    if follow_up is not None:
+        relay = partial(joined.read_company, native=native, enrollment_pin=enrollment_pin,
+                        observer=bridge, output=output)
+        result['customer_workflow'] = follow_up(output, native, joined, result, relay)
+    return result
 
 
-def qualify(args):
+def qualify(args, *, follow_up=None):
     output = args.output.absolute()
     require(output.parent.resolve() == runtime.ROOT / '.local', 'fresh checkout-private output required')
     require(not runtime.run('git', 'status', '--porcelain'), 'clean checked-out source required')
     source = runtime.run('git', 'rev-parse', 'HEAD')
     output.mkdir(mode=0o700)
-    attempt = attempt_for('stage5_joined_software_agent', output / 'attempts')
+    cohort = 'stage5_joined_software_agent' if follow_up is None else 'stage5_joined_customer_workflow'
+    attempt = attempt_for(cohort, output / 'attempts')
     planned = [case for case, *_ in CASES]
     result = dict(status='INCOMPLETE', source=source, image=IMAGE, planned_cases=planned)
     prepared = output / 'prepared'
@@ -186,7 +193,7 @@ def qualify(args):
         joined = JoinedTwenty(directory, enrollment | {'company': {'id': records['customer_a']['company']}},
                               origin, attempt, owner=native.owner)
         joined.records = records
-        result.update(run_investigation(output, native, model, source, attempt, joined))
+        result.update(run_investigation(output, native, model, source, attempt, joined, follow_up=follow_up))
         result['status'] = 'PASS'
     except Exception as error:
         result['error_type'] = type(error).__name__
@@ -206,7 +213,8 @@ def qualify(args):
             except Exception as error:
                 cleanup_errors.append('agent-export:' + type(error).__name__)
         manifest = attempt.value.get('fixture')
-        if manifest is not None:
+        # records_for registers the Twenty fixture until Native registers its own.
+        if manifest is not None and 'state_dir' in manifest:
             try:
                 demo_native.cleanup(manifest)
                 cleanup['agent'] = {kind: demo_native.owned_ids(manifest, kind) for kind in ('container', 'network')}
