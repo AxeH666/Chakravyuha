@@ -46,7 +46,8 @@ function panel(title, subtitle='') { const n=el('section','panel');const h=el('d
 function historicalViewer(snapshot) {
   return role==='viewer' && snapshot?.mode==='HISTORICAL_REPLAY'
     && ((snapshot.adapter && snapshot.freshness?.status==='replay')
-      || (snapshot.kind==='agent-investigation-v1' && snapshot.freshness?.status==='historical'));
+      || (snapshot.kind==='agent-investigation-v1' && snapshot.freshness?.status==='historical')
+      || snapshot.kind==='joined-operator-trial-v1');
 }
 function comparableSnapshot(snapshot){
   const value={...snapshot,observed_at_ns:null};
@@ -729,6 +730,27 @@ function agentPage(main,active){
   effects.append(note('Resource-handle fencing NOT CLAIMED. Historical verification does not grant current access.'));
   main.append(effects);
 }
+function comparisonPage(main) {
+  main.append(note('Operator rehearsal · Historical synthetic evidence · Current authority unknown'));
+  for (const entry of view.cases) {
+    const item=panel('Case '+entry.id);
+    if (view.arm==='joined') {
+      item.append(dataList({'Computed relationship':entry.relation}));
+    }
+    for (const [label, receipt] of [['Agent evidence',entry.agent],['Twenty evidence',entry.twenty]]) {
+      const source=el('details','action');
+      source.append(el('summary','',label));
+      if (receipt) {
+        source.append(dataList({'Company':receipt.company,'Root task':receipt.root_task,
+          'Operation commitment':receipt.operation,'Native receipt':receipt.native_receipt,'Wire receipt':receipt.wire_receipt}));
+      } else {
+        source.append(note('Source unavailable'));
+      }
+      item.append(source);
+    }
+    main.append(item);
+  }
+}
 function render(){
   const screen=location.hash.slice(1).split('?')[0]||'overview',active=Object.hasOwn(screens,screen)?screen:'overview',main=$('#main');
   const previousChoice=$('#scenario-choice');
@@ -743,6 +765,7 @@ function render(){
   const head=el('div','page-head'),heading=el('div');
   heading.append(el('span','eyebrow',systemName || 'ChakraView'),el('h1','',screens[active][0]),el('p','',screens[active][1]));
   head.append(heading,pill('Acceptance incomplete','unknown'));main.append(head);
+  if(view?.kind==='joined-operator-trial-v1'){comparisonPage(main);return;}
   if(view?.kind==='agent-investigation-v1'){agentPage(main,active);return;}
   if(view?.demo_profile){demoPage(main,active);return;}
   if(view){
