@@ -21,6 +21,7 @@ from tools.stage5_joined_evidence import verify
 
 
 ARMS = ('separate', 'joined')
+CASES = ('linked', 'unrelated', 'missing-agent', 'missing-twenty', 'conflicting')
 
 
 def packet(cases, arm):
@@ -38,8 +39,8 @@ def unavailable():
     raise PermissionError('this viewer is scoped to minimized comparison evidence')
 
 
-def serve(capture, trust_pin, seed_file, directory, arm, *, seconds=900):
-    if type(seconds) is not int or not 1 <= seconds <= 1800 or arm not in ARMS:
+def serve(capture, trust_pin, seed_file, directory, arm, case, *, seconds=900):
+    if type(seconds) is not int or not 1 <= seconds <= 1800 or arm not in ARMS or case not in CASES:
         raise ValueError('bounded comparison viewer required')
     directory = Path(directory).absolute()
     private_root = (runtime.ROOT / '.local').resolve()
@@ -49,7 +50,9 @@ def serve(capture, trust_pin, seed_file, directory, arm, *, seconds=900):
     if len(seed) != 32:
         raise ValueError('32-byte private comparison seed required')
     verified = verify(capture, trust_pin, comparison_seed=seed.hex())
-    cases = verified['comparison']['cases']
+    cases = [row for row in verified['comparison']['cases'] if row['control'] == case]
+    if len(cases) != 1:
+        raise ValueError('exactly one verified comparison case required')
     evidence = packet(cases, arm)
     incident = secrets.token_hex(16)
     view = dict(kind='joined-operator-trial-v1', mode='HISTORICAL_REPLAY', incident_id=incident,
@@ -85,9 +88,10 @@ def main():
     parser.add_argument('--seed-file', required=True, type=Path)
     parser.add_argument('--session', required=True, type=Path)
     parser.add_argument('--arm', choices=ARMS, required=True)
+    parser.add_argument('--case', choices=CASES, required=True)
     parser.add_argument('--seconds', type=int, default=900)
     args = parser.parse_args()
-    api = serve(args.capture, args.trust_sha256, args.seed_file, args.session, args.arm, seconds=args.seconds)
+    api = serve(args.capture, args.trust_sha256, args.seed_file, args.session, args.arm, args.case, seconds=args.seconds)
     print(api.origin, flush=True)
     print('Private access token: ' + str(args.session / 'session.json'), flush=True)
     stopped = threading.Event()

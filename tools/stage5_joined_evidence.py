@@ -160,7 +160,8 @@ def verify(directory, trust_pin, *, comparison_seed=None):
                   investigation=pairs['delegated-b'], controls=controls, linked_reads=pairs,
                   model_calls=calls, remote_provider_calls=0, DRONA='OFFLINE')
     if comparison_seed is not None:
-        result['comparison'] = dict(cases=comparison_cases(comparison_seed, agent_rows, software_rows, trust['owner']),
+        seed = digest([comparison_seed, trust_pin])
+        result['comparison'] = dict(cases=comparison_cases(seed, agent_rows, software_rows, trust['owner']),
                                     observed_at_ns=max(row['observed_ns'] for row in rows.values()))
     return result
 
