@@ -18,7 +18,7 @@ The verifier uses a separately selected trust digest, verifies the agent report 
 | Conflicting evidence | Supply the other native Company at the projection boundary for the selected operation. The projection reports `UNKNOWN` and emits no effect assertion. The complete capture verifier also refuses any mismatch between the signed ingress event and mapped Company. |
 | Cross-owner access | Refuse a differently scoped investigation request. Verify the existing operator inventory also refuses the other owner and unauthenticated access. |
 
-Run on the owned native migration daemon and clean candidate checkout. Use the independently verified five-minute clock gate, same pinned worker packages and images, local `qwen3:1.7b` model, and D1 Twenty Compose recipe. Keep all raw wire and framework captures private, including incomplete attempts. Run the analysis offline with the digest recorded in the original qualification output.
+Run on the owned native migration daemon from a short, private, clean candidate checkout. The complete host-side PostgreSQL socket path, including `.s.PGSQL.5432`, must fit the Linux 107-byte limit. Use the independently verified five-minute clock gate, same pinned worker packages and images, local `qwen3:1.7b` model, and D1 Twenty Compose recipe. Keep all raw wire and framework captures private, including incomplete attempts. Run the analysis offline with the digest recorded in the original qualification output.
 
 ```sh
 .venv/bin/python -m tools.qualify_stage5_joined run \
@@ -29,3 +29,9 @@ Run on the owned native migration daemon and clean candidate checkout. Use the i
 ```
 
 The run checks native transport confinement, the existing scoped operator inventory and exact fixture retirement. This is one bounded Stage 5.1 case for Q-04, the applicable Q-05 evidence and D-OI-05/07. Stage 5.2 retains separate customer requester, approver and recovery, native response readback, and retained-authority fencing. Android, DRONA live analysis, the matched operator trial, cold customer deployment, independent custody, and the original release gates remain open.
+
+## Native result on 9 December 2026
+
+The fresh run at `6eb43fd6931723b9239d4a56a8a42a7c6ebe760e` passed all four planned reads on Ubuntu 24.04.5. The delegated case and sibling after-read both reached Twenty. The signed evidence verified offline. The same-Company different operation stayed `UNRELATED`, both missing-source controls and the conflicting Company control yielded `UNKNOWN`, and foreign-owner access was refused. The existing operator inventory returned 403 for a foreign owner, 401 without an account and 404 for an absent task. Eight calls went to the pinned loopback model and zero went to a remote provider. All owned container, network and volume inventories were empty after cleanup.
+
+The initial startup stopped before any business case because the host PostgreSQL Unix socket path was 127 bytes long. The clean rerun used the same source in a shorter checkout. Both attempts and their cleanup results are retained privately. [Redacted native evidence index](../evidence/stage5-joined-software-agent.json)

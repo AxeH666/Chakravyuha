@@ -1,0 +1,84 @@
+{
+  "agent_image": "sha256:d42f4912610156e8c1a165307d81b1085b6c500b8cf9a709df6ef6e6d20a5469",
+  "attempted_cases": [
+    "root-a",
+    "root-b",
+    "delegated-b",
+    "root-b-after"
+  ],
+  "authenticated_image_sources": 13,
+  "cleanup": {
+    "agent": {
+      "container": [],
+      "network": [],
+      "volume": []
+    },
+    "twenty_fixture": {
+      "network": [],
+      "storage": [],
+      "workload": []
+    },
+    "twenty_ingress": {
+      "containers": [],
+      "networks": [],
+      "volumes": []
+    }
+  },
+  "clock_preflight_sha256": "5af9342004e8f087b808f79b5f2ddb4f56afe0abe7dff878f7502632a8f5e598",
+  "clock_samples": 2995,
+  "clock_seconds": 300.040097663,
+  "controls": {
+    "conflicting_company_projection": "UNKNOWN",
+    "cross_owner": "REFUSED",
+    "missing_agent_source": "UNKNOWN",
+    "missing_twenty_source": "UNKNOWN",
+    "same_company_other_operation": "UNRELATED"
+  },
+  "current_authority": "UNKNOWN",
+  "date": "2026-12-09",
+  "drona": "OFFLINE",
+  "first_attempt": {
+    "attempted_cases": 0,
+    "cause": "127-byte native PostgreSQL socket path exceeded the Linux 107-byte limit.",
+    "owned_cleanup_empty": true,
+    "receipt_sha256": "6a2df8bf642822299010aca8e98c628a560d23b88ea87bcf3a8ce986337bd336",
+    "source": "6eb43fd6931723b9239d4a56a8a42a7c6ebe760e",
+    "state": "INCOMPLETE"
+  },
+  "linked_cases": [
+    "root-a",
+    "root-b",
+    "delegated-b",
+    "root-b-after"
+  ],
+  "model": "qwen3:1.7b",
+  "model_calls": 8,
+  "model_manifest_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
+  "model_objects_verified": 5,
+  "native_source": "6eb43fd6931723b9239d4a56a8a42a7c6ebe760e",
+  "ollama": "0.17.7",
+  "operator_inventory_controls": {
+    "absent_task": 404,
+    "foreign_owner": 403,
+    "no_account": 401
+  },
+  "planned_cases": [
+    "root-a",
+    "root-b",
+    "delegated-b",
+    "root-b-after"
+  ],
+  "private_capture_sha256": {
+    "agent/report-package/report.json": "b3b57275a0df7fe42d853ae2ac6ff79cbe87d7ecd45dc9e70f6b73ce88738108",
+    "joined-trust.json": "492bfd55be3d85e844b82a9a5b8bff99f4a6fb08935ea9ecbc99edf9088f084b",
+    "result.json": "d5c0befc733505a052e51af41b3a5b06745af950898b59c8be4935f6cd9691db",
+    "twenty-decisions.json": "88e632072df32a442946e10d83abab7caa4f3ff21536f42c348964464eef9643"
+  },
+  "product_acceptance": "INCOMPLETE",
+  "profile": "Ubuntu 24.04.5 LTS amd64; Docker 29.9.3/API 1.56; Compose 5.7.0",
+  "recipe_sha256": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
+  "remote_provider_calls": 0,
+  "schema": "stage5-joined-native-index-v1",
+  "selected_case": "delegated-b",
+  "state": "PASS"
+}
