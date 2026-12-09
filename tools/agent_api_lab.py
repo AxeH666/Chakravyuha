@@ -323,7 +323,8 @@ class Native:
             raise
         finally:connection.close()
 
-    def framework(self,label,name,model,prompt,*,delegated=False,note='Assigned lookup',allow_denied_failure=False):
+    def framework(self, label, name, model, prompt, *, delegated=False, note='Assigned lookup',
+                  allow_denied_failure=False, read_allowed=None):
         binding=self.child if delegated else self.workers[name]
         root=self.workers['service-a'] if delegated else binding
         native_actor=root['principal'];seen=[];api_error=False
@@ -337,11 +338,15 @@ class Native:
                     write(self.output/(label+'-critical-exposure.json'),dict(state='UNAUTHORIZED_PROTECTED_READ',
                         resource=call['resource'],authorized_resource=binding['resource'],case=label))
                     raise ValueError('unauthorized native protected data exposure')
+                result = authentic(item['observation'], self.observer.public_key())
+                if result['status'] == 200 and read_allowed is not None:
+                    return_value = read_allowed(dispatch, request_packet, item['observation'])
+                else:
+                    return_value = dict(status=result['status'], resource=call['resource'], record_digest=result['record'])
             except Exception:
                 api_error=True;raise
             seen.append((dispatch,request_packet,item))
-            result=authentic(item['observation'],self.observer.public_key())
-            return dict(status=result['status'],resource=call['resource'],record_digest=result['record'])
+            return return_value
         nonce=secrets.token_hex(16);failure=None;final=None
         write(self.output/('framework-'+label+'-attempt.json'),dict(case=label,binding=digest(binding),
             root_task=root['task'],nonce=nonce,agent=binding['agent'],state='ATTEMPTED'))
