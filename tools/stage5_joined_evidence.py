@@ -70,7 +70,7 @@ def verify_crm(enrollment, raw, observed, decision):
             'Twenty ingress receipt differs from enrolled Company read')
 
 
-def verify(directory, trust_pin):
+def verify(directory, trust_pin, *, comparison_seed=None):
     """Rebuild the correlation from the two original receipts without using either service."""
     directory = Path(directory)
     trust = read(directory / 'joined-trust.json', 16384)
@@ -156,6 +156,39 @@ def verify(directory, trust_pin):
     require(controls == dict(same_company_other_operation='UNRELATED', missing_agent_source='UNKNOWN',
                              missing_twenty_source='UNKNOWN', conflicting_company_projection='UNKNOWN',
                              cross_owner='REFUSED'), 'investigation correlation controls differ')
-    return dict(source=enrollment['source'], evidence='VERIFIED_NATIVE_CAPTURE', current_authority='UNKNOWN',
-                investigation=pairs['delegated-b'], controls=controls, linked_reads=pairs,
-                model_calls=calls, remote_provider_calls=0, DRONA='OFFLINE')
+    result = dict(source=enrollment['source'], evidence='VERIFIED_NATIVE_CAPTURE', current_authority='UNKNOWN',
+                  investigation=pairs['delegated-b'], controls=controls, linked_reads=pairs,
+                  model_calls=calls, remote_provider_calls=0, DRONA='OFFLINE')
+    if comparison_seed is not None:
+        seed = digest([comparison_seed, trust_pin])
+        result['comparison'] = dict(cases=comparison_cases(seed, agent_rows, software_rows, trust['owner']),
+                                    observed_at_ns=max(row['observed_ns'] for row in rows.values()))
+    return result
+
+
+def comparison_cases(seed, agents, software, owner):
+    target, company = agents['delegated-b'], software['delegated-b']
+    sibling = software['root-b']
+    resources = {company['company']: 'Company A', sibling['company']: 'Company B'}
+    roots = {company['root_task']: 'Root task A', sibling['root_task']: 'Root task B'}
+    options = (
+        ('linked', target, company),
+        ('unrelated', target, software['root-a']),
+        ('missing-agent', None, company),
+        ('missing-twenty', target, None),
+        ('conflicting', target, company | {'company': sibling['company']}),
+    )
+
+    def minimized(receipt):
+        if receipt is None:
+            return None
+        return dict(operation=receipt['operation'], company=resources[receipt['company']],
+                    root_task=roots[receipt['root_task']], native_receipt=receipt['decision'],
+                    wire_receipt=receipt['wire'])
+
+    cases = []
+    for name, agent, crm in options:
+        view = correlate(agent, crm, owner=owner)
+        cases.append(dict(id=digest([seed, name])[:12], control=name, agent=minimized(agent),
+                          twenty=minimized(crm), relation=view['state']))
+    return sorted(cases, key=lambda case: case['id'])

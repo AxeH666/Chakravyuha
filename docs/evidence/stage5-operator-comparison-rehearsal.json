@@ -1,0 +1,55 @@
+{
+  "capture_sha256": "469618781001f95b2a964d12508d2d2ee31f416c2392f683fa98d1e960b641fc",
+  "case_sets": [
+    {
+      "arms": 2,
+      "cases_per_arm": 5,
+      "http_refusals": 50,
+      "listeners_closed": true,
+      "matched_input_set_sha256": "0d4705550e69ec7e3e0822d69eade74ed6388d045da28f2c2779ae31d558696c",
+      "native_source": "14bfddd3cac86cc576f513b01f6dae3fff1b1004",
+      "outcomes": {
+        "linked": 1,
+        "unknown": 3,
+        "unrelated": 1
+      },
+      "real_browser_views": 4,
+      "wrong_trust_refused": true
+    },
+    {
+      "arms": 2,
+      "cases_per_arm": 5,
+      "http_refusals": 50,
+      "listeners_closed": true,
+      "matched_input_set_sha256": "b3a46d8b049ded3011aefcf3eec58902e722109afdbd1c636a1c6a7cecf4ebf5",
+      "native_source": "fac6e4d27ad3684d282c6cde651b252c9021789a",
+      "outcomes": {
+        "linked": 1,
+        "unknown": 3,
+        "unrelated": 1
+      },
+      "real_browser_views": 4,
+      "wrong_trust_refused": true
+    }
+  ],
+  "checks_passed": {
+    "existing_browser": 7,
+    "focused": 103
+  },
+  "date": "2026-12-09",
+  "earlier_multi_case_prototype_sha256": "5e7c69c9d2efc69cf0311342f18d18232df545059d404abda7910cd5f491ca54",
+  "evidence_type": "HISTORICAL_REPLAY_REHEARSAL",
+  "matched_operator_trial": "NOT TESTED",
+  "model_calls": 0,
+  "participant_sessions": 0,
+  "product_acceptance": "INCOMPLETE",
+  "requirements": [
+    "Q-04",
+    "Q-11",
+    "Q-12",
+    "D-OI-09"
+  ],
+  "source": "92f7207eade279574543a7080c80c0a4a83d80ef",
+  "status": "REHEARSAL_PASS",
+  "verified_scoped_recovery": true
+}

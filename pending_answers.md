@@ -1,5 +1,9 @@
 > **Current direction, 30 November 2026.** The [agent-first amendment](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs stage order. The [wireless compatibility decision](#29-november-2026--wireless-compatibility-first) governs the ordinary-profile OPPO test. The [six-stage progress record](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) carries qualification status. Earlier approvals below identify the scenario and equipment for which they were given.
 
+## 9 December 2026 · Stage 5.3 unfamiliar operator availability
+
+The owner confirmed that no unfamiliar engineer is currently available for the Stage 5.3 usability trial. Q-11/Q-12 participant observation and the full D-OI-09 comparison remain open. Local rehearsal and approved local packaging can continue. The participant trial needs a named, authorized engineer unfamiliar with the installation.
+
 ## PA-29 — Public MVP presentation format v1, 24 November 2026
 
 The owner selected “Live operator containment plus labeled seven-layer Juice Shop
