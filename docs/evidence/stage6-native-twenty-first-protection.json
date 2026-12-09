@@ -1,0 +1,128 @@
+{
+  "schema": "stage6-native-twenty-first-protection-v1",
+  "date": "2026-12-10",
+  "scope": "One prepared standard-Linux onboarding run on an owned synthetic Twenty workspace",
+  "status": "PASS",
+  "source": "bbccd0ec8d16cb9518fb99b58615953d043352e1",
+  "clean_checkout": true,
+  "attempt": "f810268e55334c34a67e190e6da24d81",
+  "platform": {
+    "os": "Ubuntu 24.04.5 LTS amd64",
+    "kernel": "6.8.0-147-generic",
+    "vcpus": 8,
+    "memory_gib_configured": 16,
+    "docker_engine": "29.9.3",
+    "docker_api": "1.56",
+    "docker_compose": "5.7.0",
+    "python": "3.12.3",
+    "uv": "0.10.9",
+    "network": "Restricted QEMU guest with loopback management forwarding and no external egress",
+    "docker_access": "Temporary supplementary docker group for the non-root guest runner",
+    "preflight": "READY_TO_MEASURE",
+    "platform_qualification": "NOT TESTED"
+  },
+  "inputs": {
+    "compose_sha256": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
+    "uv_lock_sha256": "d4f9ba23c56968549ee9cf99feacd055a88d7a210a29f50533d0a0c9a995c0ac",
+    "fresh_python_environment": true,
+    "empty_dependency_cache": false,
+    "pinned_runtime_images_reused": 7,
+    "runtime_images_pulled": 0,
+    "provider_calls": 0
+  },
+  "wall_seconds": {
+    "launcher_total": 232.895,
+    "launcher_phases": {
+      "Docker preflight": 0.021,
+      "Locked Python install": 0.185,
+      "Pinned Compose acquisition": 0.0,
+      "Pinned image preflight": 0.79,
+      "Owned deployment and response": 231.286,
+      "Independent archive verification": 0.205
+    },
+    "native_startup": 93.142,
+    "native_enrollment_and_observation": 41.383,
+    "excluded": [
+      "VM and engine provision",
+      "checkout acquisition",
+      "image and dependency acquisition and transfer"
+    ]
+  },
+  "native_effect": {
+    "approval_authority": "operator_signature",
+    "business_workflows_verified": 2,
+    "effect": "native_credential_revocation_verified",
+    "independent_signing_roles": 7,
+    "persisted_native_writer_claims": 1,
+    "sibling_control_before": true,
+    "sibling_reads_after": 3,
+    "status": "verified",
+    "target_control_before": true,
+    "target_http_statuses_after": [
+      403,
+      403,
+      403
+    ],
+    "target_protected_bytes_after": [
+      0,
+      0,
+      0
+    ]
+  },
+  "verification": {
+    "launcher_archive_after_cleanup": "PASS",
+    "offline_archive": "PASS",
+    "changed_trial_bytes": "REFUSED",
+    "substituted_workspace": "REFUSED",
+    "trial_sha256": "88a8ceea97327de213500106c044afeb6e7eaa375d3db524dd38b0cc8e931294",
+    "focused_tests_passed": 31
+  },
+  "cleanup": {
+    "containers": 0,
+    "volumes": 0,
+    "extra_networks": 0,
+    "synthetic_host_listener": false,
+    "clean_source": true,
+    "interrupted_project_and_ingress_retired": true,
+    "guest_shutdown": true,
+    "qualification_entry_restored": true,
+    "guest_disk_check_errors": 0
+  },
+  "earlier_attempts": {
+    "initial_image_import": "Five imported public images lacked names, then exact repository and digest resolution was verified before native runtime",
+    "interrupted_native_attempt": {
+      "attempt": "7ca73cff35904d3bafe6a4dd2ea32e9e",
+      "status": "INTERRUPTED",
+      "final_protection_proof": false,
+      "original_ledger_sha256": "68e43c9217fae70341d28bfc0ab469ed4f19341818e6b33993314437143ce860",
+      "retired_ingress": {
+        "network": 4,
+        "storage": 1,
+        "workload": 11
+      },
+      "retired_project": {
+        "network": 3,
+        "storage": 3,
+        "workload": 4
+      }
+    }
+  },
+  "retained_sha256": {
+    "guest-cleanup.json": "6e89c309099f076464bf1c111c020346136fe751cc6e9f89fad96490ca6de157",
+    "linux-preflight.json": "c74ec4326bc2b9a278c7ac9991619b796573d6ba5599fd45aff15ab511278b4e",
+    "native-ledger.json": "ad2b02b18964f0eaa14b803d538a3dc6e6e4d11a10677e2855b767a633a2e339",
+    "native-summary.json": "4a7a4df68b4bbbc5bac1c1220625f959ae349a90c5a9b7abfc872449a09a5cd0",
+    "onboarding-measurement.json": "d84347d72727b430ccfe1ea4f292f380ea6f98e6d0eb55b09a3b46e295eb2d94",
+    "onboarding-measurement.raw.json": "f008a7af8f45497aa28d3c9958af15deeb802c91ef8f55ce6e8fbd1a2327d87f",
+    "verification-snapshot.json": "31a806858bbf6c8a63ad931d8648284ae0a6a084ada7a5a15a9ffb26b0b76408",
+    "interruption-cleanup.json": "477d4cb5a8164676fb481df1f671c339adcef3d3a25ec9e834fb7ec1360fd52e"
+  },
+  "signed_console_activation": "WITHHELD",
+  "product_acceptance": "INCOMPLETE",
+  "open": [
+    "Customer-controlled cold acquisition, install, activation and removal cohort",
+    "Unfamiliar operator trial and independently administered authority changes",
+    "Independent custody and G11 restore cohort",
+    "Complete native platform, joined/live and product release gates"
+  ]
+}
