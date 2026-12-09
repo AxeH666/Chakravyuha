@@ -35,3 +35,9 @@ openssl rand -out .local/operator-case-seed 32
   --case linked \
   --arm joined --session .local/operator-comparison-joined
 ```
+
+## Rehearsal result on 9 December 2026
+
+At `92f7207eade279574543a7080c80c0a4a83d80ef`, two verified native capture sets each supplied five cases in both arms. The researcher compared the actual restricted HTTPS responses and verified that both arms returned exactly the same source facts. Only the joined arm included a verdict. One link, one unrelated pair and three unknowns were observed per capture. Both wrong trust pins were refused. All 100 access, raw export and mutation refusal checks, eight Chromium views, listener closures, 103 focused tests and seven existing browser regressions passed.
+
+The first prototype put all five cases in one view. It was replaced with one case per session to prevent withheld evidence from being visible in another case. The prototype and corrected observations are retained separately. No participant timing, workflow improvement or full native qualification is claimed. [Redacted rehearsal evidence](../evidence/stage5-operator-comparison-rehearsal.json)
