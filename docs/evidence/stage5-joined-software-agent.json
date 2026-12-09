@@ -24,9 +24,9 @@
       "volumes": []
     }
   },
-  "clock_preflight_sha256": "5af9342004e8f087b808f79b5f2ddb4f56afe0abe7dff878f7502632a8f5e598",
+  "clock_preflight_sha256": "256f1fb7ffbd292b9fbd8861d08a97b17b25003529224027c016ae2e8d7f009e",
   "clock_samples": 2995,
-  "clock_seconds": 300.040097663,
+  "clock_seconds": 300.07466509,
   "controls": {
     "conflicting_company_projection": "UNKNOWN",
     "cross_owner": "REFUSED",
@@ -45,6 +45,11 @@
     "source": "6eb43fd6931723b9239d4a56a8a42a7c6ebe760e",
     "state": "INCOMPLETE"
   },
+  "focused_tests": {
+    "failed": 0,
+    "passed": 173,
+    "skipped": 0
+  },
   "linked_cases": [
     "root-a",
     "root-b",
@@ -55,7 +60,7 @@
   "model_calls": 8,
   "model_manifest_sha256": "8f68893c685c3ddff2aa3fffce2aa60a30bb2da65ca488b61fff134a4d1730e7",
   "model_objects_verified": 5,
-  "native_source": "6eb43fd6931723b9239d4a56a8a42a7c6ebe760e",
+  "native_source": "14bfddd3cac86cc576f513b01f6dae3fff1b1004",
   "ollama": "0.17.7",
   "operator_inventory_controls": {
     "absent_task": 404,
@@ -68,16 +73,33 @@
     "delegated-b",
     "root-b-after"
   ],
+  "prior_success": {
+    "model_calls": 8,
+    "native_source": "6eb43fd6931723b9239d4a56a8a42a7c6ebe760e",
+    "owned_cleanup_empty": true,
+    "private_capture_sha256": {
+      "agent/report-package/report.json": "b3b57275a0df7fe42d853ae2ac6ff79cbe87d7ecd45dc9e70f6b73ce88738108",
+      "joined-trust.json": "492bfd55be3d85e844b82a9a5b8bff99f4a6fb08935ea9ecbc99edf9088f084b",
+      "result.json": "d5c0befc733505a052e51af41b3a5b06745af950898b59c8be4935f6cd9691db",
+      "twenty-decisions.json": "88e632072df32a442946e10d83abab7caa4f3ff21536f42c348964464eef9643"
+    }
+  },
   "private_capture_sha256": {
-    "agent/report-package/report.json": "b3b57275a0df7fe42d853ae2ac6ff79cbe87d7ecd45dc9e70f6b73ce88738108",
-    "joined-trust.json": "492bfd55be3d85e844b82a9a5b8bff99f4a6fb08935ea9ecbc99edf9088f084b",
-    "result.json": "d5c0befc733505a052e51af41b3a5b06745af950898b59c8be4935f6cd9691db",
-    "twenty-decisions.json": "88e632072df32a442946e10d83abab7caa4f3ff21536f42c348964464eef9643"
+    "agent/report-package/report.json": "4f12f4f3b1b31fb3871d50795ae3efca67159964061bfa3875b5a11b3dc5b5ab",
+    "joined-trust.json": "d5cdb290937dfa8ee94742e83b3e064f5bac9119eabb8fdd1d84a5323bb790b3",
+    "result.json": "4fbb711d7c69c3472e173e39f585cd68499bfbea9fab623c76882c1c659a6364",
+    "twenty-decisions.json": "fcdb868453c18c51bd4bf609caece388cfaeb3508edf2b53005d88bedb9c2346"
   },
   "product_acceptance": "INCOMPLETE",
   "profile": "Ubuntu 24.04.5 LTS amd64; Docker 29.9.3/API 1.56; Compose 5.7.0",
   "recipe_sha256": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
   "remote_provider_calls": 0,
+  "review_followup": {
+    "finding": "An evidence write error could skip fixture teardown.",
+    "fix": "Complete each owned teardown before ancillary evidence writes and preserve incomplete status on failure.",
+    "regression": "Injected clock finalization, model receipt and result receipt failures.",
+    "reviewed_head": "18c7b24ef1da1d0bac0c06012291624948e366d6"
+  },
   "schema": "stage5-joined-native-index-v1",
   "selected_case": "delegated-b",
   "state": "PASS"

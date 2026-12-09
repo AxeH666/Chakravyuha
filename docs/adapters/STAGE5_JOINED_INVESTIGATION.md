@@ -35,3 +35,9 @@ The run checks native transport confinement, the existing scoped operator invent
 The fresh run at `6eb43fd6931723b9239d4a56a8a42a7c6ebe760e` passed all four planned reads on Ubuntu 24.04.5. The delegated case and sibling after-read both reached Twenty. The signed evidence verified offline. The same-Company different operation stayed `UNRELATED`, both missing-source controls and the conflicting Company control yielded `UNKNOWN`, and foreign-owner access was refused. The existing operator inventory returned 403 for a foreign owner, 401 without an account and 404 for an absent task. Eight calls went to the pinned loopback model and zero went to a remote provider. All owned container, network and volume inventories were empty after cleanup.
 
 The initial startup stopped before any business case because the host PostgreSQL Unix socket path was 127 bytes long. The clean rerun used the same source in a shorter checkout. Both attempts and their cleanup results are retained privately. [Redacted native evidence index](../evidence/stage5-joined-software-agent.json)
+
+### Teardown follow-up
+
+Independent review of `18c7b24` held the merge because an evidence write error could skip teardown. The correction runs all owned teardown steps before writing ancillary evidence. Injected clock, model receipt and result receipt failures verified teardown is still attempted and the result stays incomplete.
+
+The clean native rerun at `14bfddd3cac86cc576f513b01f6dae3fff1b1004` passed all four reads and repeated the same correlation and operator-inventory outcomes. It used 8 calls to the pinned local model and zero remote calls. Offline verification passed against the new trust pin and all owned inventories were empty. The earlier run and its capture hashes remain in the evidence index. The fresh passive clock ran for 300.075 seconds with 2,995 samples. All 173 focused regression tests passed.
