@@ -22,7 +22,7 @@ from tools.agent_api_lab import Native
 from tools.agent_local_model import LocalModel
 from tools.agent_packages import inventory
 from tools.agent_report_capture import read
-from tools.application_profiles import private_json
+from tools.application_profiles import private_json, save_private
 from tools.qualification_clock import preflight
 from tools.qualify_docker_observation import write
 from tools.qualify_stage5_agent_projection import CASES, IMAGE, build_archive, check_reader
@@ -180,7 +180,7 @@ def qualify(args):
         agent.mkdir(mode=0o700)
         native = Native(agent, IMAGE, args.packages, guard, attempt)
         native.overlay['services']['authorizer']['image'] = 'chakravyuh-agent-reporting@' + IMAGE
-        write(native.state / 'demo-compose.json', native.overlay)
+        save_private(native.state / 'demo-compose.json', native.overlay)
         directory = output / 'twenty'
         directory.mkdir(mode=0o700)
         joined = JoinedTwenty(directory, enrollment | {'company': {'id': records['customer_a']['company']}},
@@ -197,7 +197,9 @@ def qualify(args):
             write(output / 'model-calls.json', model.calls)
         if joined is not None:
             try:
-                errors, cleanup['twenty_ingress'] = joined.close()
+                errors, remaining = joined.close()
+                if remaining is not None:
+                    cleanup['twenty_ingress'] = remaining[joined.instance]
                 cleanup_errors.extend(errors)
             except Exception as error:
                 cleanup_errors.append('twenty-ingress:' + type(error).__name__)
@@ -223,11 +225,9 @@ def qualify(args):
                 cleanup_errors.append('twenty-fixture:' + type(error).__name__)
         for actor in ('service-a', 'service-b', 'delegated-b'):
             (output / 'agent' / actor / 'dispatch.key').unlink(missing_ok=True)
-        ingress_remaining = cleanup.get('twenty_ingress')
         expected_cleanup = {'twenty_ingress', 'agent', 'twenty_fixture'}
-        clean = (not cleanup_errors and set(cleanup) == expected_cleanup and ingress_remaining is not None
-                 and all(not ids for inventory in ingress_remaining.values() for ids in inventory.values())
-                 and not any(cleanup['agent'].values()) and not any(cleanup['twenty_fixture'].values()))
+        clean = (not cleanup_errors and set(cleanup) == expected_cleanup
+                 and all(not ids for group in cleanup.values() for ids in group.values()))
         if not clean:
             result['status'] = 'INCOMPLETE'
         result.update(cleanup=cleanup, cleanup_errors=cleanup_errors,
