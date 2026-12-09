@@ -19,7 +19,8 @@ DOMAIN = b'CHAKRAVYUH-JOINED-CUSTOMER-WORKFLOW-v1\0'
 ROLES = {'requester': 'requester', 'recovery': 'recovery', 'response-approver': 'approver',
          'recovery-approver': 'approver', 'foreign-approver': 'approver'}
 REFUSALS = {'premature-approval': 403, 'wrong-request-role': 403, 'self-approval': 403,
-            'foreign-owner': 403, 'unapproved': 403, 'expired-approval': 200, 'approver-dispatch': 403}
+            'foreign-owner': 403, 'unapproved': 403, 'expired-approval': 200, 'approver-dispatch': 403,
+            'approval-already-used': 403}
 STATES = {'request': 'requested', 'approved': 'approved', 'uncertain-dispatch': 'executing',
           'duplicate-operation': 'executing', 'verified': 'verified', 'new-operation-no-redispatch': 'verified'}
 
@@ -109,6 +110,19 @@ def verify_effects(directory, value, phases, observer, key):
             and phases['response']['family'] == phases['recovery']['retired_family'] == restored['old_family']
             and phases['recovery']['new_family'] == restored['new_family'],
             'replacement aliases the retired family')
+    for index, (phase, proof) in enumerate((('restriction', restricted), ('recovery', restored)), 1):
+        snapshot = read(directory / f'{phase}-verifier-{index}-native-registry.json')
+        families = {row['id']: row for row in snapshot['families']}
+        retired = families[restored['old_family']]
+        require(digest(snapshot) == proof['native_registry_sha256'] and retired['state'] == 'revoked'
+                and retired['epoch'] == restored['old_epoch']
+                and all(row['family'] != retired['id'] for row in snapshot['open_operations'])
+                and families[proof['sibling_family']]['state'] == 'active',
+                'read-only native registry snapshot differs from effect proof')
+        if phase == 'recovery':
+            require(families[restored['new_family']]['state'] == 'active'
+                    and any(row['family'] == restored['new_family'] and row['revoked'] is False
+                            for row in snapshot['credentials']), 'replacement family inactive in native registry')
     return restricted, restored
 
 
@@ -206,6 +220,21 @@ def verify(directory, trust_pin):
         observed = verify_wire(agent, op['observation'], observer, value['records']['billing_b'], value['policy_revision'])
         sibling = roots['roots'][effect['sibling_task']]
         signed_op = authentic(op['packet'], public(sibling['key']))
+        native_output = [entry['value']['decision'] for entry in native if
+                         entry['value']['decision']['correlation'] == observed['correlation']
+                         and entry['value']['decision']['stage'] == 'output']
+        require(len(native_output) == 1, 'sibling request requires one signed native output decision')
+        event = native_output[0]
+        registry = roots if phase == 'restricted' else replacement
+        context = dict(agent=sibling['agent'], task=sibling['task'], root_task=sibling['task'],
+                       execution=sibling['execution'], binding=digest(sibling), delegated=False,
+                       request=digest(op['packet']))
+        require(event['context'] == context and event['task_revision'] == digest(registry)
+                and event['deployment'] == config['deployment'] and event['policy_revision'] == value['policy_revision']
+                and event['verdict'] == 'allowed' and event['resource'] == 'billing_b' and event['action'] == 'read'
+                and all(event[field] == sibling[field] for field in ('family', 'principal', 'epoch', 'session'))
+                and observed['start_ns'] <= event['recorded_ns'] <= observed['end_ns'],
+                'sibling native output belongs to different task authority')
         require(observed['case'] == case and observed['status'] == 200 and observed['resource'] == 'billing_b'
                 and signed_op['binding'] == digest(sibling) and signed_op['payload'] == op['dispatch']
                 and observed['end_ns'] <= bridge['start_ns'] and effect['observed_ns'] <= observed['start_ns']

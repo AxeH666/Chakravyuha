@@ -106,6 +106,7 @@ def customer_action(endpoint, incident, broker, request, workflow, approver, tra
             submit('approval-replay', wrong_approver, 'approve', 200, 'denied', approval=prior)
         require(transport.calls == 0, 'dispatch ran before separate approval')
         submit('approved', approval_actor, 'approve', 200, 'approved', approval=packet)
+        submit('approval-already-used', approval_actor, 'approve', 403, approval=packet)
         submit('approver-dispatch', approval_actor, 'execute', 403)
         first = submit('uncertain-dispatch', request_actor, 'execute', 200, 'executing')
         repeated = submit('duplicate-operation', request_actor, 'execute', 200, 'executing',
@@ -229,6 +230,7 @@ def run_customer(output, native, joined, investigation, relay):
     files = sorted(directory.glob('*.json'))
     files.extend(sorted(native.output.glob('*-proof.json')))
     files.extend(sorted(native.output.glob('*-verifier-*-native-registry.json')))
+    files.append(native.output / 'observations.json')
     payload['captures'] = {str(path.relative_to(output)): sha256(path.read_bytes()).hexdigest() for path in files}
     envelope = signed(payload, native.owner, domain=DOMAIN)
     write(directory / 'evidence.json', envelope)
