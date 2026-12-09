@@ -22,7 +22,7 @@
   },
   "date": "2026-12-09",
   "empty_cache": {
-    "prefix_created": false,
+    "prefix_remaining": false,
     "state": "REFUSED",
     "success_receipt": false
   },
