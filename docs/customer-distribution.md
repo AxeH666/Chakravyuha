@@ -120,3 +120,16 @@ versions, refused a changed archive on the candidate, reopened the original,
 then verified both sources on the corrected new prefix. The candidate used
 the trusted catalogue digest at each launch. Both listeners stopped cleanly.
 [Cutover evidence](evidence/stage6-local-cutover.json)
+
+## Clean Linux guest rehearsal
+
+On 9 December 2026, two builds of `b02477f0b1620080a195d9671e3c018007420dae` with a local development signing key were byte-identical. Verify the signed archive, standalone bootstrap and independently selected development public key. The package was transferred to an Ubuntu 24.04.5 LTS guest created from an unused overlay of the verified base image. The guest had no Docker socket, source checkout, app cache or install prefix at entry. It used loopback management forwarding with guest Internet egress restricted. Preparation, signing and key ownership remained separate from installed execution.
+
+1. Acquire the exact lock inputs from an empty host cache using pinned Python and uv. Check that the packaged cache can install all seven locked dependencies offline in a separate environment. Transfer the package, bootstrap, public release key and verified cache. Keep the signing key on the build side.
+2. Verify the archive and source pin in the guest. Use an empty cache first and check for refusal without a prefix or success receipt. In a separate owned prefix, pause the real installer at dependency sync and terminate its scoped process group. Confirm the partial prefix contains files without a success receipt, retry at that same prefix and check refusal. Retain the failure before cleaning the disposable partial prefix.
+3. Install with the verified cache into a fresh prefix, without root. Independently verify the historical predecessor. Use the existing installed-console and staged replacement checks with separate scoped synthetic accounts, the original signed source exports and the same trusted catalogue digest on both sides of rollback. Verify account rotation, retired bearer and catalogue refusals, archive refusal, both original reports, corrected cutover and listener closure.
+4. Retain the verified install receipts before removing the two synthetic prefixes. Confirm both paths are absent, the listener inventory matches and no global console launcher remains.
+
+Fresh wheel acquisition took 62.221 seconds on the host. Transferring the staged inputs took 1.003 seconds. The candidate's successful installer invocation took 2.650 seconds in the guest. These are separate wall-clock observations and exclude VM provisioning and the operator workflows. The first cache archive attempt assumed metadata from another cache layout. The actual cache was re-archived and verified offline before the guest received it. The controlled interruption was at dependency sync entry, with archive extraction already complete.
+
+This same-owner rehearsal covers installation, historical readback, safe refusal, same-authority rollback and synthetic-prefix removal. The receipts report `LOCAL_HISTORICAL_CONSOLE`, `activation=WITHHELD` and product acceptance incomplete. The live-protection activation and recovery path, independent customer-admin workflow, custody and full release qualification retain their own gates. [Redacted rehearsal evidence](evidence/stage6-clean-guest-historical-console.json)
