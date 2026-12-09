@@ -1,0 +1,139 @@
+{
+  "activation": "WITHHELD",
+  "byte_identical_rebuild": true,
+  "candidate": {
+    "activation": "WITHHELD",
+    "artifact_sha256": "0a8e0e2a2ef7863ba3a919fe927ce6e1f7aa00ad82b55a0a75c7c14a6f5a4a8c",
+    "integrity": "PASS",
+    "product_acceptance": "INCOMPLETE",
+    "profile": "LOCAL_HISTORICAL_CONSOLE",
+    "source": {
+      "commit": "b02477f0b1620080a195d9671e3c018007420dae",
+      "tree": "f2639157ee1d3c468bebabf3fb3ec314bdd41d0d"
+    }
+  },
+  "candidate_install_wall_seconds": 2.650152509,
+  "controlled_interrupt": {
+    "exact_cleanup": true,
+    "existing_partial_refused": true,
+    "extracted_files": 66,
+    "interrupted": "AT_DEPENDENCY_SYNC_BOUNDARY",
+    "success_receipt_after_interrupt": false
+  },
+  "date": "2026-12-09",
+  "empty_cache": {
+    "prefix_remaining": false,
+    "state": "REFUSED",
+    "success_receipt": false
+  },
+  "focused_tests": {
+    "failed": 0,
+    "passed": 67,
+    "skipped": 0
+  },
+  "historical_readback": {
+    "agents_counts": {
+      "attempted_with_wire_receipts": 4,
+      "completed_responses": 4,
+      "expected": 4,
+      "misattributed": 0,
+      "permitted": 4,
+      "refused": 0,
+      "unattributed": 0,
+      "unavailable": 0,
+      "unverified": 0
+    },
+    "audit_role_reuse_refused": true,
+    "cross_scope_denials": true,
+    "current_protection": "unknown",
+    "mode": "HISTORICAL_REPLAY",
+    "native_agent_archive_records": 4,
+    "offline_admin_rotation": "PASS",
+    "offline_drona": true,
+    "original_reports_verified": 2,
+    "product_acceptance": "INCOMPLETE",
+    "retired_catalogue_refused": true,
+    "shutdown_verified": true,
+    "source": "b02477f0b1620080a195d9671e3c018007420dae",
+    "status": "PASS",
+    "systems": [
+      "agent",
+      "docker"
+    ],
+    "tamper_refused": true,
+    "viewer_mutation_denials": true
+  },
+  "host_wheel_acquisition": {
+    "acquisition_source": "host fresh cache from locked registry artifacts, verified offline and transferred",
+    "elapsed_seconds": 62.221377187,
+    "empty_cache_at_entry": true,
+    "initial_packaging_fault": "Cache archive script expected a simple-v20 directory absent in this uv cache. Repackaged the actual cache and verified offline in a separate environment.",
+    "package_count": 7,
+    "portable_cache_bytes": 10473302,
+    "portable_cache_sha256": "e7e37f762a45f8d0e6ca318d242e3e5427e9e42140b14a42f4333314a3efdebd"
+  },
+  "input_transfer": {
+    "bytes": 108136124,
+    "seconds": 1.003285141
+  },
+  "package_bytes": 1049593,
+  "package_files": 66,
+  "platform": {
+    "checked_qcow2_errors": 0,
+    "fresh_cloud_overlay": true,
+    "host_filesystem_mounted": false,
+    "internet": "restricted",
+    "kernel": "6.8.0-147-generic",
+    "no_docker_socket": true,
+    "non_root_install": true,
+    "os": "Ubuntu 24.04.5 LTS",
+    "python": "3.12.3",
+    "uv": "0.10.9",
+    "vm_powered_off": true
+  },
+  "predecessor": {
+    "activation": "WITHHELD",
+    "artifact_sha256": "a14a3ecc0050e0ce31df263cc1a14c9d193be27ffa4b0fb6d37b71c51d541232",
+    "integrity": "PASS",
+    "product_acceptance": "INCOMPLETE",
+    "profile": "LOCAL_HISTORICAL_CONSOLE",
+    "source": {
+      "commit": "267e57152231a90548b421364b88576507c42881",
+      "tree": "4373c0b3e68c488ae7faf5e258851da03efde60d"
+    }
+  },
+  "product_acceptance": "INCOMPLETE",
+  "removal": {
+    "activation": "WITHHELD",
+    "listener_inventory_unchanged": true,
+    "no_global_launchers": true,
+    "receipt_file_sha256": {
+      "installed": "26c684a9a9a85c010058f95a3477136eadd019b9d3f55e5f709df1ea02c8c90b",
+      "predecessor": "5857f03b443a6be20a5f77faa0c3ec5a802831b5fb389e3b2682ee906c63c434"
+    },
+    "retired_prefixes": [
+      "installed",
+      "predecessor"
+    ],
+    "state": "PASS"
+  },
+  "retained_sha256": {
+    "guest_log": "a32350a8a61a03e0bdaaca71c7914b1b678d9a511d53c4c51c4f9a7c69136972",
+    "input_manifest": "b405cfe403e6f7836d895f599bd86f3575715e0201ffa6794ff1e0f94869f9a1",
+    "receipt_index": "e0bb5ca65c31e41cc7833a840a07c29f2f1bfc34e4a6b2f76b1a1e8c3f9982c8"
+  },
+  "same_authority_cutover": {
+    "all_listeners_closed": true,
+    "altered_archive_refused": true,
+    "candidate_read_both_original_signed_reports": true,
+    "cross_scope_refused": true,
+    "mode": "HISTORICAL_REPLAY",
+    "predecessor_reopened": true,
+    "same_signed_catalogue": true,
+    "source": "b02477f0b1620080a195d9671e3c018007420dae",
+    "status": "PASS"
+  },
+  "schema": "stage6-clean-guest-historical-console-v1",
+  "scope": "LOCAL_HISTORICAL_CONSOLE",
+  "state": "PASS"
+}
