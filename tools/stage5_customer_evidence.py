@@ -6,6 +6,7 @@ from pathlib import Path
 from chakravyuh import agent_authority as authority, agent_recovery as recovery, agent_response as response
 from chakravyuh.adapters import application_ingress as ingress
 from chakravyuh.agent_authority_runtime import read_private
+from chakravyuh.decision_log import _decode
 from chakravyuh.demo_proof import public, require
 from chakravyuh.evidence import authentic, canonical, digest
 from chakravyuh.incident_report import verify_stream
@@ -29,9 +30,20 @@ def tail(entries):
     return dict(count=len(entries), head=digest(entries[-1]) if entries else '0' * 64)
 
 
-def verify_workflow(directory, name, incident, request_id, controller, outcome, key, approver):
-    rows = read(directory / f'{name}-http.json')
-    audit = read(directory / f'{name}-audit.json')
+def bind_trigger(investigation, event, packet):
+    """Bind the denial to the verified root execution that owns the joined delegation."""
+    root = investigation['linked_reads']['root-a']
+    context = event['context']
+    require(not root['delegated'] and not context['delegated']
+            and root['root_task'] == investigation['investigation']['root_task']
+            and context['request'] == digest(packet)
+            and all(context[field] == root[field] for field in ('root_task', 'task', 'agent', 'execution')),
+            'fresh denial and joined investigation refer to different root authority')
+
+
+def verify_workflow(captures, name, incident, request_id, controller, outcome, key, approver):
+    rows = captures[f'customer/{name}-http.json']
+    audit = captures[f'customer/{name}-audit.json']
     verify_stream(audit, key, AUDIT_DOMAIN, tail(audit))
     denied = REFUSALS | ({'approval-replay': 200} if name == 'recovery' else {})
     require(set(rows) == set(denied) | set(STATES), 'customer HTTP capture inventory differs')
@@ -64,8 +76,8 @@ def verify_workflow(directory, name, incident, request_id, controller, outcome, 
                 'operator audit does not commit the observed HTTP result')
 
     broker, policy = controller
-    checkpoint = authentic(read(directory / f'{name}-checkpoint.json'), broker, domain=policy.CHECKPOINT_DOMAIN)
-    entries = read(directory / f'{name}-journal.json')
+    checkpoint = authentic(captures[f'customer/{name}-checkpoint.json'], broker, domain=policy.CHECKPOINT_DOMAIN)
+    entries = captures[f'customer/{name}-journal.json']
     verify_stream(entries, broker, policy.DOMAIN, {f: checkpoint[f] for f in ('count', 'head')})
     events = [entry['value'] for entry in entries]
     states = [event['state'] for event in events if event['request_id'] == request_id]
@@ -88,9 +100,9 @@ def verify_wire(directory, envelope, observer, record, revision):
     return observation
 
 
-def verify_effects(directory, value, phases, observer, key):
+def verify_effects(directory, captures, value, phases, observer, key):
     all_wires = {item['observation']['value']['http_sha256']: item['observation']
-                 for item in read(directory / 'observations.json')}
+                 for item in captures['agent/observations.json']}
     restricted = authentic(phases['response']['proof'], key, domain=response.PROOF_DOMAIN)
     restored = authentic(phases['recovery']['proof'], key, domain=recovery.PROOF_DOMAIN)
     require(restricted['request_id'] == value['restriction_id'] and restored['request_id'] == value['recovery_id']
@@ -114,7 +126,11 @@ def verify_effects(directory, value, phases, observer, key):
             and phases['recovery']['new_family'] == restored['new_family'],
             'replacement aliases the retired family')
     for index, (phase, proof) in enumerate((('restriction', restricted), ('recovery', restored)), 1):
-        snapshot = read(directory / f'{phase}-verifier-{index}-native-registry.json')
+        prefix = f'agent/{phase}-verifier-{index}'
+        domain = response.PROOF_DOMAIN if phase == 'restriction' else recovery.PROOF_DOMAIN
+        require(authentic(captures[prefix + '-proof.json'], key, domain=domain) == proof,
+                'independent effect proof differs from broker proof')
+        snapshot = captures[prefix + '-native-registry.json']
         families = {row['id']: row for row in snapshot['families']}
         retired = families[restored['old_family']]
         require(digest(snapshot) == proof['native_registry_sha256'] and retired['state'] == 'revoked'
@@ -149,13 +165,14 @@ def verify(directory, trust_pin):
             and value['recovery_incident'] == digest([enrollment['incident'], 'recovery'])[:32]
             and len(set(value['keys'].values()) | set(config['keys'].values())) == len(keys) + len(config['keys']),
             'customer cross-source binding or key separation differs')
-    paths = value['captures']
-    for path, pin in paths.items():
+    captures = {}
+    for path, pin in value['captures'].items():
         relative = Path(path)
         require(len(relative.parts) == 2 and relative.parts[0] in {'customer', 'agent'}
-                and relative.suffix == '.json' and relative.name != '..'
-                and sha256(read_private(directory / relative, 4_000_000)).hexdigest() == pin,
-                'private workflow capture altered')
+                and relative.suffix == '.json', 'private workflow capture path differs')
+        raw = read_private(directory / relative, 4_000_000)
+        require(sha256(raw).hexdigest() == pin, 'private workflow capture altered')
+        captures[path] = _decode(raw)
     roots = authority.roots(read(agent / 'task-roots.json'), owner, enrollment['agent_deployment'])
     native = value['agent_decisions']
     verify_stream(native, witness, response.TASK_SOURCE_DOMAIN, tail(native))
@@ -165,12 +182,12 @@ def verify(directory, trust_pin):
     stamp = value['trigger']['value']['decision']['recorded_ns']
     trigger = response.native_denial(value['trigger'], witness, roots, value['policy_revision'], stamp)
     stimulus = value['trigger_operation']
+    bind_trigger(investigation, trigger, stimulus['packet'])
     target = roots['roots'][value['root']]
     packet = authentic(stimulus['packet'], public(target['key']))
     trigger_wire = verify_wire(agent, stimulus['observation'], observer,
                                value['records'][trigger['resource']], value['policy_revision'])
-    require(trigger['context']['request'] == digest(stimulus['packet'])
-            and trigger['context']['root_task'] == target['task']
+    require(trigger['context']['root_task'] == target['task']
             and packet['binding'] == digest(target) and packet['payload'] == stimulus['dispatch']
             and trigger_wire['status'] == 403 and trigger_wire['protected_bytes'] == 0
             and trigger_wire['correlation'] == trigger['correlation']
@@ -193,14 +210,14 @@ def verify(directory, trust_pin):
     phases = {}
     for name, identifier, signer, policy in (
             ('response', 'restriction_id', 'restriction', response), ('recovery', 'recovery_id', 'recovery', recovery)):
-        approval = authentic(read(customer / f'{name}-approval.json'), keys[name + '_approver'],
+        approval = authentic(captures[f'customer/{name}-approval.json'], keys[name + '_approver'],
                              domain=policy.APPROVAL_DOMAIN)
         require(approval['request_id'] == value[identifier] and approval['policy'] == policy.POLICY_ID,
                 'separate approval points to a different broker operation')
-        phases[name] = verify_workflow(customer, name, value[name + '_incident'], value[identifier],
+        phases[name] = verify_workflow(captures, name, value[name + '_incident'], value[identifier],
                                        (keys[signer], policy), policy.POLICY['outcome'], keys['operator_api'],
                                        name + '-approver')
-    restriction, restored = verify_effects(agent, value, phases, observer, keys['effect'])
+    restriction, restored = verify_effects(agent, captures, value, phases, observer, keys['effect'])
     replacement = authority.roots(preparation['replacement'], owner, enrollment['agent_deployment'])
     replacement_root = replacement['roots'][restored['new_task']]
     require(restored['registry_sha256'] == digest(preparation['replacement'])

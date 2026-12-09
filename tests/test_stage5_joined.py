@@ -11,6 +11,7 @@ from unittest.mock import Mock, patch
 from chakravyuh.evidence import canonical, digest
 from chakravyuh.twenty_task_proof import inspect_response
 from tools import qualify_stage5_joined as qualification
+from tools.stage5_customer_evidence import bind_trigger
 from tools.stage5_joined_evidence import correlate, verify_crm
 
 
@@ -45,6 +46,16 @@ class CorrelationTests(unittest.TestCase):
             correlate(self.agent, dict(self.software, owner='owner-b'), owner='owner-a')
         with self.assertRaises(PermissionError):
             correlate(None, self.software, owner='owner-b')
+
+    def test_non_delegated_trigger_uses_the_verified_root_execution(self):
+        root = dict(root_task='root-a', task='root-a', agent='owner-agent', execution='root-run', delegated=False)
+        child = dict(root, task='child-b', agent='other-agent', execution='child-run', delegated=True)
+        packet = {'synthetic': 'separate-fresh-request'}
+        investigation = dict(investigation=child, linked_reads={'root-a': root})
+        bind_trigger(investigation, {'context': dict(root, request=digest(packet))}, packet)
+        for other in (child, dict(root, execution='other-run'), dict(root, root_task='unrelated-task')):
+            with self.subTest(context=other), self.assertRaises(ValueError):
+                bind_trigger(investigation, {'context': dict(other, request=digest(packet))}, packet)
 
 
 class TwentyReceiptTests(unittest.TestCase):

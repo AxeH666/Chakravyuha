@@ -25,7 +25,7 @@ from tools.agent_report_capture import read
 from tools.agent_response_lab import Observations, OwnerTransport, RevokeTransport, scripted
 from tools.qualify_docker_observation import write
 from tools.qualify_stage5_joined import qualify
-from tools.stage5_customer_evidence import DOMAIN, ROLES, verify
+from tools.stage5_customer_evidence import DOMAIN, ROLES, bind_trigger, verify
 
 
 class CustomerEndpoint:
@@ -126,10 +126,7 @@ def capture_trigger(native, investigation):
     require(len(denied) == 1 and wire['status'] == 403 and wire['protected_bytes'] == 0, 'trigger not denied')
     event = response.native_denial(denied[0], native.witness.public_key(), native.root_registry['value'],
                                    native.revision, time.time_ns())
-    require(event['context']['request'] == digest(denial['packet'])
-            and all(event['context'][field] == investigation[field] for field in ('root_task', 'agent', 'execution'))
-            and event['context']['root_task'] == native.workers['service-a']['task'],
-            'fresh denial and joined investigation refer to different agent authority')
+    bind_trigger(investigation, event, denial['packet'])
     return denied[0], denial
 
 
@@ -182,7 +179,7 @@ def run_customer(output, native, joined, investigation, relay):
             registry=revoke, policy_revision=native.revision, record_digests={r: digest(v) for r, v in native.records.items()},
             delegations={root['task']: native.delegation}, verify_effect=observed.restriction)
         stack.callback(restriction.close)
-        denied, stimulus = capture_trigger(native, investigation['investigation'])
+        denied, stimulus = capture_trigger(native, investigation)
         evidence_id = restriction.ingest(denied)
         proposal = restriction.propose(dict(action='revoke_family', family=root['family'], instance=None,
                                             evidence_id=evidence_id))
