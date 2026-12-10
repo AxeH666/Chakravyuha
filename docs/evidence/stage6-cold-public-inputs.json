@@ -1,0 +1,135 @@
+{
+  "schema": "stage6-cold-public-inputs-v1",
+  "date": "2026-12-10",
+  "source": {
+    "commit": "0c7db7a3222cd5fc3cc37878f82ef1b513101d64",
+    "tree": "7a42231b19ff952057d7b9c45a0fdf0747c93c31"
+  },
+  "scope": "Same-owner signed historical-console installation and separate Twenty source-launcher rehearsal on an isolated standard-Linux guest",
+  "stage6_1": "INCOMPLETE",
+  "platform": {
+    "os": "Ubuntu 24.04.5 LTS amd64",
+    "kernel": "6.8.0-147-generic",
+    "docker": "29.9.3",
+    "compose": "5.7.0",
+    "offline_guest": true,
+    "preflight": "READY_TO_MEASURE",
+    "platform_qualification": "NOT TESTED",
+    "public_images_at_entry": 0,
+    "staged_qualified_helper_images": 2
+  },
+  "signed_packages": {
+    "console_profile": "LOCAL_HISTORICAL_CONSOLE",
+    "console_sha256": "3fa37404c8f381f4bf6927b6426e0a63e346917718daf33cfa1c071a79cd844c",
+    "site_profile": "customer-controlled-standard-linux",
+    "site_sha256": "ad8127c191f26cfa7966cf085970f0f3e8591fb83bc3411cfea3522a26374a33",
+    "integrity": "PASS",
+    "activation": "WITHHELD",
+    "trust": "Local development release signer and synthetic site trust pins",
+    "verified_console_install": {
+      "empty_cache_refused": true,
+      "empty_cache_prefix_absent": true,
+      "tampered_package_refused": true,
+      "installed_non_root": true,
+      "activation": "WITHHELD",
+      "elapsed_seconds": 1.31,
+      "clean_removal": true,
+      "listeners_unchanged": true
+    }
+  },
+  "acquisition": {
+    "python_packages": 7,
+    "uv_lock_sha256": "d4f9ba23c56968549ee9cf99feacd055a88d7a210a29f50533d0a0c9a995c0ac",
+    "initial_python_cache_empty": true,
+    "python_seconds": 4.42,
+    "compose_sha256": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
+    "compose_bytes": 6009,
+    "compose_seconds": 23.37671,
+    "initial_public_download_directories_empty": true,
+    "public_runtime_images": 5,
+    "linux_amd64_blobs_digest_and_size_verified": 65,
+    "image_platform_acquisition_seconds": {
+      "envoyproxy-envoy": 19.16,
+      "openpolicyagent-opa": 9.5,
+      "library-postgres": 36.47,
+      "library-redis": 15.3,
+      "twentycrm-twenty": 54.05
+    },
+    "image_archive": {
+      "sha256": "edcb85555fdebe257bb6352ad1eb6ddf74239c84f432163bed84b10f40c1506a",
+      "bytes": 548495360,
+      "archive_seconds": 0.64,
+      "transfer_seconds": 1.56,
+      "guest_import_seconds": 19.54,
+      "guest_name_platform_and_digest_matches": 5
+    },
+    "other_input_transfer_seconds": 0.39,
+    "excluded_from_timings": [
+      "VM and Docker provisioning",
+      "qualified helper image acquisition",
+      "customer operator time"
+    ]
+  },
+  "native_source_launcher": {
+    "attempt": "ed7acfe754f24659961027e54b63c33c",
+    "status": "PASS",
+    "launcher_seconds": 214.141,
+    "launcher_phases": {
+      "Docker preflight": 0.018,
+      "Locked Python install": 0.088,
+      "Pinned Compose acquisition": 0.0,
+      "Pinned image preflight": 0.714,
+      "Owned deployment and response": 212.965,
+      "Independent archive verification": 0.207
+    },
+    "images_used_offline": 7,
+    "provider_calls": 0,
+    "persisted_writer_claims": 1,
+    "target_http_statuses_after": [
+      403,
+      403,
+      403
+    ],
+    "target_protected_bytes_after": [
+      0,
+      0,
+      0
+    ],
+    "sibling_reads_after": 3,
+    "business_workflows_verified": 2,
+    "trial_sha256": "61d61315d27844a7881d4e11833e34bb8dc8b5842856935e58b2c32e2dc7051e",
+    "offline_original_modified_trial_modified_workspace": [
+      "PASS",
+      "REFUSED",
+      "REFUSED"
+    ]
+  },
+  "cleanup": {
+    "containers": 0,
+    "volumes": 0,
+    "extra_networks": 0,
+    "synthetic_host_listener": false,
+    "clean_source": true,
+    "console_prefix_absent": true,
+    "guest_powered_off": true,
+    "entry_snapshot_restored": true,
+    "guest_disk_check_errors": 0
+  },
+  "focused_tests_passed": 31,
+  "retained_sha256": {
+    "acquired-images.json": "538f9ed8ff0a387972f0e639eaa312e1f4d1041657cc5da05a6446b739d8fe81",
+    "guest-image-resolution.log": "38956195c1192dd9e7d20f9085ddafce1fe86ccd5a65eb21003e66aed7bd9e3c",
+    "guest-source-and-entry.log": "774c4a6be00a35e674c5db7fcc1925153a7b0e6b6cc7d3d39e65a492a165e04a",
+    "site-verification.json": "60ed44b2a3de68921946fa7d1689cf55cfb52f4998da991653610b7adeabc80e",
+    "guest-install-receipts/install-receipt.json": "29aca2dd49f250cff7e065e36c45dad22f579299260d8afb578d77d6e1d0b363",
+    "guest-signed-install.log": "1bec413f8c081974e168a90ec7c5903b847b2961824296dec3f01572e57c4bc3",
+    "focused-tests.log": "fa929446223e0ef25020af2efa54b7ca4c69d740c93b21b890c5a8a58af9ac90",
+    "guest-disk-check-final.json": "cbf6895a9a474d75d6565a2e884af5e3ba98ed0bd5899071a6af23c095d6f76c",
+    "verified/guest-cleanup.json": "390397d654ccd8a5b17c738567650c405f0ecbd70f822b6b8a792475135bc827",
+    "verified/linux-preflight.json": "af7a29a8dc6a2bb08688f5f425495343f332051959f360e0f976d3307f7ff71e",
+    "verified/native-ledger.json": "dbec1ab8c435f1dc10264bb5e209d22e0da4f651e2033cc0b4c94086ebf3e560",
+    "verified/onboarding-measurement.raw.json": "283ea6e0ef0a0aa41555eab0e1db7a38c0979dbe0d2c601a6176f6fa82c0cdf0",
+    "verified/verification-snapshot.json": "23a17e9e1bdb390e7ed4bcdfff4c7d49440f1b25c031565d074bb14a3c9cd9cb"
+  },
+  "product_acceptance": "INCOMPLETE"
+}
