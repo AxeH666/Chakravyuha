@@ -37,7 +37,7 @@ def expected_refusal(operation):
     raise RuntimeError('credential request should have been refused')
 
 
-def native_trial(lab, setup, target, *, lose_reply, changed_origin=False, elapsed=False):
+def native_trial(lab, setup, target, *, lose_reply, changed_origin=False, elapsed=False, site_broker=None):
     from chakravyuh.authority_clock import DeadlineEpoch
     public = lab.setup_response(setup, target, changed_origin=changed_origin, elapsed=elapsed)
     endpoint = '/rest/companies/' + lab.binding['company']
@@ -84,11 +84,14 @@ def native_trial(lab, setup, target, *, lose_reply, changed_origin=False, elapse
     keys = {name: public[name] for name in ('owner', 'witness', 'operator', 'receipt', 'verifier')}
 
     def open_broker():
-        return response.CredentialBroker(
-            lab.state / 'broker.sqlite',
+        path = lab.state / 'broker.sqlite'
+        options = dict(
             active_grant=lambda: private_json(lab.inputs / 'active-grant.json'),
             key=lab.response_keys['broker'], keys=keys, transport=transport, deadline_clock=clock,
         )
+        if site_broker is not None:
+            return site_broker(lab, path, **options)
+        return response.CredentialBroker(path, **options)
 
     broker = open_broker()
     refusals = {}

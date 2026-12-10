@@ -216,6 +216,7 @@ def main():
     parser.add_argument('--enroll-workspace', action='store_true',
                         help='bootstrap and verify synthetic principals through an isolated owner provisioner')
     parser.add_argument('--response', action='store_true', help='qualify exact-key response on this guarded workspace')
+    parser.add_argument('--site-response', action='store_true', help='bind the synthetic response to a signed installed site')
     parser.add_argument('--treasury', action='store_true',
                         help='verify a scoped Vault reference on the guarded response workspace')
     parser.add_argument('--world-isolation', action='store_true',
@@ -227,6 +228,9 @@ def main():
     parser.add_argument('--recovery', action='store_true',
                         help='verify a consistent Twenty database and file restore in an isolated deployment')
     args = parser.parse_args()
+    if args.site_response and (not args.response or any((args.treasury, args.world_isolation, args.world_routing,
+                                                        args.worker_pressure, args.recovery))):
+        parser.error('--site-response requires the single guarded response')
     if args.recovery and not args.response:
         parser.error('--recovery requires --response')
     if args.worker_pressure and not args.response:
@@ -302,7 +306,7 @@ def main():
                     recovery = exercise(directory, fixture, qualified_state, attempt, up, owner, registered,
                                         treasury=args.treasury, world_isolation=args.world_isolation,
                                         worker_pressure=args.worker_pressure, world_routing=args.world_routing,
-                                        recovery=args.recovery)
+                                        recovery=args.recovery, site_response=args.site_response)
                     if args.recovery:
                         from tools.twenty_guarded_recovery import qualify_recovery
                         qualify_recovery(directory, fixture, args.upstream, attempt, owner, recovery)

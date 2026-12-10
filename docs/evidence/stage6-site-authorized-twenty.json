@@ -1,0 +1,117 @@
+{
+  "schema": "stage6-site-authorized-twenty-v1",
+  "date": "2026-12-10",
+  "scope": "One signed installed site and native workspace with local synthetic signing roles",
+  "source": "5cf68446863c932cd4022a98a69c677ca613fc99",
+  "attempt": "ce7e6de0191448af816b23c183dfffd0",
+  "status": "PASS",
+  "platform": {
+    "guest": "Ubuntu 24.04.5 LTS amd64",
+    "docker": "29.9.3",
+    "compose": "5.7.0",
+    "offline_guest": true
+  },
+  "inputs": {
+    "images_staged": 7,
+    "cached_dependencies": true,
+    "compose_sha256": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
+    "provider_calls": 0
+  },
+  "launcher_seconds": 215.398,
+  "launcher_phases": {
+    "Docker preflight": 0.024,
+    "Locked Python install": 0.167,
+    "Pinned Compose acquisition": 0.001,
+    "Pinned image preflight": 0.813,
+    "Owned deployment and response": 213.883,
+    "Independent archive verification": 0.214
+  },
+  "activation": {
+    "activation_sha256": "df1c72e0592e3154efd8aedfe987149eccb9c233f5cc6b35d74a93ef71a0658d",
+    "missing_activation_refused": true,
+    "other_workspace_refused": true,
+    "product_acceptance": "INCOMPLETE",
+    "profile": "SYNTHETIC_INSTALLED_SITE",
+    "release_key_sha256": "01170e9ec431a82534dd4bf87e6df6abaccbf28779ba8e1cf838f4d59344162e",
+    "selection_sha256": "4dd561f39b560f81b417a473c538a487271e7234247b0e88f905a167d9f4e811"
+  },
+  "console_receipt_activation": "WITHHELD",
+  "approval_controls": {
+    "missing_approval": true,
+    "wrong_signer": true,
+    "wrong_request": true,
+    "expired_approval": true,
+    "approval_replay": true
+  },
+  "native_effect": {
+    "approval_authority": "operator_signature",
+    "business_workflows_verified": 2,
+    "effect": "native_credential_revocation_verified",
+    "independent_signing_roles": 7,
+    "persisted_native_writer_claims": 1,
+    "sibling_control_before": true,
+    "sibling_reads_after": 3,
+    "status": "verified",
+    "target_control_before": true,
+    "target_http_statuses_after": [
+      403,
+      403,
+      403
+    ],
+    "target_protected_bytes_after": [
+      0,
+      0,
+      0
+    ]
+  },
+  "offline_verification": {
+    "signed_site_link": "PASS",
+    "native_receipts": "PASS",
+    "altered_trial": "REFUSED",
+    "substituted_workspace": "REFUSED",
+    "signed_activation_before_dispatch": "PASS",
+    "wrong_activation_digest": "REFUSED"
+  },
+  "cleanup": {
+    "containers": 0,
+    "volumes": 0,
+    "extra_networks": 0,
+    "application_listener": false,
+    "clean_source": true,
+    "guest_powered_off": true,
+    "entry_snapshot_restored": true,
+    "guest_disk_check_errors": 0
+  },
+  "first_attempt": {
+    "attempt": "bb57007d408947b99e27b725418f71f7",
+    "source": "db9bc300481ff87d78dd4e0d9e66ac93811914e6",
+    "status": "FAIL",
+    "reason": "Site mode was not forwarded to the guarded response function",
+    "writer_claim_observed": false,
+    "cleanup": "complete",
+    "retained_sha256": "9a064adffc8b24b5a9feb42630455dffcc310a9b3b6f45445e70acf3f4c4bd77"
+  },
+  "focused_tests_passed": 82,
+  "retained_sha256": {
+    "activation.json": "df1c72e0592e3154efd8aedfe987149eccb9c233f5cc6b35d74a93ef71a0658d",
+    "console.zip": "f237298f13d284d3d784131b3b35ea104a835bc8b233a042343eb9413ccf4da9",
+    "guest-cleanup.json": "17150d74a4f1e954f9c54bd0d783b85f72da086802da1fbfa9425dddcf50869a",
+    "install-receipt.json": "d0b7f135a6600dfa40424cbee39a643ec3765114d073ffec231dea168c8504ed",
+    "native-ledger.json": "1ef7de54facf5846afaa018c1d04193653cb623d6f65539c35782f7e4bf29c2d",
+    "native-summary.json": "62b695fb1307145d491e53cad3a033ce93e9b2af859ed262a1509bc4ef799f9b",
+    "onboarding-measurement.raw.json": "4e4f11da26f16ce30fa6413a9607f92d9cf1eab19d86a784b59b0e8d3837054b",
+    "release.pub": "01170e9ec431a82534dd4bf87e6df6abaccbf28779ba8e1cf838f4d59344162e",
+    "selection.json": "4dd561f39b560f81b417a473c538a487271e7234247b0e88f905a167d9f4e811",
+    "site.zip": "49ad205a78769125e24a05cd2aca583e57535becfdf953e750b65f64e1dfd1f3",
+    "verification-snapshot.json": "643a7f25dd0bf1a1986fb4f9adfe4d12824099e565f8580ff2c7f31bbe85fd26"
+  },
+  "stage6_1": "INCOMPLETE",
+  "product_acceptance": "INCOMPLETE",
+  "native_predecessor": {
+    "attempt": "648a8a5af73d4e128fe669e6d5439599",
+    "source": "1b9e35135b7896c753e127773a0b1699c149eec5",
+    "native_effect": "VERIFIED",
+    "installed_site_approval_verification": "REFUSED_WITHOUT_SIGNED_PRE_DISPATCH_COMMITMENT",
+    "retained_sha256": "c3542bf38a9c195399afcf6f657aa6f7a5203a634623487887e65fc726a9d73e"
+  }
+}

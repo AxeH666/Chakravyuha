@@ -86,3 +86,51 @@ invalidate the selection. Success reports `OBSERVE_ONLY`,
 `activation=WITHHELD` and `protection=UNKNOWN`. The command reads an existing
 registration and writes the explicit selection file at the owner's request.
 Activation and exact action approval remain separate operating steps.
+
+## Qualify approval for one installed Twenty workspace
+
+The site broker entry point accepts an owner-signed activation that binds a
+verified observe-only selection to one exact elapsed credential grant. The
+grant names the native workspace and its guarded origin. The activation pins
+the separately held approver key and the site's pinned native verifier key.
+Opening the broker and reading its active grant rechecks the signed install,
+site, current registration, selection and activation. The broker journal is
+bound to the selected activation digest. The site's registry lifecycle lock
+serializes dispatch with cooperating enrollment and retirement operations.
+
+The existing broker still requires a separate, current approval for the
+exact revocation request. The existing native writer and verification
+receipts establish the effect and legitimate continuity. The broker signs
+the exact activation digest into its execution record before dispatch. The
+offline verifier requires that commitment and its ordering relative to the
+native writer receipt. Site activation continues to require the customer's
+operating profile and authority.
+
+Use the following command on the dedicated qualification daemon with the
+verified helper images, runtime images, locked uv cache and local pinned
+recipe. This mode creates signed development packages and synthetic
+owner, approver and verifier roles in an owned fixture. It refuses missing
+activation and a signed activation for another workspace before running the
+normal exact-key response with separate approval. The offline verifier checks
+both the native proof and the installed site link.
+
+```sh
+UV_CACHE_DIR="$QUALIFIED_UV_CACHE" UV_OFFLINE=1 UV_NO_DEV=1 \
+  python3.12 tools/onboard_twenty.py --site-response --upstream "$PINNED_TWENTY_COMPOSE"
+```
+
+The 10 December run at `5cf6844` completed in 215.398 seconds in the
+restricted Ubuntu VM with staged images and dependencies. The initial
+attempt stopped after enrollment because the site flag missed the guarded
+response function. Its cleanup completed before the corrected fresh run.
+In the corrected run, both credentials could read before the response.
+One signed approval produced one verified native writer claim. The verifier
+recorded three 403 responses with zero protected bytes, three permitted
+sibling reads and two completed business workflows. The offline verifier
+linked the signed installed site to the exact native archive and checked
+the signed activation commitment before native dispatch. The earlier
+`1b9e351` case still verifies as native revocation evidence and is refused
+as a site-approval proof because its journal lacks that commitment. This qualifies
+the synthetic fixture path with local development signing roles. Independent
+customer administration, customer-controlled cold deployment and product
+acceptance remain open. [Redacted evidence](evidence/stage6-site-authorized-twenty.json)

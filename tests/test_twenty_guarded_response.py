@@ -1,14 +1,27 @@
 import unittest
+from pathlib import Path
+from unittest.mock import Mock, patch
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh.adapters import registry
 from chakravyuh.evidence import digest
 from tools.twenty_guarded_response import registered_revision, verify_successor
+from tools import twenty_guarded_response
 from tools.twenty_origin_guard import RESPONSE_ROLES, expected
 
 
 class GuardedResponseTests(unittest.TestCase):
+    def test_site_response_flag_reaches_guarded_workspace(self):
+        attempt = Mock(value={'registration_sha256': 'a' * 64})
+        owner = Ed25519PrivateKey.generate()
+        with (patch.object(twenty_guarded_response, 'registered_revision'),
+              patch.object(twenty_guarded_response, 'GuardedPrincipals'),
+              patch.object(twenty_guarded_response, 'private_json'),
+              patch.object(twenty_guarded_response, 'exercise_response') as runner):
+            twenty_guarded_response.exercise(Path('.'), {}, {}, attempt, Mock(), owner, {}, site_response=True)
+        self.assertIs(runner.call_args.kwargs['site_response'], True)
+
     def test_predecessor_and_archived_successor_require_the_exact_signed_envelopes(self):
         key = Ed25519PrivateKey.generate()
         fixture = {'owner': 'owner', 'project': 'project', 'deployment_id': '1' * 32}
