@@ -9,6 +9,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh.adapters import application_ingress as ingress
 from chakravyuh.adapters import credential_response as response
+from chakravyuh.adapters import registry
 from chakravyuh.adapters.workload import sign
 from chakravyuh.evidence import canonical, digest, signed
 from chakravyuh.response_broker import BrokerDenied
@@ -116,12 +117,15 @@ class CredentialResponseTests(unittest.TestCase):
         write(activation_path, canonical(activation))
         write(selection_path, canonical(selection))
         path = self.path/'site-broker.sqlite'
+        registry_path = self.path/'registry.sqlite'
+        registry.Registry(registry_path, keys['owner'])
         options = dict(active_grant=lambda: grant, keys=keys, key=self.keys['broker'],
                        transport=self.transport, deadline_clock=Mock(), now_ns=lambda: self.now)
         with patch.object(enrollment, 'current_site', return_value=(current, verifier)) as installed:
             broker = site_response.open_site_broker(
                 path, selection_path=selection_path, activation_path=activation_path,
-                activation_sha256=digest(activation), installation={}, origin=origin, **options,
+                activation_sha256=digest(activation), installation={'registry_path': registry_path},
+                origin=origin, **options,
             )
             self.addCleanup(broker.db.close)
             preflight = sign(self.preflight['value'] | {
@@ -138,6 +142,10 @@ class CredentialResponseTests(unittest.TestCase):
             self.assertEqual(broker.approve(identity, approval)['state'], 'approved')
             with self.assertRaisesRegex(BrokerDenied, 'stored credential authority differs'):
                 response.CredentialBroker(path, **options)
+            with registry.lifecycle(registry_path):
+                with self.assertRaisesRegex(BrokerDenied, 'registration lifecycle unavailable'):
+                    broker.execute(identity)
+            self.transport.dispatch.assert_not_called()
             installed.side_effect = ValueError('inactive registration')
             self.assertEqual(broker.execute(identity)['state'], 'stale')
             self.transport.dispatch.assert_not_called()

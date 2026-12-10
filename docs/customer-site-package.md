@@ -95,7 +95,8 @@ grant names the native workspace and its guarded origin. The activation pins
 the separately held approver key and the site's pinned native verifier key.
 Opening the broker and reading its active grant rechecks the signed install,
 site, current registration, selection and activation. The broker journal is
-bound to the selected activation digest.
+bound to the selected activation digest. The site's registry lifecycle lock
+serializes dispatch with cooperating enrollment and retirement operations.
 
 The existing broker still requires a separate, current approval for the
 exact revocation request. The existing native writer and verification

@@ -7,7 +7,7 @@ import time
 from zipfile import BadZipFile
 
 from chakravyuh import customer_site_package
-from chakravyuh.adapters import credential_response as response
+from chakravyuh.adapters import credential_response as response, registry
 from chakravyuh.decision_log import _decode
 from chakravyuh.evidence import authentic, digest
 from chakravyuh.response_broker import BrokerDenied
@@ -47,6 +47,20 @@ def read_envelope(path):
     return _decode(customer_site_package.read_regular(path, enrollment.MAX_SELECTION, private=True))
 
 
+class SiteCredentialBroker(response.CredentialBroker):
+    def __init__(self, path, *, registry_path, **options):
+        self.registry_path = registry_path
+        super().__init__(path, **options)
+
+    def execute(self, request_id):
+        """Serialize the native dispatch with cooperating enrollment and retirement."""
+        try:
+            with registry.lifecycle(self.registry_path):
+                return super().execute(request_id)
+        except (OSError, RouterFailure, registry.RegistrationDenied) as exc:
+            raise BrokerDenied('site registration lifecycle unavailable') from exc
+
+
 def open_site_broker(path, *, installation, selection_path, activation_path, activation_sha256,
                      origin, active_grant, keys, key, transport, deadline_clock, now_ns=time.time_ns):
     """Check site authority whenever the broker reads its live grant."""
@@ -67,7 +81,8 @@ def open_site_broker(path, *, installation, selection_path, activation_path, act
             raise BrokerDenied('installed site authority unavailable') from exc
 
     authorized_grant()
-    return response.CredentialBroker(
-        path, active_grant=authorized_grant, keys=keys, key=key, transport=transport,
+    return SiteCredentialBroker(
+        path, registry_path=installation['registry_path'], active_grant=authorized_grant,
+        keys=keys, key=key, transport=transport,
         deadline_clock=deadline_clock, activation_sha256=activation_sha256, now_ns=now_ns,
     )
