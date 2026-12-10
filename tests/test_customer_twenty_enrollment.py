@@ -135,7 +135,7 @@ class TwentyEnrollmentTests(unittest.TestCase):
         replacement = self.root/'bin'
         directory.rename(replacement)
         directory.symlink_to(replacement, target_is_directory=True)
-        with self.assertRaisesRegex(ValueError, 'private installed directory required'):
+        with self.assertRaisesRegex(ValueError, 'canonical private directory required'):
             self.binding()
 
     def test_foreign_owner_and_non_twenty_registration_are_refused(self):
@@ -153,3 +153,9 @@ class TwentyEnrollmentTests(unittest.TestCase):
         foreign = signed(current, Ed25519PrivateKey.generate(), domain=enrollment.DOMAIN)
         with self.assertRaisesRegex(ValueError, 'invalid signature envelope'):
             enrollment.observe(foreign, current, self.owner.public_key())
+
+    def test_registry_parent_alias_is_refused(self):
+        alias = self.root/'registry-alias'
+        alias.symlink_to(self.root, target_is_directory=True)
+        with self.assertRaisesRegex(ValueError, 'canonical private directory required'):
+            self.binding(registry_path=alias/self.args['registry_path'].name)

@@ -35,6 +35,8 @@ def current_binding(*, package, site_package, release_key, source, prefix, regis
     if manifest['source'] != installed['source'] or manifest['site']['trust_pins']['customer_owner'] != owner_pin:
         raise ValueError('installed source or customer owner differs from signed site')
 
+    registry_path = registry_path.absolute()
+    customer_distribution.private_directory(registry_path.parent)
     active = registry.read_current(registry_path, owner, system)
     value = active['value']
     workloads = {row['id']: row['binding'] for row in value['components'] if row['kind'] == 'workload'}
@@ -54,7 +56,7 @@ def current_binding(*, package, site_package, release_key, source, prefix, regis
         'install_prefix': str(prefix.absolute()),
         'owner_sha256': owner_pin,
         'system_id': system,
-        'registry_path': str(registry_path.absolute()),
+        'registry_path': str(registry_path),
         'registration_sha256': digest(active),
     }
 

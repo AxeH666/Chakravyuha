@@ -207,14 +207,14 @@ def verify_installed(package_path, public_key, expected, prefix):
     """Check the receipt and installed payload from an independently trusted bootstrap."""
     manifest, files, digest = verify_payload(package_path, public_key, expected)
     prefix = prefix.absolute()
-    check_install_directory(prefix)
+    private_directory(prefix)
     receipt = install_receipt(manifest, digest)
     for name, expected_bytes in (*files.items(), ('install-receipt.json', canonical(receipt))):
         target = prefix / name
         for parent in target.parents:
             if parent == prefix:
                 break
-            check_install_directory(parent)
+            private_directory(parent)
         if read_regular(target, max(1, len(expected_bytes)), private=True) != expected_bytes:
             raise ValueError('installed file differs from verified payload')
         if stat.S_IMODE(target.lstat().st_mode) != (0o700 if name in EXECUTABLES else 0o600):
@@ -222,11 +222,11 @@ def verify_installed(package_path, public_key, expected, prefix):
     return receipt
 
 
-def check_install_directory(path):
+def private_directory(path):
     info = path.lstat()
     if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077
             or path.resolve(strict=True) != path):
-        raise ValueError('private installed directory required')
+        raise ValueError('canonical private directory required')
 
 
 def install(package_path, trust_path, expected, prefix, cache):

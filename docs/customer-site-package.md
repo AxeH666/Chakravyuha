@@ -65,8 +65,9 @@ coverage and protection require their own observations.
 The customer owner selects the exact local prefix, site and registration, then
 signs the selection in a trusted signing environment. Keep the private key
 outside the installed prefix. Give the observer the selection and the owner's
-public key. Set the paths and revision from the trusted handoff and use a new
-private output path for the selection.
+public key. Set the paths and revision from the trusted handoff. Use a new
+private output path for the selection and canonical private paths for the
+install and registry.
 
 ```bash
 scope=(
