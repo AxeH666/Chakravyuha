@@ -49,3 +49,39 @@ scorecards. [Stage progress](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage
 The separate [local executable distribution](customer-distribution.md)
 installs a bounded customer console through a verified offline bootstrap.
 The signed site inputs remain a separate enrollment artifact.
+
+## Select an existing Twenty registration for observation
+
+Use the trusted verification checkout for the selected release. Supply the
+signed console archive, installed prefix, signed site archive, release public
+key, and the current owner-signed Docker registration. The release and site
+archives must bind the same source commit and tree. The verifier checks the
+installed signed files, their private modes, and the install receipt against
+the archive. The site pins the customer owner's key. The active registration
+must name the exact deployment and all four pinned Twenty application
+workloads. This checks signed configured inventory. Native availability,
+coverage and protection require their own observations.
+
+The customer owner selects the exact local prefix, site and registration, then
+signs the selection in a trusted signing environment. Keep the private key
+outside the installed prefix. Give the observer the selection and the owner's
+public key. Set the paths and revision from the trusted handoff and use a new
+private output path for the selection.
+
+```bash
+scope=(
+  --package "$CONSOLE_PACKAGE" --site-package "$SITE_PACKAGE"
+  --release-key "$RELEASE_PUBLIC_KEY" --expected-source "$EXPECTED_SOURCE"
+  --prefix "$SITE_PREFIX" --registry "$REGISTRY" --system "$SYSTEM_ID"
+  --selection "$OWNER_SELECTION"
+)
+.venv/bin/python -m tools.customer_twenty_enrollment select "${scope[@]}" --owner-key "$OWNER_PRIVATE_KEY"
+.venv/bin/python -m tools.customer_twenty_enrollment observe "${scope[@]}" --owner-key "$OWNER_PUBLIC_KEY"
+```
+
+The observer rechecks the selected registration and install on each call.
+Retirement, revision changes, a substituted site and changed installed bytes
+invalidate the selection. Success reports `OBSERVE_ONLY`,
+`activation=WITHHELD` and `protection=UNKNOWN`. The command reads an existing
+registration and writes the explicit selection file at the owner's request.
+Activation and exact action approval remain separate operating steps.

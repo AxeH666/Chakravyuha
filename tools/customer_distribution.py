@@ -166,6 +166,10 @@ def authenticate(envelope, public_key):
 
 
 def verify(package_path, trust_path, expected):
+    return verify_payload(package_path, read_regular(trust_path, 32), expected)
+
+
+def verify_payload(package_path, public_key, expected):
     raw = read_regular(package_path, MAX_BUNDLE)
     required = (*INPUTS, *EXECUTABLES)
     with ZipFile(io.BytesIO(raw)) as bundle:
@@ -177,7 +181,7 @@ def verify(package_path, trust_path, expected):
                        for entry in members)):
             raise ValueError('invalid distribution member inventory')
         envelope = json.loads(bundle.read(MANIFEST))
-        manifest = authenticate(envelope, read_regular(trust_path, 32))
+        manifest = authenticate(envelope, public_key)
         source = manifest['source']
         if (type(source) is not dict or set(source) != {'commit', 'tree'}
                 or any(not isinstance(value, str) or not re.fullmatch('[a-f0-9]{40}', value)
@@ -191,6 +195,38 @@ def verify(package_path, trust_path, expected):
             or raw != encode(files, envelope)):
         raise ValueError('distribution differs from signed executable inventory')
     return manifest, files, fingerprint(raw)
+
+
+def install_receipt(manifest, digest):
+    return {'integrity': 'PASS', 'profile': manifest['profile'], 'artifact_sha256': digest,
+            'source': manifest['source'], 'activation': manifest['activation'],
+            'product_acceptance': manifest['product_acceptance']}
+
+
+def verify_installed(package_path, public_key, expected, prefix):
+    """Check the receipt and installed payload from an independently trusted bootstrap."""
+    manifest, files, digest = verify_payload(package_path, public_key, expected)
+    prefix = prefix.absolute()
+    check_install_directory(prefix)
+    receipt = install_receipt(manifest, digest)
+    for name, expected_bytes in (*files.items(), ('install-receipt.json', canonical(receipt))):
+        target = prefix / name
+        for parent in target.parents:
+            if parent == prefix:
+                break
+            check_install_directory(parent)
+        if read_regular(target, max(1, len(expected_bytes)), private=True) != expected_bytes:
+            raise ValueError('installed file differs from verified payload')
+        if stat.S_IMODE(target.lstat().st_mode) != (0o700 if name in EXECUTABLES else 0o600):
+            raise ValueError('installed file mode differs')
+    return receipt
+
+
+def check_install_directory(path):
+    info = path.lstat()
+    if (not stat.S_ISDIR(info.st_mode) or info.st_uid != os.getuid() or info.st_mode & 0o077
+            or path.resolve(strict=True) != path):
+        raise ValueError('private installed directory required')
 
 
 def install(package_path, trust_path, expected, prefix, cache):
@@ -224,9 +260,7 @@ def install(package_path, trust_path, expected, prefix, cache):
         for executable in EXECUTABLES:
             subprocess.run([str(prefix / executable), '--help'], cwd=prefix,
                            env=environment, capture_output=True, timeout=10, check=True)
-        receipt = {'integrity': 'PASS', 'profile': PROFILE, 'artifact_sha256': digest,
-                   'source': manifest['source'], 'activation': 'WITHHELD',
-                   'product_acceptance': 'INCOMPLETE'}
+        receipt = install_receipt(manifest, digest)
         write(prefix / 'install-receipt.json', canonical(receipt))
         return receipt
     except BaseException:
@@ -240,13 +274,14 @@ def main():
     builder = commands.add_parser('build')
     builder.add_argument('--signing-key', type=Path, required=True)
     builder.add_argument('--output', type=Path, required=True)
-    for command in ('verify', 'install'):
+    for command in ('verify', 'verify-installed', 'install'):
         action = commands.add_parser(command)
         action.add_argument('--package', type=Path, required=True)
         action.add_argument('--trusted-key', type=Path, required=True)
         action.add_argument('--expected-source', required=True)
-        if command == 'install':
+        if command in {'verify-installed', 'install'}:
             action.add_argument('--prefix', type=Path, required=True)
+        if command == 'install':
             action.add_argument('--cache-dir', type=Path, required=True)
     args = parser.parse_args()
     os.umask(0o077)
@@ -257,6 +292,9 @@ def main():
             manifest, _, digest = verify(args.package, args.trusted_key, args.expected_source)
             output = {key: manifest[key] for key in ('source', 'profile', 'activation', 'product_acceptance')}
             output.update(integrity='PASS', artifact_sha256=digest)
+        elif args.command == 'verify-installed':
+            output = verify_installed(args.package, read_regular(args.trusted_key, 32),
+                                      args.expected_source, args.prefix)
         else:
             output = install(args.package, args.trusted_key, args.expected_source, args.prefix, args.cache_dir)
     except (ValueError, TypeError, KeyError, OSError, BadZipFile, subprocess.SubprocessError):
