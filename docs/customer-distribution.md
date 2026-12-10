@@ -45,6 +45,12 @@ independently selected commit and artifact hash. A killed or interrupted
 installer may leave a directory without a receipt. Inspect it and retry with
 a new prefix. No data or service is adopted automatically.
 
+Use the trusted bootstrap's `verify-installed` command with the same archive,
+public key, expected source and prefix to recheck the receipt, signed payload
+bytes and private file modes. This reads the installed files without executing
+their code. Runtime dependencies and current service health have separate
+checks. [Twenty observation setup](customer-site-package.md#select-an-existing-twenty-registration-for-observation)
+
 Follow the [customer investigation guide](operator-api.md#customer-software-and-agent-investigation)
 to prepare the owner's signed catalogue, archives and scoped accounts in
 `$SITE_PREFIX/.local/<site>`. Use the installed executable in place of the
