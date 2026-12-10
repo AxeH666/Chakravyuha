@@ -208,14 +208,51 @@ def qualify(args):
         attempt = subprocess.run(pinned(expected), cwd=cwd, capture_output=True, timeout=10)
         check(attempt.returncode==1 and b'signed site, catalogue and private inputs' in attempt.stderr, label)
 
+    def validate_staging(expected, *, status=0):
+        before = set(directory.iterdir())
+        store = directory/'operator.sqlite'
+        existing = fingerprint(store.read_bytes()) if store.exists() else None
+        staging = subprocess.run([*pinned(expected), '--check-inputs'], cwd=cwd, capture_output=True, timeout=10)
+        check(staging.returncode == status, 'staged input verification returned an unexpected status')
+        with socket.socket() as observer:
+            check(observer.connect_ex(('127.0.0.1', port)) != 0, 'staged verification opened a listener')
+        check(set(directory.iterdir()) == before, 'staged verification changed the operator directory inventory')
+        check((fingerprint(store.read_bytes()) if store.exists() else None) == existing,
+              'staged verification changed the operator database')
+        if status:
+            check(not staging.stdout, 'refused staged verification returned an input receipt')
+            return
+        return json.loads(staging.stdout)
+
+    check_inputs = getattr(args, 'check_inputs', False)
+    if check_inputs:
+        check(validate_staging(pin) == {
+            'state': 'CHECKED', 'mode': 'HISTORICAL_REPLAY', 'site_sha256': fingerprint(setup.read_bytes()),
+            'catalogue_sha256': pin, 'archives': 2, 'configured_accounts': 5, 'current_protection': 'unknown',
+        }, 'staged verification returned different input pins')
+        check(not (directory/'operator.sqlite').exists(), 'staged verification created an operator database')
+        original_key = (directory/'server.key').read_bytes()
+        with TemporaryDirectory(dir=directory) as auxiliary:
+            wrong_pki = browser_pki(Path(auxiliary))
+            try:
+                (directory/'server.key').write_bytes((wrong_pki/'server.key').read_bytes())
+                validate_staging(pin, status=1)
+            finally:
+                (directory/'server.key').write_bytes(original_key)
+        validate_staging('0'*64, status=1)
+
     result = launch_and_read(pinned(pin), cwd, port, pki, tokens, inputs)
     if args.admin_launcher:
         rotated, pin = rotate_account(args.admin_launcher, directory, setup, commit, owner, catalogue, tokens)
+        if check_inputs:
+            check(validate_staging(pin)['catalogue_sha256'] == pin, 'rotated catalogue verification differs')
         check(launch_and_read(pinned(pin), cwd, port, pki, rotated, inputs)==result, 'rotation changed account scope')
         current = catalogue_path.read_bytes()
         catalogue_path.write_bytes(earlier)
         try:
             refused('earlier signed catalogue was accepted under the new pin', pin)
+            if check_inputs:
+                validate_staging(pin, status=1)
         finally:
             catalogue_path.write_bytes(current)
         result.update(offline_admin_rotation='PASS', retired_catalogue_refused=True)
@@ -225,6 +262,8 @@ def qualify(args):
     original = archive.read_bytes()
     archive.write_bytes(original+b' ')
     refused('changed archive was not refused', pin)
+    if check_inputs:
+        validate_staging(pin, status=1)
     archive.write_bytes(original)
     audit_path = directory/'audit.key'
     original_audit, original_catalogue = audit_path.read_bytes(), catalogue_path.read_bytes()
@@ -237,6 +276,8 @@ def qualify(args):
     finally:
         audit_path.write_bytes(original_audit)
         catalogue_path.write_bytes(original_catalogue)
+    if check_inputs:
+        result['staged_inputs_checked_without_listener'] = True
     return dict(source=commit, status='PASS', mode='HISTORICAL_REPLAY', **result, tamper_refused=True, audit_role_reuse_refused=True,
                 shutdown_verified=True, product_acceptance='INCOMPLETE')
 
@@ -247,6 +288,7 @@ def main():
     parser.add_argument('--directory', type=Path, required=True)
     parser.add_argument('--launcher', type=Path)
     parser.add_argument('--admin-launcher', type=Path)
+    parser.add_argument('--check-inputs', action='store_true', help='also verify the staged console input checker')
     print(json.dumps(qualify(parser.parse_args()), sort_keys=True))
 
 

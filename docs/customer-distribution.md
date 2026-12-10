@@ -115,6 +115,15 @@ on the loopback endpoint using the current trusted digest. Check the scope
 of each trusted account, both original signed reports and clean shutdown
 before accepting the cutover.
 
+With a console release that supports `--check-inputs`, first run the candidate
+launcher with the intended startup arguments and that flag. The check validates
+the selected site and signed catalogue, archive bindings, audit key role, and
+the copied TLS certificate and key. It returns the selected site and catalogue
+digests without starting the service or opening the operator database. Run the
+same check against the currently selected catalogue before reopening a
+compatible predecessor. Qualify SQLite compatibility and live HTTPS readback
+separately before accepting either change.
+
 If the candidate refuses to start, keep its failed diagnostics and reopen the
 original prefix using its approved inputs. This return procedure applies when
 both use the same signed catalogue and authority has stayed the same. Account

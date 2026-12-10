@@ -112,6 +112,13 @@ def validate_incidents(incidents):
     return registered
 
 
+def operator_tls(certificate, private_key):
+    context = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
+    context.minimum_version = ssl.TLSVersion.TLSv1_3
+    context.load_cert_chain(certificate, private_key)
+    return context
+
+
 class OperatorAPI:
     def __init__(self, directory, *, accounts, incidents, audit_key, certificate, private_key, port=0, dashboard=False, inventory=None, feed_health=None):
         self.directory = files.private(Path(directory).absolute(), directory=True)
@@ -143,6 +150,7 @@ class OperatorAPI:
                     or type(a.expires_ns) is not int): raise ValueError("account registry")
             seen.add(a.token_sha256)
             names.add(a.name)
+        context = operator_tls(certificate, private_key)
         self.key = audit_key; self.lock = threading.RLock(); self.mutation = threading.Lock()
         path = self.directory/'operator.sqlite'
         if path.exists(): files.private(path)
@@ -213,9 +221,7 @@ class OperatorAPI:
                 self.end_headers(); self.wfile.write(raw)
             do_GET=do_POST=do_PUT=do_DELETE=do_OPTIONS=dispatch
         self.server = TLSServer(('127.0.0.1',port),Handler)
-        self.server.context=ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
-        self.server.context.minimum_version=ssl.TLSVersion.TLSv1_3
-        self.server.context.load_cert_chain(certificate,private_key)
+        self.server.context = context
         self.port=self.server.server_address[1]; self.authority=f'localhost:{self.port}'; self.origin='https://'+self.authority
         self.thread=None
 
