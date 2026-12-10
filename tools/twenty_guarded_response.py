@@ -214,11 +214,11 @@ def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, 
         pressure = qualify_pressure(pressure_lab, accounts['owner'], enrolled)
     with sidecar as reference:
         return exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure,
-                                 world_routing, recovery)
+                                 world_routing, recovery, site_response=site_response)
 
 
 def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference, world_isolation, pressure,
-                      world_routing, recovery):
+                      world_routing, recovery, *, site_response=False):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     directory, fixture, bootstrap, attempt = lab.directory, lab.fixture, lab.bindings, lab.attempt
