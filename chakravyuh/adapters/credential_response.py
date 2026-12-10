@@ -219,6 +219,7 @@ class CredentialBroker(Broker):
         ):
             raise BrokerDenied('site activation requires a pinned elapsed credential authority')
         self.active_grant = active_grant
+        self.activation_sha256 = activation_sha256
         self.keys = keys
         self.deadline_clock = deadline_clock
         self.transport = transport
@@ -346,8 +347,10 @@ class CredentialBroker(Broker):
                 self.db.execute('INSERT INTO credential_claims VALUES(?,?,?,?,?)',
                                 (grant['deployment'], grant['workspace'], grant['credential'],
                                  request_id, canonical(grant_envelope).decode()))
-                self._event(request_id, 'executing', {'target': grant['credential'],
-                                                     'grant_id': intent['grant_id']})
+                claim = {'target': grant['credential'], 'grant_id': intent['grant_id']}
+                if self.activation_sha256 is not None:
+                    claim['activation_sha256'] = self.activation_sha256
+                self._event(request_id, 'executing', claim)
                 self.db.execute('COMMIT')
             except sqlite3.IntegrityError:
                 self.db.execute('ROLLBACK')

@@ -100,8 +100,11 @@ serializes dispatch with cooperating enrollment and retirement operations.
 
 The existing broker still requires a separate, current approval for the
 exact revocation request. The existing native writer and verification
-receipts establish the effect and legitimate continuity. Site activation
-continues to require the customer's operating profile and authority.
+receipts establish the effect and legitimate continuity. The broker signs
+the exact activation digest into its execution record before dispatch. The
+offline verifier requires that commitment and its ordering relative to the
+native writer receipt. Site activation continues to require the customer's
+operating profile and authority.
 
 Use the following command on the dedicated qualification daemon with the
 verified helper images, runtime images, locked uv cache and local pinned

@@ -15,6 +15,7 @@ from tools import customer_distribution as distribution
 from tools import customer_twenty_enrollment as enrollment
 from tools import customer_twenty_response as site_response
 from tools.qualify_twenty_response import expected_refusal
+from tools.verify_twenty_response import verify
 
 
 def open_fixture_broker(lab, path, **broker_inputs):
@@ -105,7 +106,8 @@ def verify_fixture_link(directory, case, source, snapshot):
             or pins['customer_owner'] != site_response.key_pin(keys['owner'])
             or current['registration_sha256'] != digest(snapshot['registration'])):
         return False
-    grant = json.loads(snapshot['trial'])['grant']
+    trial = json.loads(snapshot['trial'])
     expected = site_response.activation_value(selection, current, pins['native_verifier'],
-                                              grant, snapshot['origin'], keys)
-    return authentic(activation, keys['owner'], domain=site_response.ACTIVATION_DOMAIN) == expected
+                                              trial['grant'], snapshot['origin'], keys)
+    return (authentic(activation, keys['owner'], domain=site_response.ACTIVATION_DOMAIN) == expected
+            and verify(trial, snapshot['trust'], activation_sha256=case['activation_sha256']))

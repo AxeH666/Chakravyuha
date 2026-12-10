@@ -15,7 +15,7 @@ from chakravyuh.evidence import digest
 from tools.twenty_response_probe import NativeRefusal, checked_business
 
 
-def verify(trial, trust):
+def verify(trial, trust, *, activation_sha256=None):
     if set(trust) != {'keys', 'checkpoint_sha256', 'ingress_tail'} or set(trust['keys']) != {
         'owner', 'witness', 'operator', 'broker', 'verifier', 'receipt', 'business',
     }:
@@ -65,12 +65,19 @@ def verify(trial, trust):
     requested = [entry['value'] for entry in entries
                  if entry['value']['request_id'] == ticket['request_id']]
     states = [entry['state'] for entry in requested]
+    if states[:4] != ['requested', 'awaiting_approval', 'approved', 'executing']:
+        return False
+    if activation_sha256 is not None:
+        claim = {'target': grant['credential'], 'grant_id': ticket['intent']['grant_id'],
+                 'activation_sha256': activation_sha256}
+        if (not response.matches(ingress.HEX, activation_sha256) or requested[3]['detail'] != claim
+                or not requested[2]['recorded_ns'] <= requested[3]['recorded_ns'] <= receipt['dispatch_ns']):
+            return False
     expected = {
         'effect': 'native_credential_revocation_verified', 'receipt_id': digest(trial['receipt']),
         'proof_id': digest(trial['proof']), 'scope': 'exact_key_and_verified_reads',
     }
-    return (states[:4] == ['requested', 'awaiting_approval', 'approved', 'executing']
-            and states[-1:] == ['verified'] and requested[-1]['detail'] == expected
+    return (states[-1:] == ['verified'] and requested[-1]['detail'] == expected
             and requested[-1]['recorded_ns'] >= proof['samples'][-1]['recorded_ns']
             and all(entry['value']['policy'] == response.POLICY_ID for entry in entries)
             and trial['result'] == {
