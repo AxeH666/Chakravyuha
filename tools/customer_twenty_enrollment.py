@@ -25,7 +25,7 @@ RECIPE = ROOT / 'docs/evidence/adapter-d1-twenty-baseline.json'
 MAX_SELECTION = 8192
 
 
-def current_binding(*, package, site_package, release_key, source, prefix, registry_path, system, owner):
+def current_site(*, package, site_package, release_key, source, prefix, registry_path, system, owner):
     release_bytes = customer_site_package.read_regular(release_key, 32)
     installed = customer_distribution.verify_installed(package, release_bytes, source, prefix)
     release = Ed25519PublicKey.from_public_bytes(release_bytes)
@@ -47,7 +47,7 @@ def current_binding(*, package, site_package, release_key, source, prefix, regis
         for role, specification in recipe.items()
     ):
         raise ValueError('current registration differs from the pinned Twenty workload profile')
-    return {
+    binding = {
         'schema': 'twenty-site-enrollment-v1',
         'mode': 'OBSERVE_ONLY',
         'site_id': manifest['site']['site_id'],
@@ -59,6 +59,11 @@ def current_binding(*, package, site_package, release_key, source, prefix, regis
         'registry_path': str(registry_path),
         'registration_sha256': digest(active),
     }
+    return binding, manifest['site']['trust_pins']['native_verifier']
+
+
+def current_binding(**inputs):
+    return current_site(**inputs)[0]
 
 
 def observe(selection, current, owner):

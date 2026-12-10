@@ -178,13 +178,18 @@ def main():
     parser.add_argument('--upstream', type=Path, help='use a local copy of the exact pinned Compose recipe')
     parser.add_argument('--fresh-dependencies', action='store_true', help='use an empty private uv cache for this run')
     parser.add_argument('--full-demo', action='store_true', help='include Vault, routed world, pressure and native restore')
+    parser.add_argument('--site-response', action='store_true', help='qualify the signed synthetic site and one exact response')
     args = parser.parse_args()
+    if args.site_response and args.full_demo:
+        parser.error('--site-response covers one guarded response')
     directory = owned_directory()
     env = dict(os.environ)
     env.pop('VIRTUAL_ENV', None)
     env.update(UV_PROJECT_ENVIRONMENT=str(ROOT/'.venv'), PYTHONPATH=str(ROOT))
     if args.fresh_dependencies:
         env['UV_CACHE_DIR'] = str(directory/'uv-cache')
+    if args.site_response and not env.get('UV_CACHE_DIR'):
+        parser.error('--site-response requires an explicit UV_CACHE_DIR')
     python = str(ROOT/'.venv/bin/python')
     commit = subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=ROOT, text=True, timeout=10).strip()
     dirty = bool(subprocess.check_output(['git', 'status', '--porcelain'], cwd=ROOT, timeout=10))
@@ -233,7 +238,9 @@ def main():
         compose_path.write_bytes(recipe)
         result['compose_sha256'] = sha256(recipe).hexdigest()
         result['images'] = phase('Pinned image preflight', lambda: prepare_images(python, deployment, env, args.full_demo, run))
-        features = FULL_DEMO if args.full_demo else ()
+        features = ('--site-response',) if args.site_response else ()
+        if args.full_demo:
+            features = FULL_DEMO
         launched_ns = time.time_ns()
         raw = phase('Owned deployment and response', lambda: run(
             (python, *QUALIFIER, *features, '--upstream', str(compose_path)), 'Owned deployment and response',
@@ -243,11 +250,18 @@ def main():
         def verify_archive():
             archive, ledger = response_archive(attempt, commit, dirty, launched_ns=launched_ns)
             snapshot = archive_snapshot(archive, ledger)
+            case = ledger['site_response'] if args.site_response else None
             program = '''import json, sys
 from tools.onboard_twenty import verify_pinned_response
-raise SystemExit(0 if verify_pinned_response(json.load(sys.stdin)) else 1)'''
-            run((python, '-c', program), 'Independent archive verification',
-                input_bytes=json.dumps(snapshot).encode('ascii'))
+snapshot, case = json.load(sys.stdin)
+if not verify_pinned_response(snapshot):
+    raise SystemExit(1)
+if case is not None:
+    from pathlib import Path
+    from tools.qualify_twenty_site_response import verify_fixture_link
+    raise SystemExit(0 if verify_fixture_link(Path(sys.argv[1]), case, sys.argv[2], snapshot) else 1)'''
+            run((python, '-c', program, str(archive/'site'), commit), 'Independent archive verification',
+                input_bytes=json.dumps((snapshot, case)).encode('ascii'))
             return ledger
 
         ledger = phase('Independent archive verification', verify_archive)
@@ -256,6 +270,8 @@ raise SystemExit(0 if verify_pinned_response(json.load(sys.stdin)) else 1)'''
                                or ledger.get('twenty_recovery_verified') is not True):
             raise OnboardingFailure('combined demonstration evidence was incomplete')
         result['verified_scope'] = 'native exact Twenty key revocation and sibling readback'
+        if args.site_response:
+            result['verified_scope'] = 'signed synthetic installed site and native exact Twenty key revocation'
         result['native_startup_seconds'] = ledger['startup_seconds']
         result['native_enrollment_seconds'] = ledger['enrollment_and_observation_seconds']
         result['status'] = 'PASS'

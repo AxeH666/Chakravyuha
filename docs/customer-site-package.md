@@ -86,3 +86,31 @@ invalidate the selection. Success reports `OBSERVE_ONLY`,
 `activation=WITHHELD` and `protection=UNKNOWN`. The command reads an existing
 registration and writes the explicit selection file at the owner's request.
 Activation and exact action approval remain separate operating steps.
+
+## Qualify approval for one installed Twenty workspace
+
+The site broker entry point accepts an owner-signed activation that binds a
+verified observe-only selection to one exact elapsed credential grant. The
+grant names the native workspace and its guarded origin. The activation pins
+the separately held approver key and the site's pinned native verifier key.
+Opening the broker and reading its active grant rechecks the signed install,
+site, current registration, selection and activation. The broker journal is
+bound to the selected activation digest.
+
+The existing broker still requires a separate, current approval for the
+exact revocation request. The existing native writer and verification
+receipts establish the effect and legitimate continuity. Site activation
+continues to require the customer's operating profile and authority.
+
+Use the following command on the dedicated qualification daemon with the
+verified helper images, runtime images, locked uv cache and local pinned
+recipe. This mode creates signed development packages and synthetic
+owner, approver and verifier roles in an owned fixture. It refuses missing
+activation and a signed activation for another workspace before running the
+normal exact-key response with separate approval. The offline verifier checks
+both the native proof and the installed site link.
+
+```sh
+UV_CACHE_DIR="$QUALIFIED_UV_CACHE" UV_OFFLINE=1 UV_NO_DEV=1 \
+  python3.12 tools/onboard_twenty.py --site-response --upstream "$PINNED_TWENTY_COMPOSE"
+```

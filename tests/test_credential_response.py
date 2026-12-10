@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 import tempfile
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 import uuid
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
@@ -10,9 +10,11 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from chakravyuh.adapters import application_ingress as ingress
 from chakravyuh.adapters import credential_response as response
 from chakravyuh.adapters.workload import sign
-from chakravyuh.evidence import digest
+from chakravyuh.evidence import canonical, digest, signed
 from chakravyuh.response_broker import BrokerDenied
 from runtime.twenty_credential_writer import Writer
+from tools import customer_twenty_enrollment as enrollment, customer_twenty_response as site_response
+from tools.customer_distribution import write
 from tools.twenty_response_probe import NATIVE_DENIALS, pinned_denial
 
 
@@ -94,6 +96,52 @@ class CredentialResponseTests(unittest.TestCase):
         self.now += 1_000_000_000
         self.assertEqual(self.broker.execute(self.identity)['state'], 'stale')
         self.transport.dispatch.assert_not_called()
+
+    def test_installed_site_retirement_after_approval_refuses_dispatch(self):
+        current = {'site_id': uuid.uuid4().hex, 'system_id': self.grant['deployment'],
+                   'registration_sha256': 'a' * 64}
+        origin = {'schema': 'twenty-guarded-response-origin-v1',
+                  'registration_sha256': current['registration_sha256']}
+        selection = signed(current, self.keys['owner'], domain=enrollment.DOMAIN)
+        grant_value = self.grant | {
+            'schema': response.ELAPSED_SCHEMA, 'broker_epoch': uuid.uuid4().hex,
+            'writer_epoch': uuid.uuid4().hex, 'origin_sha256': digest(origin),
+        }
+        grant = sign(grant_value, self.keys['owner'], response.GRANT_DOMAIN)
+        keys = {role: public for role, public in self.public.items() if role != 'broker'}
+        verifier = site_response.key_pin(keys['verifier'])
+        activation = signed(site_response.activation_value(selection, current, verifier, grant, origin, keys),
+                            self.keys['owner'], domain=site_response.ACTIVATION_DOMAIN)
+        activation_path, selection_path = self.path/'activation.json', self.path/'selection.json'
+        write(activation_path, canonical(activation))
+        write(selection_path, canonical(selection))
+        path = self.path/'site-broker.sqlite'
+        options = dict(active_grant=lambda: grant, keys=keys, key=self.keys['broker'],
+                       transport=self.transport, deadline_clock=Mock(), now_ns=lambda: self.now)
+        with patch.object(enrollment, 'current_site', return_value=(current, verifier)) as installed:
+            broker = site_response.open_site_broker(
+                path, selection_path=selection_path, activation_path=activation_path,
+                activation_sha256=digest(activation), installation={}, origin=origin, **options,
+            )
+            self.addCleanup(broker.db.close)
+            preflight = sign(self.preflight['value'] | {
+                'grant_id': digest(grant), 'origin_sha256': digest(origin),
+            }, self.keys['verifier'], response.PREFLIGHT_DOMAIN)
+            intent = self.intent | {'grant_id': digest(grant), 'event_id': broker.ingest(self.event),
+                                    'preflight_id': broker.ingest(preflight)}
+            request = broker.propose(intent)
+            self.assertEqual(request['state'], 'awaiting_approval')
+            identity = request['request_id']
+            approval = sign({'request_id': identity, 'policy': response.POLICY_ID,
+                             'expires_ns': self.now + 500_000_000},
+                            self.keys['operator'], response.APPROVAL_DOMAIN)
+            self.assertEqual(broker.approve(identity, approval)['state'], 'approved')
+            with self.assertRaisesRegex(BrokerDenied, 'stored credential authority differs'):
+                response.CredentialBroker(path, **options)
+            installed.side_effect = ValueError('inactive registration')
+            self.assertEqual(broker.execute(identity)['state'], 'stale')
+            self.transport.dispatch.assert_not_called()
+            self.assertEqual(broker.db.execute('SELECT count(*) FROM credential_claims').fetchone()[0], 0)
 
     def test_elapsed_grant_requires_both_live_challenges_at_the_effect_boundary(self):
         broker_clock = Mock()

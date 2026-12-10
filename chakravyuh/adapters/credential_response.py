@@ -209,10 +209,15 @@ class CredentialBroker(Broker):
     journal_domain, approval_domain = DOMAIN, APPROVAL_DOMAIN
     checkpoint_domain, source_domain = CHECKPOINT_DOMAIN, ingress.DECISION_DOMAIN
 
-    def __init__(self, path, *, active_grant, key, keys, transport, now_ns=time.time_ns, deadline_clock=None):
+    def __init__(self, path, *, active_grant, key, keys, transport, now_ns=time.time_ns, deadline_clock=None,
+                 activation_sha256=None):
         if set(keys) != {'owner', 'witness', 'operator', 'receipt', 'verifier'}:
             raise BrokerDenied('finite credential authority required')
         distinct_keys([key.public_key(), *keys.values()])
+        if activation_sha256 is not None and (
+            not matches(ingress.HEX, activation_sha256) or deadline_clock is None
+        ):
+            raise BrokerDenied('site activation requires a pinned elapsed credential authority')
         self.active_grant = active_grant
         self.keys = keys
         self.deadline_clock = deadline_clock
@@ -224,8 +229,11 @@ class CredentialBroker(Broker):
                         'grant TEXT NOT NULL, PRIMARY KEY(deployment, workspace, credential))')
         self.db.execute('CREATE TABLE IF NOT EXISTS credential_authority '
                         '(id INTEGER PRIMARY KEY CHECK(id=1), binding TEXT)')
-        binding = digest({name: public.public_bytes_raw().hex() for name, public in
-                          (keys | {'broker': key.public_key()}).items()})
+        binding_fields = {name: public.public_bytes_raw().hex() for name, public in
+                          (keys | {'broker': key.public_key()}).items()}
+        if activation_sha256 is not None:
+            binding_fields['activation_sha256'] = activation_sha256
+        binding = digest(binding_fields)
         self.db.execute('INSERT OR IGNORE INTO credential_authority VALUES(1,?)', (binding,))
         if self.db.execute('SELECT binding FROM credential_authority WHERE id=1').fetchone()[0] != binding:
             self.db.close()

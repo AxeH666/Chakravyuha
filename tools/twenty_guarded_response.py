@@ -194,7 +194,7 @@ class GuardedResponse(ResponseLab):
 
 
 def exercise(directory, fixture, bootstrap, attempt, up, owner, predecessor, *, treasury=False, world_isolation=False,
-             worker_pressure=False, world_routing=False, recovery=False):
+             worker_pressure=False, world_routing=False, recovery=False, site_response=False):
     from tools.qualify_twenty_segmented_origin import inspect_layout
 
     enrolled = registered_revision(predecessor, owner.public_key(), fixture, 1, attempt.value['registration_sha256'])
@@ -262,7 +262,11 @@ def exercise_response(lab, enrollment, accounts, up, owner, enrolled, reference,
     runtime = GuardedResponse(state, enrollment, operational, attempt, up, owner, control)
     runtime.bootstrap = enrolled
     try:
-        native_trial(runtime, setup, setup['keys']['normal'], lose_reply=False, elapsed=True)
+        site_broker = None
+        if site_response:
+            from tools.qualify_twenty_site_response import open_fixture_broker
+            site_broker = open_fixture_broker
+        native_trial(runtime, setup, setup['keys']['normal'], lose_reply=False, elapsed=True, site_broker=site_broker)
         trust = private_json(state / 'owner-trust.json')
         trial = private_json(state / 'credential-trial.json')
         origin = private_json(state / 'origin.json')
