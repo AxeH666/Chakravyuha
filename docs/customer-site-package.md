@@ -119,7 +119,7 @@ UV_CACHE_DIR="$QUALIFIED_UV_CACHE" UV_OFFLINE=1 UV_NO_DEV=1 \
   python3.12 tools/onboard_twenty.py --site-response --upstream "$PINNED_TWENTY_COMPOSE"
 ```
 
-The 10 December run at `1b9e351` completed in 207.887 seconds in the
+The 10 December run at `5cf6844` completed in 215.398 seconds in the
 restricted Ubuntu VM with staged images and dependencies. The initial
 attempt stopped after enrollment because the site flag missed the guarded
 response function. Its cleanup completed before the corrected fresh run.
@@ -127,7 +127,10 @@ In the corrected run, both credentials could read before the response.
 One signed approval produced one verified native writer claim. The verifier
 recorded three 403 responses with zero protected bytes, three permitted
 sibling reads and two completed business workflows. The offline verifier
-linked the signed installed site to the exact native archive. This qualifies
+linked the signed installed site to the exact native archive and checked
+the signed activation commitment before native dispatch. The earlier
+`1b9e351` case still verifies as native revocation evidence and is refused
+as a site-approval proof because its journal lacks that commitment. This qualifies
 the synthetic fixture path with local development signing roles. Independent
 customer administration, customer-controlled cold deployment and product
 acceptance remain open. [Redacted evidence](evidence/stage6-site-authorized-twenty.json)

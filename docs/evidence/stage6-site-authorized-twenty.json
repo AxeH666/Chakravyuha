@@ -2,8 +2,8 @@
   "schema": "stage6-site-authorized-twenty-v1",
   "date": "2026-12-10",
   "scope": "One signed installed site and native workspace with local synthetic signing roles",
-  "source": "1b9e35135b7896c753e127773a0b1699c149eec5",
-  "attempt": "648a8a5af73d4e128fe669e6d5439599",
+  "source": "5cf68446863c932cd4022a98a69c677ca613fc99",
+  "attempt": "ce7e6de0191448af816b23c183dfffd0",
   "status": "PASS",
   "platform": {
     "guest": "Ubuntu 24.04.5 LTS amd64",
@@ -17,23 +17,23 @@
     "compose_sha256": "cbd6697e12e202d58f132008b83c650806551b1011713a2a898db0fb5716ce3b",
     "provider_calls": 0
   },
-  "launcher_seconds": 207.887,
+  "launcher_seconds": 215.398,
   "launcher_phases": {
-    "Docker preflight": 0.025,
-    "Locked Python install": 0.042,
-    "Pinned Compose acquisition": 0.0,
-    "Pinned image preflight": 0.592,
-    "Owned deployment and response": 206.746,
-    "Independent archive verification": 0.201
+    "Docker preflight": 0.024,
+    "Locked Python install": 0.167,
+    "Pinned Compose acquisition": 0.001,
+    "Pinned image preflight": 0.813,
+    "Owned deployment and response": 213.883,
+    "Independent archive verification": 0.214
   },
   "activation": {
-    "activation_sha256": "5508859ff7015e7810193f2287d40cae246319c6cd885bc1e9908a6d164d06b3",
+    "activation_sha256": "df1c72e0592e3154efd8aedfe987149eccb9c233f5cc6b35d74a93ef71a0658d",
     "missing_activation_refused": true,
     "other_workspace_refused": true,
     "product_acceptance": "INCOMPLETE",
     "profile": "SYNTHETIC_INSTALLED_SITE",
-    "release_key_sha256": "9bf9670626ea784e36d33d94c02665cb7b50eeaea82eacb9fce5e9f7e441c780",
-    "selection_sha256": "503a0c2cc2f96de298af826d7fea2d5eb311f1e004465e5fae96a49818e04fb7"
+    "release_key_sha256": "01170e9ec431a82534dd4bf87e6df6abaccbf28779ba8e1cf838f4d59344162e",
+    "selection_sha256": "4dd561f39b560f81b417a473c538a487271e7234247b0e88f905a167d9f4e811"
   },
   "console_receipt_activation": "WITHHELD",
   "approval_controls": {
@@ -68,7 +68,9 @@
     "signed_site_link": "PASS",
     "native_receipts": "PASS",
     "altered_trial": "REFUSED",
-    "substituted_workspace": "REFUSED"
+    "substituted_workspace": "REFUSED",
+    "signed_activation_before_dispatch": "PASS",
+    "wrong_activation_digest": "REFUSED"
   },
   "cleanup": {
     "containers": 0,
@@ -91,18 +93,25 @@
   },
   "focused_tests_passed": 82,
   "retained_sha256": {
-    "activation.json": "5508859ff7015e7810193f2287d40cae246319c6cd885bc1e9908a6d164d06b3",
-    "console.zip": "f99cf63e875c43199214c5b09d3487370091b7fb64f8bf4a872e66ec600681a5",
+    "activation.json": "df1c72e0592e3154efd8aedfe987149eccb9c233f5cc6b35d74a93ef71a0658d",
+    "console.zip": "f237298f13d284d3d784131b3b35ea104a835bc8b233a042343eb9413ccf4da9",
     "guest-cleanup.json": "17150d74a4f1e954f9c54bd0d783b85f72da086802da1fbfa9425dddcf50869a",
-    "install-receipt.json": "91dacbc94c812d9acf68be8f3b1d37045e86b234cde55ce1aa5781172cb1d5b9",
-    "native-ledger.json": "c3542bf38a9c195399afcf6f657aa6f7a5203a634623487887e65fc726a9d73e",
-    "native-summary.json": "53987c97544b71503de3408e756360a185ec028511c3e5132625d0c8101ee5ad",
-    "onboarding-measurement.raw.json": "ff166e396d374d80ffcf7bce8466529010ee7e44deaf8e54abb7437d3b50519a",
-    "release.pub": "9bf9670626ea784e36d33d94c02665cb7b50eeaea82eacb9fce5e9f7e441c780",
-    "selection.json": "503a0c2cc2f96de298af826d7fea2d5eb311f1e004465e5fae96a49818e04fb7",
-    "site.zip": "1a8368e610f4011aa4f2a37f8b9f85a638137e8699543b0388f0674384123992",
-    "verification-snapshot.json": "910b2be22028c5bcb33e1dcc7a8855f61cc1adaeecbf401d7d33eec05e195517"
+    "install-receipt.json": "d0b7f135a6600dfa40424cbee39a643ec3765114d073ffec231dea168c8504ed",
+    "native-ledger.json": "1ef7de54facf5846afaa018c1d04193653cb623d6f65539c35782f7e4bf29c2d",
+    "native-summary.json": "62b695fb1307145d491e53cad3a033ce93e9b2af859ed262a1509bc4ef799f9b",
+    "onboarding-measurement.raw.json": "4e4f11da26f16ce30fa6413a9607f92d9cf1eab19d86a784b59b0e8d3837054b",
+    "release.pub": "01170e9ec431a82534dd4bf87e6df6abaccbf28779ba8e1cf838f4d59344162e",
+    "selection.json": "4dd561f39b560f81b417a473c538a487271e7234247b0e88f905a167d9f4e811",
+    "site.zip": "49ad205a78769125e24a05cd2aca583e57535becfdf953e750b65f64e1dfd1f3",
+    "verification-snapshot.json": "643a7f25dd0bf1a1986fb4f9adfe4d12824099e565f8580ff2c7f31bbe85fd26"
   },
   "stage6_1": "INCOMPLETE",
-  "product_acceptance": "INCOMPLETE"
+  "product_acceptance": "INCOMPLETE",
+  "native_predecessor": {
+    "attempt": "648a8a5af73d4e128fe669e6d5439599",
+    "source": "1b9e35135b7896c753e127773a0b1699c149eec5",
+    "native_effect": "VERIFIED",
+    "installed_site_approval_verification": "REFUSED_WITHOUT_SIGNED_PRE_DISPATCH_COMMITMENT",
+    "retained_sha256": "c3542bf38a9c195399afcf6f657aa6f7a5203a634623487887e65fc726a9d73e"
+  }
 }
