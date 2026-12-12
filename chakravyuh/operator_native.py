@@ -79,22 +79,25 @@ class NativeReport:
         self.sources['operator']=Source(api.key.public_key(),AUDIT_DOMAIN,'session',lambda v:set(v)==fields)
 
     def __call__(self):
+        # Responses appended during the collector read belong to the next view.
+        observations = list(self.observations)
         status,bundle=evidence_lab.request(self.auth,'GET','/bundle',identity='operator')
         if status!=200: raise ValueError('collector unavailable')
         # Authenticated live collector checkpoint, followed by full chain check.
         evidence.verify(bundle,self.collector_key,bundle['checkpoint'])
         with trap_registry.locked(self.managed): records=trap_registry.read(self.managed)
         journal=self.broker.journal()
-        entries={'collector':bundle['entries'],'broker':journal,'runtime':records,'exposure':list(self.observations)}
+        entries={'collector':bundle['entries'],'broker':journal,'runtime':records,'exposure':observations}
         for name,(_,load) in self.additional_streams.items(): entries[name]=load()
         if self.audit: entries['operator']=self.audit()
         correlations={e['value'].get('correlation_id'):e['value'].get('status') for e in entries['collector']}
-        if any(correlations.get(e['value']['correlation'])!=e['value']['status'] for e in self.observations):
+        if any(correlations.get(e['value']['correlation'])!=e['value']['status'] for e in observations):
             raise ValueError('response observation disagrees with collector')
         snapshots={name:{'entries':rows,'tail':tail(rows)} for name,rows in entries.items()}
-        self.last_tails={name:s['tail'] for name,s in snapshots.items()}
+        tails={name:s['tail'] for name,s in snapshots.items()}
         report=build(self.id,snapshots,self.sources,self.report_key)
-        verify(report,self.report_key.public_key(),self.sources,self.last_tails)
+        verify(report,self.report_key.public_key(),self.sources,tails)
+        self.last_tails=tails
         return report
 
 
