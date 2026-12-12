@@ -75,12 +75,13 @@ scope=(
   --trusted-key "$RELEASE_PUBLIC_KEY" --expected-source "$EXPECTED_SOURCE"
   --prefix "$SITE_PREFIX" --registry "$REGISTRY" --system "$SYSTEM_ID"
   --selection "$OWNER_SELECTION" --cache-dir "$QUALIFIED_UV_CACHE"
+  --site-sha256 "$EXPECTED_SITE_SHA256"
 )
 python3.12 -IB "$TRUSTED_BOOTSTRAP" twenty select "${scope[@]}" --owner-key "$OWNER_PRIVATE_KEY"
 python3.12 -IB "$TRUSTED_BOOTSTRAP" twenty observe "${scope[@]}" --owner-key "$OWNER_PUBLIC_KEY"
 ```
 
-Verify the bootstrap digest through the release handoff before either command.
+Obtain the expected site archive SHA-256 and bootstrap digest independently through the release handoff before either command. The owner selection binds the supplied site archive to that expected digest.
 Use the same trusted Python, OpenSSL, uv and offline wheel cache as for install.
 The bootstrap checks the installed files against the signed archive, then runs
 its packaged enrollment code in a temporary private runtime using the locked

@@ -95,8 +95,17 @@ class TwentyEnrollmentTests(unittest.TestCase):
         }
         arguments = [word for key, value in match.items() for word in ('--' + key, str(value))]
         base = [sys.executable, '-m', 'tools.customer_twenty_enrollment']
-        selected = subprocess.check_output([*base, 'select', *arguments, '--owner-key', str(owner_key)])
-        observed = subprocess.check_output([*base, 'observe', *arguments, '--owner-key', str(owner_public)])
+        handoff = ['--site-sha256', sha256(self.args['site_package'].read_bytes()).hexdigest()]
+        other = self.root/'other-site.zip'
+        self.make_site(other, self.site | {'site_id': '9' * 32})
+        different_site = arguments.copy()
+        different_site[different_site.index('--site-package') + 1] = str(other)
+        refused = subprocess.run([*base, 'select', *different_site, *handoff, '--owner-key', str(owner_key)],
+                                 capture_output=True)
+        self.assertEqual(refused.returncode, 1)
+        self.assertFalse(selection.exists())
+        selected = subprocess.check_output([*base, 'select', *arguments, *handoff, '--owner-key', str(owner_key)])
+        observed = subprocess.check_output([*base, 'observe', *arguments, *handoff, '--owner-key', str(owner_public)])
         self.assertEqual(selected, observed)
         expected_images = {row['id']: row['binding']['image_reference'] for row in self.registration['components']}
         self.assertEqual(json.loads(observed)['configured_workloads'], expected_images)

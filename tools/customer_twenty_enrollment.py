@@ -25,11 +25,13 @@ RECIPE = ROOT / 'docs/evidence/adapter-d1-twenty-baseline.json'
 MAX_SELECTION = 8192
 
 
-def _inspect_site(*, package, site_package, release_key, source, prefix, registry_path, system, owner):
+def _inspect_site(*, package, site_package, release_key, source, prefix, registry_path, system, owner, site_sha256=None):
     release_bytes = customer_site_package.read_regular(release_key, 32)
     installed = customer_distribution.verify_installed(package, release_bytes, source, prefix)
     release = Ed25519PublicKey.from_public_bytes(release_bytes)
     site = customer_site_package.verify(site_package, release, source)
+    if site_sha256 is not None and site['package_sha256'] != site_sha256:
+        raise ValueError('site archive differs from the trusted handoff digest')
     manifest = site['manifest']
     owner_pin = sha256(owner.public_bytes_raw()).hexdigest()
     if manifest['source'] != installed['source'] or manifest['site']['trust_pins']['customer_owner'] != owner_pin:
@@ -93,6 +95,7 @@ def main():
         for path in ('package', 'site-package', 'release-key', 'prefix', 'registry', 'selection'):
             command.add_argument('--' + path, type=Path, required=True)
         command.add_argument('--expected-source', required=True)
+        command.add_argument('--site-sha256', help='expected site digest from the trusted handoff')
         command.add_argument('--system', required=True)
         command.add_argument('--owner-key', type=Path, required=True,
                              help='private signing key for select, public verification key for observe')
@@ -109,7 +112,7 @@ def main():
         current, _, inventory = _inspect_site(
             package=args.package, site_package=args.site_package, release_key=args.release_key,
             source=args.expected_source, prefix=args.prefix, registry_path=args.registry,
-            system=args.system, owner=owner,
+            system=args.system, owner=owner, site_sha256=args.site_sha256,
         )
         if selecting:
             selection = signed(current, signer, domain=DOMAIN)

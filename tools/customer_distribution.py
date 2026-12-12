@@ -309,7 +309,7 @@ def twenty(args):
         for option in ('package', 'site_package', 'prefix', 'registry', 'selection', 'owner_key'):
             command.extend(['--' + option.replace('_', '-'), str(getattr(args, option).absolute())])
         command.extend(['--release-key', str(args.trusted_key.absolute()), '--expected-source',
-                        args.expected_source, '--system', args.system])
+                        args.expected_source, '--system', args.system, '--site-sha256', args.site_sha256])
         subprocess.run(command, cwd=root, env=environment, timeout=30, check=True)
 
 
@@ -330,6 +330,7 @@ def main():
             action.add_argument('--cache-dir', type=Path, required=True)
         if command == 'twenty':
             action.add_argument('operation', choices=('select', 'observe'))
+            action.add_argument('--site-sha256', required=True, help='site archive digest from the trusted handoff')
             action.add_argument('--system', required=True)
             for option in ('site-package', 'registry', 'selection', 'owner-key'):
                 action.add_argument('--' + option, type=Path, required=True)
