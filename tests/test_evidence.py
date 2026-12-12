@@ -8,7 +8,7 @@ from pathlib import Path
 
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
-from chakravyuh.evidence import (EvidenceFailure, ZERO, authentic, canonical, digest,
+from chakravyuh.evidence import (EvidenceFailure, Recorder, ZERO, authentic, canonical, digest,
                                 protected_copy, sanitize, signed, verify)
 
 
@@ -46,6 +46,20 @@ class EvidenceTests(unittest.TestCase):
             for value in (True, "1", -1, 2**63, float("nan"), {}, []):
                 with self.subTest(field=field, value=value), self.assertRaises(EvidenceFailure):
                     sanitize(dict(self.event, **{field: value}))
+
+    def test_admission_cause_is_closed_and_bound_to_an_authorization_refusal(self):
+        event = dict(self.event, kind='authorization', outcome='denied', status=429,
+                     stage='edge', admission_limit='principal_concurrency')
+        cleaned = sanitize(event)
+        self.assertEqual(cleaned['admission_limit'], 'principal_concurrency')
+        self.assertEqual(cleaned['discarded_field_count'], 0)
+        for change in ({'admission_limit': 'canary-secret'}, {'admission_limit': []}, {'status': 503},
+                       {'outcome': 'allowed'}, {'kind': 'request'}, {'stage': None}):
+            with self.subTest(change=change), self.assertRaises(EvidenceFailure):
+                sanitize(dict(event, **change))
+        recorder = Recorder({}, self.key, 'd' * 32)
+        with self.assertRaisesRegex(EvidenceFailure, 'session producer'):
+            recorder.append('transport', event)
 
     def test_unmeasured_timing_and_lifecycle_labels_cannot_carry_secret_text(self):
         cleaned = sanitize(dict(self.event, action="revoke", timing_status="not_measured", latency_us=0))

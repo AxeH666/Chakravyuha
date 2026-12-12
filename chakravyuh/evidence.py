@@ -19,6 +19,8 @@ ZERO = "0" * 64
 DOMAIN = b"CHAKRAVYUH-EVIDENCE-v1\0"
 KINDS = {"request", "credential_use", "network_deny", "runtime_observation", "authorization", "vault_operation"}
 OUTCOMES = {"allowed", "denied", "unknown", "failed"}
+ADMISSION_LIMITS = frozenset({"unknown_principal", "principal_rate", "principal_concurrency",
+                              "principal_rate_and_concurrency", "executor_concurrency"})
 RESOURCES = {"health", "synthetic_sink", "runtime", "session", "customer_a", "customer_b",
              "billing_a", "billing_b", "config_a", "config_b", "unknown_resource", "vault"}
 SUBJECTS = {"probe", "legitimate_probe", "negative_probe", "user-a", "user-b", "service-a", "service-b", "synthetic-admin", "drona", "decoy"}
@@ -75,7 +77,7 @@ def sanitize(event: dict) -> dict:
             raise EvidenceFailure("invalid lifecycle action")
         result["action"] = event["action"]
     result["timing_status"] = timing_status
-    optional = {"producer", "timing_status", "action", "workload", "stage", "policy_revision"}
+    optional = {"producer", "timing_status", "action", "workload", "stage", "policy_revision", "admission_limit"}
     for name, allowed in (("workload", {"browser", "service-a", "service-b", "unknown"}),
                           ("stage", {"edge", "execution"})):
         if name in event:
@@ -86,6 +88,13 @@ def sanitize(event: dict) -> dict:
         if not isinstance(event["policy_revision"], str) or not re.fullmatch(r"[a-f0-9]{64}", event["policy_revision"]):
             raise EvidenceFailure("invalid policy revision")
         result["policy_revision"] = event["policy_revision"]
+    if "admission_limit" in event:
+        limit = event["admission_limit"]
+        if (not isinstance(limit, str) or limit not in ADMISSION_LIMITS
+                or event["kind"] != "authorization" or event["outcome"] != "denied"
+                or event["status"] != 429 or "stage" not in result):
+            raise EvidenceFailure("invalid admission limit")
+        result["admission_limit"] = limit
     result["discarded_field_count"] = len(set(event) - fields - optional)
     return result
 
@@ -112,6 +121,8 @@ class Recorder:
         cleaned = sanitize(event)
         if "producer" in event and event["producer"] != producer:
             raise EvidenceFailure("producer assertion does not match authenticated identity")
+        if "admission_limit" in cleaned and producer != "sessions":
+            raise EvidenceFailure("admission limit requires the session producer")
         with self.connect() as connection:
             connection.execute("SELECT pg_advisory_xact_lock(72103001)")
             last = connection.execute("SELECT ordinal, digest FROM evidence.records ORDER BY ordinal DESC LIMIT 1").fetchone()

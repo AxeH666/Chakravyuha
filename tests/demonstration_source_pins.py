@@ -13,9 +13,10 @@ QUALIFIED_FIXTURE_SHA256 = {
 # match the prior implementation. PR #202 separately qualified the intentional
 # Compose DNS change on the native policy-recovery path. None of these results
 # requalifies the historical V1–V3 native cohorts on current source.
+# Dedicated admission classification adds a bounded signed field to refusals.
 CURRENT_SCOPED_FIXTURE_SHA256 = {
     "chakravyuh/authorization_lab.py": "f22d349f154bb9760529f5b89f63c6d36cd0414efb2707dfa6516f6d9b528a73",
-    "chakravyuh/evidence.py": "e5fbadc61e223e5e892557f21bb0f91ee6670fb8bed944e3f84fbdd07e2b6a1f",
+    "chakravyuh/evidence.py": "1383e198fadfbaf7f4c02ad2a126504a912742718816ce14fbf4de6cfb8f7fe9",
     "runtime/authorization-compose.yaml": "4d0342d7e3acd876e3964f676ff3716287a157e2561ba9e2b7ba2f967701a3cf",
 }
 
