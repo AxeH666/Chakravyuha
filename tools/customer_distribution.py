@@ -40,12 +40,14 @@ MODULES = (
     'router.py', 'router_lab.py', 'runtime.py', 'session_lab.py', 'sessions.py', 'transport_budget.py',
     'trap_lab.py', 'trap_registry.py', 'treasury.py', 'world_lab.py',
 )
-INPUTS = tuple('chakravyuh/' + path for path in MODULES) + (
+CONSOLE_INPUTS = tuple('chakravyuh/' + path for path in MODULES) + (
     'THIRD_PARTY_NOTICES.md', 'docs/customer-site-package.md', 'docs/qualification-infrastructure.md',
     'docs/operator-api.md', 'docs/backup-recovery.md', 'docs/linux-validation.md',
     'docs/customer-distribution.md', 'pyproject.toml', 'uv.lock', 'runtime/transport.py',
     'runtime/world_server.py', 'tools/customer_distribution.py',
 )
+ENROLLMENT_INPUTS = ('tools/customer_twenty_enrollment.py', 'docs/evidence/adapter-d1-twenty-baseline.json')
+INPUTS = CONSOLE_INPUTS + ENROLLMENT_INPUTS
 CONSOLE_ENTRYPOINT = b'''#!/bin/sh
 set -eu
 prefix=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
@@ -171,9 +173,11 @@ def verify(package_path, trust_path, expected):
 
 def verify_payload(package_path, public_key, expected):
     raw = read_regular(package_path, MAX_BUNDLE)
-    required = (*INPUTS, *EXECUTABLES)
     with ZipFile(io.BytesIO(raw)) as bundle:
         members = bundle.infolist()
+        # The original signed console has its own exact inventory and can still be replayed.
+        inputs = INPUTS if ENROLLMENT_INPUTS[0] in bundle.namelist() else CONSOLE_INPUTS
+        required = (*inputs, *EXECUTABLES)
         if (len(members) != len(required) + 1 or {entry.filename for entry in members} != {*required, MANIFEST}
                 or any(entry.compress_type != ZIP_STORED or entry.flag_bits & 1
                        or entry.file_size != entry.compress_size
@@ -206,9 +210,14 @@ def install_receipt(manifest, digest):
 def verify_installed(package_path, public_key, expected, prefix):
     """Check the receipt and installed payload from an independently trusted bootstrap."""
     manifest, files, digest = verify_payload(package_path, public_key, expected)
+    receipt = install_receipt(manifest, digest)
+    check_installed_files(prefix, files, receipt)
+    return receipt
+
+
+def check_installed_files(prefix, files, receipt):
     prefix = prefix.absolute()
     private_directory(prefix)
-    receipt = install_receipt(manifest, digest)
     for name, expected_bytes in (*files.items(), ('install-receipt.json', canonical(receipt))):
         target = prefix / name
         for parent in target.parents:
@@ -219,7 +228,6 @@ def verify_installed(package_path, public_key, expected, prefix):
             raise ValueError('installed file differs from verified payload')
         if stat.S_IMODE(target.lstat().st_mode) != (0o700 if name in EXECUTABLES else 0o600):
             raise ValueError('installed file mode differs')
-    return receipt
 
 
 def private_directory(path):
@@ -229,13 +237,28 @@ def private_directory(path):
         raise ValueError('canonical private directory required')
 
 
-def install(package_path, trust_path, expected, prefix, cache):
+def pinned_uv():
     if sys.platform != 'linux' or sys.implementation.name != 'cpython' or sys.version_info[:2] != (3, 12):
         raise ValueError('the local installation profile requires Linux and CPython 3.12')
-    manifest, files, digest = verify(package_path, trust_path, expected)
     uv = shutil.which('uv')
     if uv is None or subprocess.check_output([uv, '--version'], timeout=5).decode().split()[:2] != ['uv', UV_VERSION]:
         raise ValueError('pinned uv is required')
+    return uv
+
+
+def sync_dependencies(prefix, cache, uv):
+    environment = {'PATH': os.environ['PATH'], 'HOME': str(Path.home()),
+                   'UV_PROJECT_ENVIRONMENT': str(prefix / '.venv')}
+    subprocess.run([uv, '--no-config', '--offline', '--cache-dir', str(cache), 'sync', '--frozen',
+                    '--no-dev', '--no-install-project', '--no-build', '--link-mode', 'copy',
+                    '--no-python-downloads', '--python', sys.executable],
+                   cwd=prefix, env=environment, capture_output=True, timeout=120, check=True)
+    return environment
+
+
+def install(package_path, trust_path, expected, prefix, cache):
+    manifest, files, digest = verify(package_path, trust_path, expected)
+    uv = pinned_uv()
     prefix = prefix.absolute()
     if (prefix.parent.resolve(strict=True) != prefix.parent or prefix.parent.stat().st_uid != os.getuid()
             or prefix.parent.stat().st_mode & 0o022):
@@ -249,12 +272,7 @@ def install(package_path, trust_path, expected, prefix, cache):
             path = prefix / name
             path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
             write(path, content, 0o700 if name in EXECUTABLES else 0o600)
-        environment = {'PATH': os.environ['PATH'], 'HOME': str(Path.home()),
-                       'UV_PROJECT_ENVIRONMENT': str(prefix / '.venv')}
-        subprocess.run([uv, '--no-config', '--offline', '--cache-dir', str(cache), 'sync', '--frozen',
-                        '--no-dev', '--no-install-project', '--no-build', '--link-mode', 'copy',
-                        '--no-python-downloads', '--python', sys.executable],
-                       cwd=prefix, env=environment, capture_output=True, timeout=120, check=True)
+        environment = sync_dependencies(prefix, cache, uv)
         (prefix / '.local').mkdir(mode=0o700)
         # Check the actual installed interpreter and import closure before recording success.
         for executable in EXECUTABLES:
@@ -268,26 +286,61 @@ def install(package_path, trust_path, expected, prefix, cache):
         raise
 
 
+def twenty(args):
+    """Use the trusted bootstrap before any installed code can handle the owner key."""
+    manifest, files, digest = verify(args.package, args.trusted_key, args.expected_source)
+    if not all(name in files for name in ENROLLMENT_INPUTS):
+        raise ValueError('this signed package has no Twenty enrollment tool')
+    check_installed_files(args.prefix, files, install_receipt(manifest, digest))
+    uv = pinned_uv()
+    # Use only authenticated modules and a fresh offline runtime. Unsigned files in the
+    # install (including Python startup hooks) never run with the owner's key.
+    with TemporaryDirectory(prefix='chakra-observe-') as directory:
+        root = Path(directory)
+        for name, body in files.items():
+            target = root / name
+            target.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
+            write(target, body)
+        environment = sync_dependencies(root, args.cache_dir.resolve(strict=True), uv)
+        command = [str(root/'.venv/bin/python'), '-IB', '-c',
+                   'import runpy,sys; sys.path.insert(0,sys.argv.pop(1)); '
+                   'runpy.run_module("tools.customer_twenty_enrollment",run_name="__main__")',
+                   str(root), args.operation]
+        for option in ('package', 'site_package', 'prefix', 'registry', 'selection', 'owner_key'):
+            command.extend(['--' + option.replace('_', '-'), str(getattr(args, option).absolute())])
+        command.extend(['--release-key', str(args.trusted_key.absolute()), '--expected-source',
+                        args.expected_source, '--system', args.system])
+        subprocess.run(command, cwd=root, env=environment, timeout=30, check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest='command', required=True)
     builder = commands.add_parser('build')
     builder.add_argument('--signing-key', type=Path, required=True)
     builder.add_argument('--output', type=Path, required=True)
-    for command in ('verify', 'verify-installed', 'install'):
+    for command in ('verify', 'verify-installed', 'install', 'twenty'):
         action = commands.add_parser(command)
         action.add_argument('--package', type=Path, required=True)
         action.add_argument('--trusted-key', type=Path, required=True)
         action.add_argument('--expected-source', required=True)
-        if command in {'verify-installed', 'install'}:
+        if command in {'verify-installed', 'install', 'twenty'}:
             action.add_argument('--prefix', type=Path, required=True)
-        if command == 'install':
+        if command in {'install', 'twenty'}:
             action.add_argument('--cache-dir', type=Path, required=True)
+        if command == 'twenty':
+            action.add_argument('operation', choices=('select', 'observe'))
+            action.add_argument('--system', required=True)
+            for option in ('site-package', 'registry', 'selection', 'owner-key'):
+                action.add_argument('--' + option, type=Path, required=True)
     args = parser.parse_args()
     os.umask(0o077)
     try:
         if args.command == 'build':
             output = build(Path(__file__).resolve().parents[1], args.signing_key, args.output)
+        elif args.command == 'twenty':
+            twenty(args)
+            return
         elif args.command == 'verify':
             manifest, _, digest = verify(args.package, args.trusted_key, args.expected_source)
             output = {key: manifest[key] for key in ('source', 'profile', 'activation', 'product_acceptance')}

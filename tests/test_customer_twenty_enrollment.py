@@ -98,6 +98,9 @@ class TwentyEnrollmentTests(unittest.TestCase):
         selected = subprocess.check_output([*base, 'select', *arguments, '--owner-key', str(owner_key)])
         observed = subprocess.check_output([*base, 'observe', *arguments, '--owner-key', str(owner_public)])
         self.assertEqual(selected, observed)
+        expected_images = {row['id']: row['binding']['image_reference'] for row in self.registration['components']}
+        self.assertEqual(json.loads(observed)['configured_workloads'], expected_images)
+        self.assertEqual(json.loads(observed)['protection'], 'UNKNOWN')
         self.assertEqual(json.loads(observed)['mode'], 'OBSERVE_ONLY')
         self.assertEqual(json.loads(observed)['activation'], 'WITHHELD')
         before = selection.read_bytes()

@@ -1,5 +1,6 @@
 """The standalone installer accepts only a selected signed executable payload."""
 
+from argparse import Namespace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
@@ -39,6 +40,17 @@ class DistributionTests(unittest.TestCase):
         self.assertEqual(distribution.fingerprint(self.bundle.read_bytes()), digest)
         with self.assertRaisesRegex(ValueError, 'independently selected source'):
             self.verify('0'*40)
+
+    def test_original_inventory_verifies_but_cannot_run_enrollment(self):
+        files = {name: data for name, data in self.files.items() if name not in distribution.ENROLLMENT_INPUTS}
+        manifest = self.manifest | {'files': {name: distribution.file_record(data) for name, data in files.items()}}
+        envelope = {'value': manifest, 'signature': self.key.sign(
+            distribution.DOMAIN + distribution.canonical(manifest)).hex()}
+        self.bundle.write_bytes(distribution.encode(files, envelope))
+        self.assertEqual(self.verify()[0], manifest)
+        args = Namespace(package=self.bundle, trusted_key=self.public, expected_source=self.source['commit'])
+        with self.assertRaisesRegex(ValueError, 'no Twenty enrollment'):
+            distribution.twenty(args)
 
     def test_substituted_public_key_refused(self):
         self.public.write_bytes(Ed25519PrivateKey.generate().public_key().public_bytes_raw())
