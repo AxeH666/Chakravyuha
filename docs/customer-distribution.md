@@ -130,6 +130,10 @@ both use the same signed catalogue and authority has stayed the same. Account
 rotation and other authority changes require a separate recovery procedure
 before returning to an earlier executable.
 
+For a planned change of response activation, prepare the customer roles,
+custody and exact predecessor disposition before moving authority.
+[Customer activation handoff](customer-activation-handoff.md)
+
 The prepared-host rehearsal staged two independently verified executable
 versions, refused a changed archive on the candidate, reopened the original,
 then verified both sources on the corrected new prefix. The candidate used
