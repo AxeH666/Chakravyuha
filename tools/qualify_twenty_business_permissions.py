@@ -195,9 +195,10 @@ def browser_page(browser, origin, *, no_viewport=False, native_assets=False):
         context.close()
 
 
-def wait_for_onboarding_page(page):
+def wait_for_onboarding_page(page, *, accept_home=False):
     page.wait_for_url(lambda url: urlsplit(url).path.startswith('/objects/')
-        or urlsplit(url).path in ('/create/profile', '/invite-team'), wait_until='domcontentloaded')
+        or urlsplit(url).path in ('/create/profile', '/invite-team')
+        or (accept_home and urlsplit(url).path == '/home'), wait_until='domcontentloaded')
     return urlsplit(page.url).path
 
 
