@@ -15,6 +15,8 @@ QUALIFIED_FIXTURE_SHA256 = {
 # requalifies the historical V1–V3 native cohorts on current source.
 # Dedicated admission classification adds a bounded signed field to refusals.
 CURRENT_SCOPED_FIXTURE_SHA256 = {
+    # Native transport handler diagnostics use stderr to preserve the probe report on stdout.
+    "runtime/transport.py": "d0ddc76aa6c7526dcddfc1c848537c6077dae9aef0160c5d4ebcaff64f3bf833",
     "chakravyuh/authorization_lab.py": "f22d349f154bb9760529f5b89f63c6d36cd0414efb2707dfa6516f6d9b528a73",
     "chakravyuh/evidence.py": "1383e198fadfbaf7f4c02ad2a126504a912742718816ce14fbf4de6cfb8f7fe9",
     "runtime/authorization-compose.yaml": "4d0342d7e3acd876e3964f676ff3716287a157e2561ba9e2b7ba2f967701a3cf",
