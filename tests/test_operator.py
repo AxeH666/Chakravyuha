@@ -120,6 +120,19 @@ class ReportTests(unittest.TestCase):
             value['detail']['vault_scopes_checked']=scopes
             self.assertFalse(broker_schema(value))
 
+    def test_native_export_accepts_only_typed_admission_refusals(self):
+        from chakravyuh.evidence import EvidenceFailure
+        from chakravyuh.operator_native import collector_schema
+
+        event = dict(kind='authorization', outcome='denied', resource='customer_a',
+                     subject='user-a', sequence=1, status=429, latency_us=0,
+                     correlation_id='a'*32, stage='edge', admission_limit='principal_concurrency')
+        self.assertTrue(collector_schema(event))
+        self.assertFalse(collector_schema(dict(event, unexpected='private text')))
+        for changed in ({'admission_limit': 'private text'}, {'status': 200}, {'stage': 'other'}):
+            with self.assertRaises(EvidenceFailure):
+                collector_schema(event | changed)
+
     def test_native_report_uses_one_exposure_snapshot(self):
         from contextlib import nullcontext
         from chakravyuh import evidence, operator_native

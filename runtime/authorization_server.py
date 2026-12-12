@@ -16,7 +16,7 @@ import psycopg
 
 from chakravyuh.authorization import Policy, forwarded_workload, peer, request, resource, tls_context
 from chakravyuh.business import ACTIONS, SCOPES, read_body, validate_record
-from chakravyuh.evidence import canonical
+from chakravyuh.evidence import ADMISSION_LIMITS, canonical
 from chakravyuh.sessions import Denied, Registry
 from chakravyuh.sessions import fingerprint
 from psycopg_pool import ConnectionPool, PoolTimeout
@@ -43,13 +43,15 @@ class Handler(PersistentHandler):
         self.end_headers()
         self.wfile.write(payload)
 
-    def record(self, subject, workload, target, stage, action, status):
+    def record(self, subject, workload, target, stage, action, status, *, admission_limit=None):
         registry = self.server.registry
         with registry.connect() as connection:
             # An authorized lookup after a legitimate deletion can return 404;
             # missing business data is not an authorization violation.
             context = {"kind": "authorization", "resource": target, "stage": stage,
                        "workload": workload, "policy_revision": self.server.policy.revision}
+            if status == 429 and admission_limit in ADMISSION_LIMITS:
+                context["admission_limit"] = admission_limit
             correlation = registry.audit(connection, subject,
                 "allowed" if status in (200, 404) else "unknown" if status == 503 else "denied",
                 status, action, context)
@@ -62,6 +64,7 @@ class Handler(PersistentHandler):
         business = self.server.backends is not None
         action = ACTIONS.get(self.command, "unsupported") if business else "read" if self.command == "GET" else "unsupported"
         operation = None
+        admission_limit = None
         try:
             if peer(self.connection) != "chakra-edge":
                 raise Denied("invalid caller")
@@ -203,6 +206,7 @@ class Handler(PersistentHandler):
             status = 403
         except Limited as error:
             if error.principal: subject = error.principal
+            admission_limit = error.limit
             status = 429
         except (OSError, ValueError, KeyError, RuntimeFailure, psycopg.Error, http.client.HTTPException) as exc:
             frame = traceback.extract_tb(exc.__traceback__)[-1]
@@ -212,7 +216,7 @@ class Handler(PersistentHandler):
                 'source': Path(frame.filename).name, 'line': frame.lineno, 'operation_id': operation}), flush=True)
             status = 503
         try:
-            correlation = self.record(subject, workload, target, stage, action, status)
+            correlation = self.record(subject, workload, target, stage, action, status, admission_limit=admission_limit)
         except psycopg.Error:
             status = 503
             correlation = None
@@ -259,7 +263,8 @@ class Server(TLSServer):
                 if row is None: raise Denied('credential denied')
                 hinted = row['principal']
                 stack.enter_context(self.budgets.lease(hinted, consume=stage == 'edge'))
-            if not self.admission_slots.acquire(timeout=.2): raise Limited('executor concurrency exhausted', hinted)
+            if not self.admission_slots.acquire(timeout=.2):
+                raise Limited('executor concurrency exhausted', hinted, limit='executor_concurrency')
             stack.callback(self.admission_slots.release)
             identity = stack.enter_context(self.registry.guard(token))
             if hinted is not None and hinted != identity['principal']: raise Denied('identity changed')

@@ -22,10 +22,25 @@ class PressureTests(unittest.TestCase):
     def test_occupied_principal_does_not_take_sibling_capacity(self):
         budgets = Budgets(concurrent=1)
         with budgets.lease('service-a'):
-            with self.assertRaises(Limited):
+            with self.assertRaises(Limited) as exhausted:
                 with budgets.lease('service-a'): self.fail('concurrency bypass')
+            self.assertEqual(exhausted.exception.limit, 'principal_concurrency')
             with budgets.lease('service-b'): pass
         with budgets.lease('service-a'): pass
+
+    def test_rate_and_concurrency_classification_preserves_both_checks(self):
+        budgets = Budgets(rate=1, burst=1, concurrent=1, clock=lambda: 0)
+        with budgets.lease('user-a'):
+            with self.assertRaises(Limited) as exhausted:
+                with budgets.lease('user-a'): self.fail('budget bypass')
+            self.assertEqual(exhausted.exception.limit, 'principal_rate_and_concurrency')
+            with self.assertRaises(Limited) as exhausted:
+                with budgets.lease('user-a', consume=False): self.fail('concurrency bypass')
+            self.assertEqual(exhausted.exception.limit, 'principal_concurrency')
+        with self.assertRaises(Limited) as exhausted:
+            with budgets.lease('user-a'): self.fail('rate bypass')
+        self.assertEqual(exhausted.exception.limit, 'principal_rate')
+        with budgets.lease('user-a', consume=False): pass
 
     def test_exception_releases_capacity_and_unknown_does_not_grow_state(self):
         budgets = Budgets(concurrent=1)

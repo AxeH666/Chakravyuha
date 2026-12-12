@@ -15,7 +15,7 @@ def collector_schema(value):
     # The collector's closed vocabulary contains no request bodies/credentials.
     allowed={'kind','outcome','resource','subject','sequence','status','latency_us','correlation_id',
         'action','timing_status','discarded_field_count','workload','stage','policy_revision',
-        'producer','ordinal','previous','stream','received_ns','monotonic_ns'}
+        'producer','ordinal','previous','stream','received_ns','monotonic_ns','admission_limit'}
     if not set(value)<=allowed: return False
     evidence.sanitize(value)
     return True

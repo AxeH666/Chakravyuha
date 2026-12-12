@@ -81,6 +81,17 @@ class RegisteredCleanupTests(unittest.TestCase):
         self.assertEqual(responses[-1][0], 503)
         self.assertNotIn('private exception text', logs)
 
+    def test_admission_refusal_retains_cause_without_exposing_it_to_client(self):
+        handler, _, backend, _, responses, _ = self.fixture()
+        handler.path = '/check/customers/a'
+        handler.server.admit = Mock(side_effect=module.Limited(
+            'executor concurrency exhausted', 'user-a', limit='executor_concurrency'))
+        self.execute(handler, backend)
+        handler.record.assert_called_once_with('user-a', 'browser', 'customer_a', 'edge', 'read', 429,
+                                               admission_limit='executor_concurrency')
+        self.assertEqual(responses, [(429, {'error': 'request budget exhausted', 'evidence_correlation_id': 'c' * 32})])
+        backend.assert_not_called()
+
     def test_failures_across_the_registered_path_still_close_exact_operation(self):
         for phase in ('serialize','backend_selection','backend','fence','receipt','ciphertext','decrypt','plaintext'):
             with self.subTest(phase=phase):
