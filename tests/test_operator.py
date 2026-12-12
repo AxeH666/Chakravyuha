@@ -120,6 +120,50 @@ class ReportTests(unittest.TestCase):
             value['detail']['vault_scopes_checked']=scopes
             self.assertFalse(broker_schema(value))
 
+    def test_native_report_uses_one_exposure_snapshot(self):
+        from contextlib import nullcontext
+        from chakravyuh import evidence, operator_native
+
+        collector = Ed25519PrivateKey.generate()
+        event = dict(kind='authorization', outcome='allowed', resource='customer_a',
+                     subject='user-a', sequence=1, status=200, latency_us=1,
+                     correlation_id=self.entry['value']['correlation'], producer='sessions',
+                     stream='b'*32, ordinal=1, previous='0'*64)
+        record = evidence.signed(event, collector)
+        checkpoint = evidence.signed(dict(type='checkpoint', stream=event['stream'], count=1,
+                                          head=evidence.digest(record)), collector)
+        bundle = dict(schema_version=1, entries=[record], checkpoint=checkpoint)
+        native = operator_native.NativeReport.__new__(operator_native.NativeReport)
+        native.id, native.auth, native.managed = 'a'*32, {}, {}
+        native.collector_key, native.report_key = collector.public_key(), self.key
+        native.sources = dict(collector=reports.Source(collector.public_key(), evidence.DOMAIN,
+                                                       'request', operator_native.collector_schema),
+                              exposure=self.sources['observer'],
+                              broker=reports.Source(collector.public_key(), evidence.DOMAIN, 'session', Mock(return_value=True)),
+                              runtime=reports.Source(collector.public_key(), evidence.DOMAIN, 'runtime', Mock(return_value=True)))
+        native.observations, native.additional_streams, native.audit = [self.entry], {}, None
+        native.broker = Mock(journal=Mock(return_value=[]))
+        late = reports.observation(dict(self.entry['value'], sequence=2,
+                                        previous=reports.digest(self.entry), correlation='d'*32), self.source)
+
+        def fetch_bundle(*args, **kwargs):
+            native.observations.append(late)
+            return 200, bundle
+
+        def build_during_another_export(*args):
+            native.last_tails = {'different request': {'count': 0, 'head': '0'*64}}
+            return reports.build(*args)
+
+        with patch.object(operator_native.evidence_lab, 'request', side_effect=fetch_bundle), \
+             patch.object(operator_native.trap_registry, 'locked', return_value=nullcontext()), \
+             patch.object(operator_native.trap_registry, 'read', return_value=[]), \
+             patch.object(operator_native, 'build', side_effect=build_during_another_export):
+            report = native()
+            self.assertEqual(report['value']['artifacts']['exposure']['entries'], [self.entry])
+            self.assertEqual(native.last_tails['exposure'], self.tail)
+            with self.assertRaisesRegex(ValueError, 'observation disagrees with collector'):
+                native()
+
     def test_native_export_accepts_v12_family_transit_result_fields(self):
         from chakravyuh.operator_native import broker_schema
         value=dict(sequence=1,previous='0'*64,request_id='a'*64,state='verified',policy='b'*64,recorded_ns=1,
