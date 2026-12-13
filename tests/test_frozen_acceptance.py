@@ -18,6 +18,42 @@ class FrozenTests(unittest.TestCase):
             with self.subTest(args=args), self.assertRaises(runtime.RuntimeFailure):
                 frozen_fixture.execute(('docker', *args), lambda *cmd: self.fail(str(cmd)))
 
+    def test_owned_network_changes_use_only_verified_object_ids(self):
+        project = 'chakravyuh-owned'
+        instance = 'b' * 32
+        labels = {'io.chakravyuh.owner': runtime.OWNER, 'io.chakravyuh.instance': instance,
+                  'com.docker.compose.project': project}
+        network = {'Id': 'a' * 64, 'Name': project + '_internal', 'Labels': labels, 'Containers': {}}
+        container = {'Id': 'c' * 64, 'Name': '/worker', 'Config': {'Labels': labels.copy()}}
+        changes = []
+
+        def call(*args):
+            if args[2] == 'inspect':
+                return json.dumps([network if args[1] == 'network' else container])
+            changes.append(args)
+
+        connect = ('docker', 'network', 'connect', network['Name'], 'worker')
+        remove = ('docker', 'network', 'rm', network['Id'][:12])
+        with patch.object(runtime, 'load_manifest', return_value={'instance': instance}) as manifest:
+            frozen_fixture.execute(connect, call)
+            frozen_fixture.execute(remove, call)
+            manifest.assert_called_with(project)
+            self.assertEqual(changes, [('docker', 'network', 'connect', network['Id'], container['Id']),
+                                       ('docker', 'network', 'rm', network['Id'])])
+            changes.clear()
+            for command, row, field, value in (
+                    (connect, network, 'Id', 'short'), (connect, container, 'Id', None),
+                    (connect, container, 'Name', '/other'), (connect, network, 'Name', 'bridge'),
+                    (connect, container['Config']['Labels'], 'io.chakravyuh.instance', 'f' * 32),
+                    (connect, labels, 'io.chakravyuh.owner', 'other'),
+                    (remove, labels, 'io.chakravyuh.instance', 'f' * 32),
+                    (remove, network, 'Id', 'e' * 64), (remove, network, 'Containers', None),
+                    (remove, network, 'Containers', {'in-use': {}})):
+                with self.subTest(field=field, value=value), patch.dict(row, {field: value}):
+                    with self.assertRaises(runtime.RuntimeFailure):
+                        frozen_fixture.execute(command, call)
+            self.assertEqual(changes, [])
+
     def test_wrong_inventory_digest(self):
         with tempfile.NamedTemporaryFile() as file, patch.dict(os.environ, {
                 frozen_fixture.INPUTS:file.name, frozen_fixture.PIN:'0'*64}):
@@ -159,8 +195,10 @@ class SuccessorRegressionTests(unittest.TestCase):
     def test_command_diagnostic_records_only_bounded_recognized_output(self):
         import subprocess
         with tempfile.TemporaryDirectory() as checkout, patch.object(runtime, 'ROOT', Path(checkout)):
-            directory = Path(checkout) / '.local' / 'fixture'
-            directory.mkdir(parents=True, mode=0o700)
+            private_root = Path(checkout) / '.local'
+            private_root.mkdir(mode=0o700)
+            directory = private_root / 'fixture'
+            directory.mkdir(mode=0o700)
             command = ('docker', 'compose', '-p', 'private-project', 'start')
             result = subprocess.CompletedProcess(command, 1, 'ports are not available', 'private-canary ' + 'x' * 70000)
             with runtime.capture_runtime_failure(directory, redact_output=True), patch('subprocess.run', return_value=result):

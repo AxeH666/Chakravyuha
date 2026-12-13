@@ -4805,3 +4805,13 @@ The Linux preflight at the rehearsal source used its own pinned CPython
 BLOCKED was WSL2/Docker Desktop. No standard-Linux qualification suite ran.
 [Cutover evidence](docs/evidence/stage6-local-cutover.json) ·
 [Qualification facilities](docs/qualification-infrastructure.md).
+
+### 13 December 2026 · Frozen fixture network identity
+
+The scoped port of the local network correction resolves both Docker objects
+before a connection and uses their full inspected IDs. Removal requires an
+empty network. Both operations require a locally bootstrapped Compose project,
+its instance and ownership labels. The other local fixture changes, including
+network creation and daemon events, remain outside this port. The fixture
+diagnostic now creates its private parent explicitly under a normal umask.
+The command tests use captured calls and establish no new native qualification.
