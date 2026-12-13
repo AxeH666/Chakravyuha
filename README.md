@@ -1,5 +1,7 @@
 # ChakraVyuh
 
+For an installed site, use the signed bootstrap to select and view an existing owner-registered Twenty deployment. The result lists configured workloads with activation withheld. [Operator instructions](docs/customer-site-package.md#select-an-existing-twenty-registration-for-observation)
+
 **BlackKrait’s security product. ChakraView is the operational interface.**
 
 Updated 6 December 2026. Prepared software and agent fixtures passed the scoped Stage 4 inventory, projection and monitoring checks. Stage 4 remains partial pending the live Android decision and remaining operating qualification. The original F05 failure is retained alongside the reviewed 20-case prepared-lab successor. [Current progress](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)

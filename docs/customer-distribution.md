@@ -68,6 +68,8 @@ criteria. [External qualification checklist](qualification-infrastructure.md)
 
 ## Prepare and rotate account grants
 
+The current bundle also ships the Twenty enrollment tool and pinned workload profile. Use the standalone installer’s `twenty select` and `twenty observe` commands from a private operator directory. [Signed Twenty observation](customer-site-package.md#select-an-existing-twenty-registration-for-observation)
+
 The current bundle includes `chakra-console-admin`. Use its matching
 standalone bootstrap to verify and install this version. Existing development
 archives retain their own bootstraps and receipts.
