@@ -138,6 +138,45 @@ def direct_options(args):
     return parsed, i
 
 
+def inspected_object(call, kind, reference):
+    require(isinstance(reference, str) and re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_.-]*', reference),
+            'invalid object reference')
+    rows = json.loads(call('docker', kind, 'inspect', reference))
+    require(isinstance(rows, list) and len(rows) == 1 and isinstance(rows[0], dict),
+            'ambiguous object identity')
+    row = rows[0]
+    identity, name = row.get('Id'), row.get('Name')
+    require(isinstance(identity, str) and re.fullmatch(r'[0-9a-f]{64}', identity),
+            'full inspected Docker identity required')
+    require(isinstance(name, str) and (name.removeprefix('/') == reference or
+            (len(reference) >= 12 and identity.startswith(reference))), 'object reference mismatch')
+    return row
+
+
+def owned_network_change(args, call):
+    """Resolve names once, then operate only on full IDs in the local project."""
+    action = args[2]
+    require(len(args) == (5 if action == 'connect' else 4), 'unsupported Docker operation')
+    network = inspected_object(call, 'network', args[3])
+    labels = network.get('Labels') or {}
+    project = labels.get('com.docker.compose.project')
+    require(isinstance(project, str) and runtime.PROJECT.fullmatch(project)
+            and network['Name'].startswith(project + '_')
+            and labels.get('io.chakravyuh.owner') == runtime.OWNER, 'incorrect network ownership')
+    instance = runtime.load_manifest(project)['instance']
+    require(labels.get('io.chakravyuh.instance') == instance, 'incorrect network instance')
+    if action == 'rm':
+        require(network.get('Containers') == {}, 'network attachments present or unknown')
+        return call('docker', 'network', 'rm', network['Id'])
+    container = inspected_object(call, 'container', args[4])
+    labels = container.get('Config', {}).get('Labels') or {}
+    require(labels.get('io.chakravyuh.owner') == runtime.OWNER
+            and labels.get('io.chakravyuh.instance') == instance
+            and labels.get('com.docker.compose.project', project) == project,
+            'incorrect container ownership')
+    return call('docker', 'network', 'connect', network['Id'], container['Id'])
+
+
 def execute(args, call):
     op = args[1]
     if op == 'compose' and '-p' in args:
@@ -215,6 +254,8 @@ def execute(args, call):
         finally:
             if owned and oneshot:
                 call('docker', 'rm', '-f', '-v', cid)
+    elif op == 'network' and len(args) > 2 and args[2] in ('connect', 'rm'):
+        return owned_network_change(args, call)
     elif op == 'rm':
         return call(*args[:2], '-v', *args[2:]) if '-v' not in args else call(*args)
     else:
