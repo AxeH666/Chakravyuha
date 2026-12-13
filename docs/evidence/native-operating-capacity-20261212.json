@@ -1,0 +1,2070 @@
+{
+  "closure": {
+    "dockers_empty_except_default_networks": true,
+    "guest_powered_off_after_each_run": true,
+    "original_image_inventories_restored": true,
+    "overlay_disk_check_errors": 0,
+    "retained_historical_evidence": true,
+    "signed_counter_artifacts_recovered_after_capture_glob_error": true
+  },
+  "earlier_evidence": [
+    "native-g14-g16-root-cause-20261212.json",
+    "twenty-native-matched-performance.json",
+    "native-admission-prebackend.json"
+  ],
+  "external_provider_calls": 0,
+  "latency_diagnostics": {
+    "instrumented": {
+      "control_failures": 0,
+      "coverage": {
+        "linked": 216,
+        "measured_complete": 144,
+        "missing": {}
+      },
+      "diagnostic_protected_p95_if_all_journal_time_removed_ms": 28.34695,
+      "failures": 0,
+      "groups": {
+        "baseline": {
+          "GET": {
+            "elapsed_ms": {
+              "maximum": 5.576405,
+              "mean": 3.270755388888889,
+              "p50": 3.203844,
+              "p95": 4.228632,
+              "p99": 5.576405
+            },
+            "exclusive_ms": {
+              "Envoy_client_network_residual": {
+                "maximum": 1.75222,
+                "mean": 1.0041227222222222,
+                "p50": 1.001525,
+                "p95": 1.513465,
+                "p99": 1.75222
+              },
+              "client_TCP_TLS": {
+                "maximum": 2.369111,
+                "mean": 1.4039280277777777,
+                "p50": 1.313853,
+                "p95": 2.044128,
+                "p99": 2.369111
+              },
+              "database_pool_checkout_and_return": {
+                "maximum": 0.07188,
+                "mean": 0.03834061111111111,
+                "p50": 0.033541,
+                "p95": 0.065555,
+                "p99": 0.07188
+              },
+              "handler_other": {
+                "maximum": 0.80397,
+                "mean": 0.46764866666666666,
+                "p50": 0.411067,
+                "p95": 0.798517,
+                "p99": 0.80397
+              },
+              "other_database_commit": {
+                "maximum": 0.156843,
+                "mean": 0.07190022222222223,
+                "p50": 0.054944,
+                "p95": 0.135852,
+                "p99": 0.156843
+              },
+              "other_database_statement_round_trips": {
+                "maximum": 0.539998,
+                "mean": 0.2848151388888889,
+                "p50": 0.253184,
+                "p95": 0.475962,
+                "p99": 0.539998
+              }
+            },
+            "n": 36,
+            "tail_mean_exclusive_ms": {
+              "Envoy_client_network_residual": 1.5470075,
+              "client_TCP_TLS": 1.9531795,
+              "database_pool_checkout_and_return": 0.0601945,
+              "handler_other": 0.7540560000000001,
+              "other_database_commit": 0.1397065,
+              "other_database_statement_round_trips": 0.4483745
+            }
+          },
+          "PUT": {
+            "elapsed_ms": {
+              "maximum": 12.520585,
+              "mean": 5.868808861111111,
+              "p50": 4.457374,
+              "p95": 11.562894,
+              "p99": 12.520585
+            },
+            "exclusive_ms": {
+              "Envoy_client_network_residual": {
+                "maximum": 3.285862,
+                "mean": 1.3984684444444444,
+                "p50": 1.065042,
+                "p95": 2.639243,
+                "p99": 3.285862
+              },
+              "client_TCP_TLS": {
+                "maximum": 6.170034,
+                "mean": 2.1727695277777777,
+                "p50": 1.475183,
+                "p95": 4.565719,
+                "p99": 6.170034
+              },
+              "database_pool_checkout_and_return": {
+                "maximum": 0.106417,
+                "mean": 0.053122305555555555,
+                "p50": 0.038466,
+                "p95": 0.104475,
+                "p99": 0.106417
+              },
+              "handler_other": {
+                "maximum": 1.52134,
+                "mean": 0.7598073055555555,
+                "p50": 0.510877,
+                "p95": 1.48295,
+                "p99": 1.52134
+              },
+              "other_database_commit": {
+                "maximum": 1.781203,
+                "mean": 1.0511436944444446,
+                "p50": 0.974693,
+                "p95": 1.759599,
+                "p99": 1.781203
+              },
+              "other_database_statement_round_trips": {
+                "maximum": 0.884514,
+                "mean": 0.4334975833333333,
+                "p50": 0.31736,
+                "p95": 0.87958,
+                "p99": 0.884514
+              }
+            },
+            "n": 36,
+            "tail_mean_exclusive_ms": {
+              "Envoy_client_network_residual": 2.9338925,
+              "client_TCP_TLS": 5.180460500000001,
+              "database_pool_checkout_and_return": 0.102172,
+              "handler_other": 1.502145,
+              "other_database_commit": 1.547468,
+              "other_database_statement_round_trips": 0.7756015
+            }
+          },
+          "all": {
+            "elapsed_ms": {
+              "maximum": 12.520585,
+              "mean": 4.569782125,
+              "p50": 3.653003,
+              "p95": 10.013558,
+              "p99": 12.520585
+            },
+            "exclusive_ms": {
+              "Envoy_client_network_residual": {
+                "maximum": 3.285862,
+                "mean": 1.2012955833333334,
+                "p50": 1.002826,
+                "p95": 2.424315,
+                "p99": 3.285862
+              },
+              "client_TCP_TLS": {
+                "maximum": 6.170034,
+                "mean": 1.7883487777777778,
+                "p50": 1.359392,
+                "p95": 4.12819,
+                "p99": 6.170034
+              },
+              "database_pool_checkout_and_return": {
+                "maximum": 0.106417,
+                "mean": 0.045731458333333336,
+                "p50": 0.034176,
+                "p95": 0.097927,
+                "p99": 0.106417
+              },
+              "handler_other": {
+                "maximum": 1.52134,
+                "mean": 0.6137279861111111,
+                "p50": 0.438659,
+                "p95": 1.472524,
+                "p99": 1.52134
+              },
+              "other_database_commit": {
+                "maximum": 1.781203,
+                "mean": 0.5615219583333333,
+                "p50": 0.156843,
+                "p95": 1.604577,
+                "p99": 1.781203
+              },
+              "other_database_statement_round_trips": {
+                "maximum": 0.884514,
+                "mean": 0.3591563611111111,
+                "p50": 0.276798,
+                "p95": 0.851988,
+                "p99": 0.884514
+              }
+            },
+            "n": 72,
+            "tail_mean_exclusive_ms": {
+              "Envoy_client_network_residual": 2.576435,
+              "client_TCP_TLS": 4.60589875,
+              "database_pool_checkout_and_return": 0.093793,
+              "handler_other": 1.4013085,
+              "other_database_commit": 1.603095,
+              "other_database_statement_round_trips": 0.782905
+            }
+          },
+          "latency": {
+            "maximum": 12.520585,
+            "mean": 4.569782125,
+            "p50": 3.653003,
+            "p95": 10.013558,
+            "p99": 12.520585
+          },
+          "n": 72
+        },
+        "protected": {
+          "GET": {
+            "elapsed_ms": {
+              "maximum": 36.194869,
+              "mean": 27.473207333333335,
+              "p50": 26.900619,
+              "p95": 30.341535,
+              "p99": 36.194869
+            },
+            "exclusive_ms": {
+              "Envoy_client_network_residual": {
+                "maximum": 2.249343,
+                "mean": 1.7983306944444444,
+                "p50": 1.740383,
+                "p95": 2.142959,
+                "p99": 2.249343
+              },
+              "Vault_Transit_round_trip": {
+                "maximum": 1.582556,
+                "mean": 1.1952073611111111,
+                "p50": 1.181306,
+                "p95": 1.470052,
+                "p99": 1.582556
+              },
+              "admission_wait": {
+                "maximum": 0.013064,
+                "mean": 0.009925083333333333,
+                "p50": 0.009539,
+                "p95": 0.01281,
+                "p99": 0.013064
+              },
+              "client_TCP_TLS": {
+                "maximum": 2.848227,
+                "mean": 1.6518363333333332,
+                "p50": 1.611972,
+                "p95": 2.509522,
+                "p99": 2.848227
+              },
+              "database_pool_checkout_and_return": {
+                "maximum": 0.450443,
+                "mean": 0.3309083611111111,
+                "p50": 0.321168,
+                "p95": 0.4091,
+                "p99": 0.450443
+              },
+              "durable_authorization_evidence": {
+                "maximum": 6.032732,
+                "mean": 4.677489083333334,
+                "p50": 4.501811,
+                "p95": 5.958399,
+                "p99": 6.032732
+              },
+              "durable_operation_journal": {
+                "maximum": 2.756798,
+                "mean": 2.055342138888889,
+                "p50": 2.046885,
+                "p95": 2.54672,
+                "p99": 2.756798
+              },
+              "handler_other": {
+                "maximum": 3.177928,
+                "mean": 2.4617953333333333,
+                "p50": 2.401849,
+                "p95": 2.923839,
+                "p99": 3.177928
+              },
+              "internal_HTTP_and_unjoined_downstream": {
+                "maximum": 4.908809,
+                "mean": 0.7016106111111111,
+                "p50": 0.565512,
+                "p95": 0.734869,
+                "p99": 4.908809
+              },
+              "other_database_commit": {
+                "maximum": 8.211382,
+                "mean": 5.834425666666666,
+                "p50": 5.637977,
+                "p95": 6.820823,
+                "p99": 8.211382
+              },
+              "other_database_statement_round_trips": {
+                "maximum": 3.676968,
+                "mean": 3.0700902222222224,
+                "p50": 3.008006,
+                "p95": 3.584949,
+                "p99": 3.676968
+              },
+              "policy_evaluation": {
+                "maximum": 6.291907,
+                "mean": 3.6862464444444445,
+                "p50": 3.41437,
+                "p95": 5.95349,
+                "p99": 6.291907
+              }
+            },
+            "n": 36,
+            "tail_mean_exclusive_ms": {
+              "Envoy_client_network_residual": 1.9541995,
+              "Vault_Transit_round_trip": 1.2915605000000001,
+              "admission_wait": 0.0112095,
+              "client_TCP_TLS": 1.6706965,
+              "database_pool_checkout_and_return": 0.39418,
+              "durable_authorization_evidence": 5.5159405,
+              "durable_operation_journal": 1.8812405,
+              "handler_other": 2.9386335,
+              "internal_HTTP_and_unjoined_downstream": 2.7936995,
+              "other_database_commit": 5.840737,
+              "other_database_statement_round_trips": 3.5407,
+              "policy_evaluation": 5.435405
+            }
+          },
+          "PUT": {
+            "elapsed_ms": {
+              "maximum": 31.523878,
+              "mean": 27.86884486111111,
+              "p50": 27.925465,
+              "p95": 31.129014,
+              "p99": 31.523878
+            },
+            "exclusive_ms": {
+              "Envoy_client_network_residual": {
+                "maximum": 2.361676,
+                "mean": 1.8490111388888888,
+                "p50": 1.826301,
+                "p95": 2.344758,
+                "p99": 2.361676
+              },
+              "Vault_Transit_round_trip": {
+                "maximum": 1.993094,
+                "mean": 1.2148833333333333,
+                "p50": 1.200889,
+                "p95": 1.583653,
+                "p99": 1.993094
+              },
+              "admission_wait": {
+                "maximum": 0.013512,
+                "mean": 0.00977375,
+                "p50": 0.009105,
+                "p95": 0.013452,
+                "p99": 0.013512
+              },
+              "client_TCP_TLS": {
+                "maximum": 2.929447,
+                "mean": 1.7196216944444445,
+                "p50": 1.592983,
+                "p95": 2.334848,
+                "p99": 2.929447
+              },
+              "database_pool_checkout_and_return": {
+                "maximum": 0.428962,
+                "mean": 0.33159822222222224,
+                "p50": 0.321333,
+                "p95": 0.427959,
+                "p99": 0.428962
+              },
+              "durable_authorization_evidence": {
+                "maximum": 5.685494,
+                "mean": 4.5968591666666665,
+                "p50": 4.646948,
+                "p95": 5.357023,
+                "p99": 5.685494
+              },
+              "durable_operation_journal": {
+                "maximum": 3.06281,
+                "mean": 2.1456013888888887,
+                "p50": 2.109008,
+                "p95": 2.782064,
+                "p99": 3.06281
+              },
+              "handler_other": {
+                "maximum": 3.460256,
+                "mean": 2.649051111111111,
+                "p50": 2.545084,
+                "p95": 3.340335,
+                "p99": 3.460256
+              },
+              "internal_HTTP_and_unjoined_downstream": {
+                "maximum": 1.353255,
+                "mean": 0.6048820277777778,
+                "p50": 0.565973,
+                "p95": 0.967064,
+                "p99": 1.353255
+              },
+              "other_database_commit": {
+                "maximum": 6.533319,
+                "mean": 5.7152145277777775,
+                "p50": 5.73669,
+                "p95": 6.492988,
+                "p99": 6.533319
+              },
+              "other_database_statement_round_trips": {
+                "maximum": 4.345202,
+                "mean": 3.4415359444444444,
+                "p50": 3.244586,
+                "p95": 4.271091,
+                "p99": 4.345202
+              },
+              "policy_evaluation": {
+                "maximum": 4.735224,
+                "mean": 3.5908125555555555,
+                "p50": 3.521066,
+                "p95": 4.157451,
+                "p99": 4.735224
+              }
+            },
+            "n": 36,
+            "tail_mean_exclusive_ms": {
+              "Envoy_client_network_residual": 1.715012,
+              "Vault_Transit_round_trip": 1.438584,
+              "admission_wait": 0.011511,
+              "client_TCP_TLS": 2.026368,
+              "database_pool_checkout_and_return": 0.40327599999999997,
+              "durable_authorization_evidence": 4.338332,
+              "durable_operation_journal": 2.922437,
+              "handler_other": 3.4002955000000004,
+              "internal_HTTP_and_unjoined_downstream": 1.1601595,
+              "other_database_commit": 5.7574065,
+              "other_database_statement_round_trips": 4.0158325,
+              "policy_evaluation": 4.137232
+            }
+          },
+          "all": {
+            "elapsed_ms": {
+              "maximum": 36.194869,
+              "mean": 27.67102609722222,
+              "p50": 27.404441,
+              "p95": 30.341535,
+              "p99": 36.194869
+            },
+            "exclusive_ms": {
+              "Envoy_client_network_residual": {
+                "maximum": 2.361676,
+                "mean": 1.8236709166666667,
+                "p50": 1.809303,
+                "p95": 2.19221,
+                "p99": 2.361676
+              },
+              "Vault_Transit_round_trip": {
+                "maximum": 1.993094,
+                "mean": 1.2050453472222222,
+                "p50": 1.18869,
+                "p95": 1.529926,
+                "p99": 1.993094
+              },
+              "admission_wait": {
+                "maximum": 0.013512,
+                "mean": 0.009849416666666666,
+                "p50": 0.00919,
+                "p95": 0.013064,
+                "p99": 0.013512
+              },
+              "client_TCP_TLS": {
+                "maximum": 2.929447,
+                "mean": 1.685729013888889,
+                "p50": 1.610321,
+                "p95": 2.334848,
+                "p99": 2.929447
+              },
+              "database_pool_checkout_and_return": {
+                "maximum": 0.450443,
+                "mean": 0.33125329166666667,
+                "p50": 0.321333,
+                "p95": 0.420669,
+                "p99": 0.450443
+              },
+              "durable_authorization_evidence": {
+                "maximum": 6.032732,
+                "mean": 4.637174125,
+                "p50": 4.586931,
+                "p95": 5.685494,
+                "p99": 6.032732
+              },
+              "durable_operation_journal": {
+                "maximum": 3.06281,
+                "mean": 2.100471763888889,
+                "p50": 2.057398,
+                "p95": 2.592246,
+                "p99": 3.06281
+              },
+              "handler_other": {
+                "maximum": 3.460256,
+                "mean": 2.555423222222222,
+                "p50": 2.513988,
+                "p95": 3.177928,
+                "p99": 3.460256
+              },
+              "internal_HTTP_and_unjoined_downstream": {
+                "maximum": 4.908809,
+                "mean": 0.6532463194444444,
+                "p50": 0.565973,
+                "p95": 0.770932,
+                "p99": 4.908809
+              },
+              "other_database_commit": {
+                "maximum": 8.211382,
+                "mean": 5.774820097222222,
+                "p50": 5.704751,
+                "p95": 6.552274,
+                "p99": 8.211382
+              },
+              "other_database_statement_round_trips": {
+                "maximum": 4.345202,
+                "mean": 3.2558130833333334,
+                "p50": 3.188584,
+                "p95": 4.193641,
+                "p99": 4.345202
+              },
+              "policy_evaluation": {
+                "maximum": 6.291907,
+                "mean": 3.6385295,
+                "p50": 3.477844,
+                "p95": 4.735224,
+                "p99": 6.291907
+              }
+            },
+            "n": 72,
+            "tail_mean_exclusive_ms": {
+              "Envoy_client_network_residual": 1.8346057500000001,
+              "Vault_Transit_round_trip": 1.3650722499999999,
+              "admission_wait": 0.011360249999999999,
+              "client_TCP_TLS": 1.8485322499999999,
+              "database_pool_checkout_and_return": 0.39872799999999997,
+              "durable_authorization_evidence": 4.92713625,
+              "durable_operation_journal": 2.40183875,
+              "handler_other": 3.1694645,
+              "internal_HTTP_and_unjoined_downstream": 1.9769295,
+              "other_database_commit": 5.7990717499999995,
+              "other_database_statement_round_trips": 3.7782662499999997,
+              "policy_evaluation": 4.7863185
+            }
+          },
+          "latency": {
+            "maximum": 36.194869,
+            "mean": 27.67102609722222,
+            "p50": 27.404441,
+            "p95": 30.341535,
+            "p99": 36.194869
+          },
+          "n": 72
+        }
+      },
+      "manifest": "0a8bf5c56ba7f99983b0fbc3d336d7501bf57440bb9441d380569fae053897cb",
+      "mode": "traced",
+      "source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe"
+    },
+    "ordinary": {
+      "control_failures": 0,
+      "failures": 0,
+      "groups": {
+        "baseline": {
+          "latency": {
+            "maximum": 7.212425,
+            "mean": 3.640731597222222,
+            "p50": 3.677857,
+            "p95": 5.186586,
+            "p99": 7.212425
+          },
+          "n": 72
+        },
+        "protected": {
+          "latency": {
+            "maximum": 31.892404,
+            "mean": 25.067415486111113,
+            "p50": 24.731671,
+            "p95": 29.574745,
+            "p99": 31.892404
+          },
+          "n": 72
+        }
+      },
+      "manifest": "bbada15fada2d5743b60a51d42e3bac0e29b09bcfc572cdf12951f4c09e5f512",
+      "mode": "ordinary",
+      "source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe"
+    }
+  },
+  "locked_gate_disposition": {
+    "G14": "FAIL_RETAINED",
+    "G16": "FAIL_RETAINED",
+    "product_acceptance": "INCOMPLETE"
+  },
+  "method": {
+    "capacity": "Original matched 10/25 cells with source-pinned worker. Two supplemental 20/s blocks use the same workload, each with both mixes and variants for 60 s and at most eight outstanding.",
+    "deployment_budget": "0.5 CPU authorizer, fixed deployment resource configuration",
+    "latency": "Source, plan, image inventory, exact rows and span artifacts verified. Exclusive attribution uses downstream precedence and retains residual. Separate ordinary and traced samples are diagnostic."
+  },
+  "original_rate_subset": {
+    "cpu": 0.5,
+    "duration_seconds": 60,
+    "environment": {
+      "cgroup_version": "2",
+      "compose": "5.7.0",
+      "containment_verified": false,
+      "engine": "29.9.3",
+      "kernel": "6.8.0-147-generic",
+      "os": "Ubuntu 24.04.5 LTS",
+      "product_acceptance": "NOT TESTED",
+      "security_options": [
+        "name=apparmor,profile=default",
+        "name=seccomp,profile=builtin",
+        "name=cgroupns"
+      ]
+    },
+    "first_and_warmup_attempts": 192,
+    "first_and_warmup_failures": 0,
+    "fixture": "nominal",
+    "manifest_sha256": "8a817bc12ef1ab2d0910425ecad8a4c43ed2dd8c18a43eed672abc10c4781480",
+    "matched_arms": {
+      "contended-10-baseline": {
+        "admission_causes": {},
+        "arrival_ms_success": {
+          "max": 18.983,
+          "p50": 10.635,
+          "p95": 13.484,
+          "p99": 14.439
+        },
+        "completion_pct": 100.0,
+        "drops": {},
+        "exact": 600,
+        "http_statuses": {
+          "200": 600
+        },
+        "native_counters": {
+          "interval_seconds": 61.297,
+          "measured_roles": {
+            "authorizer": {
+              "cpu_seconds": 0.059,
+              "throttling_delta": {
+                "periods": 62,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-a": {
+              "cpu_seconds": 0.0449,
+              "throttling_delta": {
+                "periods": 36,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-b": {
+              "cpu_seconds": 0.0424,
+              "throttling_delta": {
+                "periods": 34,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "edge": {
+              "cpu_seconds": 1.7753,
+              "throttling_delta": {
+                "periods": 605,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "evidence-db": {
+              "cpu_seconds": 1.7901,
+              "throttling_delta": {
+                "periods": 613,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "protected-db": {
+              "cpu_seconds": 0.106,
+              "throttling_delta": {
+                "periods": 50,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "vault": {
+              "cpu_seconds": 0.4909,
+              "throttling_delta": {
+                "periods": 483,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            }
+          }
+        },
+        "scheduled": 600,
+        "service_ms_success": {
+          "max": 17.773,
+          "p50": 9.617,
+          "p95": 12.463,
+          "p99": 13.38
+        },
+        "signed_429s": 0
+      },
+      "contended-10-protected": {
+        "admission_causes": {},
+        "arrival_ms_success": {
+          "max": 134.112,
+          "p50": 40.522,
+          "p95": 63.014,
+          "p99": 76.401
+        },
+        "completion_pct": 100.0,
+        "drops": {},
+        "exact": 600,
+        "http_statuses": {
+          "200": 600
+        },
+        "native_counters": {
+          "interval_seconds": 62.283,
+          "measured_roles": {
+            "authorizer": {
+              "cpu_seconds": 8.326,
+              "throttling_delta": {
+                "periods": 603,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-a": {
+              "cpu_seconds": 0.6576,
+              "throttling_delta": {
+                "periods": 593,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-b": {
+              "cpu_seconds": 0.6734,
+              "throttling_delta": {
+                "periods": 563,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "edge": {
+              "cpu_seconds": 2.2503,
+              "throttling_delta": {
+                "periods": 613,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "evidence-db": {
+              "cpu_seconds": 7.1395,
+              "throttling_delta": {
+                "periods": 623,
+                "throttled_periods": 2,
+                "throttled_time": 170978000
+              }
+            },
+            "protected-db": {
+              "cpu_seconds": 1.143,
+              "throttling_delta": {
+                "periods": 602,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "vault": {
+              "cpu_seconds": 1.3769,
+              "throttling_delta": {
+                "periods": 608,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            }
+          }
+        },
+        "scheduled": 600,
+        "service_ms_success": {
+          "max": 133.398,
+          "p50": 39.811,
+          "p95": 62.269,
+          "p99": 75.714
+        },
+        "signed_429s": 0
+      },
+      "contended-25-baseline": {
+        "admission_causes": {},
+        "arrival_ms_success": {
+          "max": 71.559,
+          "p50": 9.746,
+          "p95": 15.086,
+          "p99": 18.465
+        },
+        "completion_pct": 100.0,
+        "drops": {},
+        "exact": 1500,
+        "http_statuses": {
+          "200": 1500
+        },
+        "native_counters": {
+          "interval_seconds": 61.114,
+          "measured_roles": {
+            "authorizer": {
+              "cpu_seconds": 0.0609,
+              "throttling_delta": {
+                "periods": 60,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-a": {
+              "cpu_seconds": 0.043,
+              "throttling_delta": {
+                "periods": 36,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-b": {
+              "cpu_seconds": 0.0426,
+              "throttling_delta": {
+                "periods": 30,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "edge": {
+              "cpu_seconds": 3.736,
+              "throttling_delta": {
+                "periods": 604,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "evidence-db": {
+              "cpu_seconds": 1.6981,
+              "throttling_delta": {
+                "periods": 611,
+                "throttled_periods": 1,
+                "throttled_time": 45344000
+              }
+            },
+            "protected-db": {
+              "cpu_seconds": 0.0645,
+              "throttling_delta": {
+                "periods": 19,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "vault": {
+              "cpu_seconds": 0.4856,
+              "throttling_delta": {
+                "periods": 467,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            }
+          }
+        },
+        "scheduled": 1500,
+        "service_ms_success": {
+          "max": 70.573,
+          "p50": 8.771,
+          "p95": 14.102,
+          "p99": 17.345
+        },
+        "signed_429s": 0
+      },
+      "contended-25-protected": {
+        "admission_causes": {
+          "edge/principal_concurrency": 7
+        },
+        "arrival_ms_success": {
+          "max": 368.2,
+          "p50": 28.8,
+          "p95": 40.28,
+          "p99": 75.578
+        },
+        "completion_pct": 99.533,
+        "drops": {},
+        "exact": 1493,
+        "http_statuses": {
+          "200": 1493,
+          "429": 7
+        },
+        "native_counters": {
+          "interval_seconds": 61.85,
+          "measured_roles": {
+            "authorizer": {
+              "cpu_seconds": 13.4806,
+              "throttling_delta": {
+                "periods": 606,
+                "throttled_periods": 4,
+                "throttled_time": 291880000
+              }
+            },
+            "business-a": {
+              "cpu_seconds": 1.1981,
+              "throttling_delta": {
+                "periods": 602,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-b": {
+              "cpu_seconds": 1.2096,
+              "throttling_delta": {
+                "periods": 604,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "edge": {
+              "cpu_seconds": 3.6201,
+              "throttling_delta": {
+                "periods": 609,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "evidence-db": {
+              "cpu_seconds": 9.4858,
+              "throttling_delta": {
+                "periods": 619,
+                "throttled_periods": 9,
+                "throttled_time": 1557169000
+              }
+            },
+            "protected-db": {
+              "cpu_seconds": 2.0605,
+              "throttling_delta": {
+                "periods": 606,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "vault": {
+              "cpu_seconds": 2.0108,
+              "throttling_delta": {
+                "periods": 614,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            }
+          }
+        },
+        "scheduled": 1500,
+        "service_ms_success": {
+          "max": 367.078,
+          "p50": 28.294,
+          "p95": 39.725,
+          "p99": 75.094
+        },
+        "signed_429s": 7
+      },
+      "independent-10-baseline": {
+        "admission_causes": {},
+        "arrival_ms_success": {
+          "max": 21.397,
+          "p50": 8.757,
+          "p95": 13.878,
+          "p99": 18.789
+        },
+        "completion_pct": 100.0,
+        "drops": {},
+        "exact": 600,
+        "http_statuses": {
+          "200": 600
+        },
+        "native_counters": {
+          "interval_seconds": 61.086,
+          "measured_roles": {
+            "authorizer": {
+              "cpu_seconds": 0.0576,
+              "throttling_delta": {
+                "periods": 64,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-a": {
+              "cpu_seconds": 0.0434,
+              "throttling_delta": {
+                "periods": 35,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-b": {
+              "cpu_seconds": 0.0433,
+              "throttling_delta": {
+                "periods": 38,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "edge": {
+              "cpu_seconds": 1.494,
+              "throttling_delta": {
+                "periods": 606,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "evidence-db": {
+              "cpu_seconds": 1.8951,
+              "throttling_delta": {
+                "periods": 611,
+                "throttled_periods": 2,
+                "throttled_time": 152384000
+              }
+            },
+            "protected-db": {
+              "cpu_seconds": 0.0684,
+              "throttling_delta": {
+                "periods": 19,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "vault": {
+              "cpu_seconds": 0.4838,
+              "throttling_delta": {
+                "periods": 486,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            }
+          }
+        },
+        "scheduled": 600,
+        "service_ms_success": {
+          "max": 20.188,
+          "p50": 7.794,
+          "p95": 12.814,
+          "p99": 17.812
+        },
+        "signed_429s": 0
+      },
+      "independent-10-protected": {
+        "admission_causes": {},
+        "arrival_ms_success": {
+          "max": 326.675,
+          "p50": 40.25,
+          "p95": 61.15,
+          "p99": 77.55
+        },
+        "completion_pct": 100.0,
+        "drops": {},
+        "exact": 600,
+        "http_statuses": {
+          "200": 600
+        },
+        "native_counters": {
+          "interval_seconds": 61.167,
+          "measured_roles": {
+            "authorizer": {
+              "cpu_seconds": 7.7165,
+              "throttling_delta": {
+                "periods": 605,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-a": {
+              "cpu_seconds": 0.6475,
+              "throttling_delta": {
+                "periods": 582,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-b": {
+              "cpu_seconds": 0.656,
+              "throttling_delta": {
+                "periods": 562,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "edge": {
+              "cpu_seconds": 2.0465,
+              "throttling_delta": {
+                "periods": 604,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "evidence-db": {
+              "cpu_seconds": 7.1246,
+              "throttling_delta": {
+                "periods": 612,
+                "throttled_periods": 9,
+                "throttled_time": 955953000
+              }
+            },
+            "protected-db": {
+              "cpu_seconds": 1.1814,
+              "throttling_delta": {
+                "periods": 598,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "vault": {
+              "cpu_seconds": 1.4319,
+              "throttling_delta": {
+                "periods": 603,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            }
+          }
+        },
+        "scheduled": 600,
+        "service_ms_success": {
+          "max": 325.74,
+          "p50": 39.548,
+          "p95": 60.114,
+          "p99": 76.779
+        },
+        "signed_429s": 0
+      },
+      "independent-25-baseline": {
+        "admission_causes": {},
+        "arrival_ms_success": {
+          "max": 24.191,
+          "p50": 9.315,
+          "p95": 13.914,
+          "p99": 17.208
+        },
+        "completion_pct": 100.0,
+        "drops": {},
+        "exact": 1500,
+        "http_statuses": {
+          "200": 1500
+        },
+        "native_counters": {
+          "interval_seconds": 61.367,
+          "measured_roles": {
+            "authorizer": {
+              "cpu_seconds": 0.058,
+              "throttling_delta": {
+                "periods": 60,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-a": {
+              "cpu_seconds": 0.0419,
+              "throttling_delta": {
+                "periods": 27,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-b": {
+              "cpu_seconds": 0.0408,
+              "throttling_delta": {
+                "periods": 27,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "edge": {
+              "cpu_seconds": 3.6817,
+              "throttling_delta": {
+                "periods": 606,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "evidence-db": {
+              "cpu_seconds": 3.5512,
+              "throttling_delta": {
+                "periods": 613,
+                "throttled_periods": 16,
+                "throttled_time": 1121220000
+              }
+            },
+            "protected-db": {
+              "cpu_seconds": 0.0976,
+              "throttling_delta": {
+                "periods": 22,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "vault": {
+              "cpu_seconds": 0.4603,
+              "throttling_delta": {
+                "periods": 439,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            }
+          }
+        },
+        "scheduled": 1500,
+        "service_ms_success": {
+          "max": 23.114,
+          "p50": 8.358,
+          "p95": 12.852,
+          "p99": 16.257
+        },
+        "signed_429s": 0
+      },
+      "independent-25-protected": {
+        "admission_causes": {
+          "edge/principal_concurrency": 33,
+          "execution/principal_concurrency": 5
+        },
+        "arrival_ms_success": {
+          "max": 358.943,
+          "p50": 29.027,
+          "p95": 47.644,
+          "p99": 261.191
+        },
+        "completion_pct": 97.467,
+        "drops": {},
+        "exact": 1462,
+        "http_statuses": {
+          "200": 1462,
+          "429": 38
+        },
+        "native_counters": {
+          "interval_seconds": 61.272,
+          "measured_roles": {
+            "authorizer": {
+              "cpu_seconds": 14.5058,
+              "throttling_delta": {
+                "periods": 607,
+                "throttled_periods": 10,
+                "throttled_time": 897366000
+              }
+            },
+            "business-a": {
+              "cpu_seconds": 1.289,
+              "throttling_delta": {
+                "periods": 602,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "business-b": {
+              "cpu_seconds": 1.2679,
+              "throttling_delta": {
+                "periods": 603,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "edge": {
+              "cpu_seconds": 3.7339,
+              "throttling_delta": {
+                "periods": 607,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            },
+            "evidence-db": {
+              "cpu_seconds": 10.444,
+              "throttling_delta": {
+                "periods": 613,
+                "throttled_periods": 31,
+                "throttled_time": 6337219000
+              }
+            },
+            "protected-db": {
+              "cpu_seconds": 2.2259,
+              "throttling_delta": {
+                "periods": 603,
+                "throttled_periods": 1,
+                "throttled_time": 32739000
+              }
+            },
+            "vault": {
+              "cpu_seconds": 2.0833,
+              "throttling_delta": {
+                "periods": 603,
+                "throttled_periods": 0,
+                "throttled_time": 0
+              }
+            }
+          }
+        },
+        "scheduled": 1500,
+        "service_ms_success": {
+          "max": 358.314,
+          "p50": 28.483,
+          "p95": 47.039,
+          "p99": 260.233
+        },
+        "signed_429s": 38
+      }
+    },
+    "pinned_images_sha256": "90a81ac009277ace63c5cae67743ab0e4bf2ba9391290b427a37aa11a8fae64e",
+    "plan_sha256": "81a6aeafd55b4ffb0e91d6a3e690db84e16f4823fa6867cb791194c7bda6d3c9",
+    "result": "COLLECTED_WITH_FAILURES",
+    "retired": true,
+    "source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe",
+    "source_tree": "3f64d9ddf8bc7236ac2980f3eb27f15476f63d5a",
+    "statuses_accounted": 8400
+  },
+  "recorded_date": "2026-12-12",
+  "source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe",
+  "source_hashes": {
+    "bracket/offered_v1.py": "4e74c36c307f0b87afb76156c22d6923bf35d54ab782e9447bea715ec36e8750",
+    "bracket/offered_worker_v1.py": "8ad037c7c78ccb9d2d7f2be81c3767340e9255374c944bc314c91fd1aa9dcd68",
+    "profile/partition.py": "70010c13a01b57d67ac96153bfc6007253f3f41f8a889ccd9e019a54c3f8c853",
+    "profile/trace-wrapper.py": "c7b0fdcca079ec203325fa8e03d007f4f935cde399031ed3d4f7aa9f8ab89e14",
+    "profile/worker.py": "108f2e6159bc64372c9869c5553d42d197a3ec43c5484e2f116b697a2d799684",
+    "verify-capacity.py": "36a7fc2e4ba89d8e161ac9df96518a93beb65e7290f5aa1530cdae4ca270f04d"
+  },
+  "supplemental_20_per_second": [
+    {
+      "cpu": 0.5,
+      "duration_seconds": 60,
+      "environment": {
+        "cgroup_version": "2",
+        "compose": "5.7.0",
+        "containment_verified": false,
+        "engine": "29.9.3",
+        "kernel": "6.8.0-147-generic",
+        "os": "Ubuntu 24.04.5 LTS",
+        "product_acceptance": "NOT TESTED",
+        "security_options": [
+          "name=apparmor,profile=default",
+          "name=seccomp,profile=builtin",
+          "name=cgroupns"
+        ]
+      },
+      "first_and_warmup_attempts": 96,
+      "first_and_warmup_failures": 0,
+      "fixture": "block-0",
+      "manifest_sha256": "d3ec462c886f75597b630dcd2aa0b1cadb8fe7bf419ce3092b64ee1549136d2f",
+      "matched_arms": {
+        "contended-20-baseline": {
+          "admission_causes": {},
+          "arrival_ms_success": {
+            "max": 71.655,
+            "p50": 10.363,
+            "p95": 15.702,
+            "p99": 19.3
+          },
+          "completion_pct": 100.0,
+          "drops": {},
+          "exact": 1200,
+          "http_statuses": {
+            "200": 1200
+          },
+          "native_counters": {
+            "interval_seconds": 61.676,
+            "measured_roles": {
+              "authorizer": {
+                "cpu_seconds": 0.0564,
+                "throttling_delta": {
+                  "periods": 51,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-a": {
+                "cpu_seconds": 0.0434,
+                "throttling_delta": {
+                  "periods": 30,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-b": {
+                "cpu_seconds": 0.0424,
+                "throttling_delta": {
+                  "periods": 32,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "edge": {
+                "cpu_seconds": 3.1824,
+                "throttling_delta": {
+                  "periods": 610,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "evidence-db": {
+                "cpu_seconds": 1.6887,
+                "throttling_delta": {
+                  "periods": 617,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "protected-db": {
+                "cpu_seconds": 0.0893,
+                "throttling_delta": {
+                  "periods": 48,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "vault": {
+                "cpu_seconds": 0.4653,
+                "throttling_delta": {
+                  "periods": 467,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              }
+            }
+          },
+          "scheduled": 1200,
+          "service_ms_success": {
+            "max": 70.826,
+            "p50": 9.276,
+            "p95": 14.711,
+            "p99": 18.345
+          },
+          "signed_429s": 0
+        },
+        "contended-20-protected": {
+          "admission_causes": {},
+          "arrival_ms_success": {
+            "max": 102.334,
+            "p50": 31.17,
+            "p95": 53.274,
+            "p99": 71.856
+          },
+          "completion_pct": 100.0,
+          "drops": {},
+          "exact": 1200,
+          "http_statuses": {
+            "200": 1200
+          },
+          "native_counters": {
+            "interval_seconds": 61.971,
+            "measured_roles": {
+              "authorizer": {
+                "cpu_seconds": 12.1787,
+                "throttling_delta": {
+                  "periods": 606,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-a": {
+                "cpu_seconds": 1.0371,
+                "throttling_delta": {
+                  "periods": 603,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-b": {
+                "cpu_seconds": 1.087,
+                "throttling_delta": {
+                  "periods": 606,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "edge": {
+                "cpu_seconds": 3.1981,
+                "throttling_delta": {
+                  "periods": 606,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "evidence-db": {
+                "cpu_seconds": 9.2783,
+                "throttling_delta": {
+                  "periods": 620,
+                  "throttled_periods": 3,
+                  "throttled_time": 391098000
+                }
+              },
+              "protected-db": {
+                "cpu_seconds": 1.8167,
+                "throttling_delta": {
+                  "periods": 604,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "vault": {
+                "cpu_seconds": 1.8052,
+                "throttling_delta": {
+                  "periods": 614,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              }
+            }
+          },
+          "scheduled": 1200,
+          "service_ms_success": {
+            "max": 101.665,
+            "p50": 30.645,
+            "p95": 52.551,
+            "p99": 71.018
+          },
+          "signed_429s": 0
+        },
+        "independent-20-baseline": {
+          "admission_causes": {},
+          "arrival_ms_success": {
+            "max": 30.71,
+            "p50": 10.186,
+            "p95": 16.449,
+            "p99": 19.677
+          },
+          "completion_pct": 100.0,
+          "drops": {},
+          "exact": 1200,
+          "http_statuses": {
+            "200": 1200
+          },
+          "native_counters": {
+            "interval_seconds": 61.367,
+            "measured_roles": {
+              "authorizer": {
+                "cpu_seconds": 0.0579,
+                "throttling_delta": {
+                  "periods": 54,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-a": {
+                "cpu_seconds": 0.043,
+                "throttling_delta": {
+                  "periods": 30,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-b": {
+                "cpu_seconds": 0.043,
+                "throttling_delta": {
+                  "periods": 26,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "edge": {
+                "cpu_seconds": 3.2699,
+                "throttling_delta": {
+                  "periods": 607,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "evidence-db": {
+                "cpu_seconds": 2.3841,
+                "throttling_delta": {
+                  "periods": 613,
+                  "throttled_periods": 7,
+                  "throttled_time": 403369000
+                }
+              },
+              "protected-db": {
+                "cpu_seconds": 0.0841,
+                "throttling_delta": {
+                  "periods": 20,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "vault": {
+                "cpu_seconds": 0.463,
+                "throttling_delta": {
+                  "periods": 460,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              }
+            }
+          },
+          "scheduled": 1200,
+          "service_ms_success": {
+            "max": 29.444,
+            "p50": 9.196,
+            "p95": 15.389,
+            "p99": 18.593
+          },
+          "signed_429s": 0
+        },
+        "independent-20-protected": {
+          "admission_causes": {
+            "edge/principal_concurrency": 4
+          },
+          "arrival_ms_success": {
+            "max": 266.471,
+            "p50": 30.037,
+            "p95": 50.904,
+            "p99": 137.959
+          },
+          "completion_pct": 99.667,
+          "drops": {},
+          "exact": 1196,
+          "http_statuses": {
+            "200": 1196,
+            "429": 4
+          },
+          "native_counters": {
+            "interval_seconds": 61.858,
+            "measured_roles": {
+              "authorizer": {
+                "cpu_seconds": 11.442,
+                "throttling_delta": {
+                  "periods": 606,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-a": {
+                "cpu_seconds": 1.0015,
+                "throttling_delta": {
+                  "periods": 602,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-b": {
+                "cpu_seconds": 1.0274,
+                "throttling_delta": {
+                  "periods": 601,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "edge": {
+                "cpu_seconds": 2.9522,
+                "throttling_delta": {
+                  "periods": 605,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "evidence-db": {
+                "cpu_seconds": 9.0792,
+                "throttling_delta": {
+                  "periods": 619,
+                  "throttled_periods": 13,
+                  "throttled_time": 2260668000
+                }
+              },
+              "protected-db": {
+                "cpu_seconds": 1.7409,
+                "throttling_delta": {
+                  "periods": 604,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "vault": {
+                "cpu_seconds": 1.7854,
+                "throttling_delta": {
+                  "periods": 610,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              }
+            }
+          },
+          "scheduled": 1200,
+          "service_ms_success": {
+            "max": 265.965,
+            "p50": 29.504,
+            "p95": 50.372,
+            "p99": 137.425
+          },
+          "signed_429s": 4
+        }
+      },
+      "pinned_images_sha256": "90a81ac009277ace63c5cae67743ab0e4bf2ba9391290b427a37aa11a8fae64e",
+      "plan_sha256": "04fd1f667d0f1d8b46e7a0cd67b3cbac7e47b27834a2d50c33959fe5a470270a",
+      "result": "COLLECTED_WITH_FAILURES",
+      "retired": true,
+      "source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe",
+      "source_tree": "3f64d9ddf8bc7236ac2980f3eb27f15476f63d5a",
+      "statuses_accounted": 4800
+    },
+    {
+      "cpu": 0.5,
+      "duration_seconds": 60,
+      "environment": {
+        "cgroup_version": "2",
+        "compose": "5.7.0",
+        "containment_verified": false,
+        "engine": "29.9.3",
+        "kernel": "6.8.0-147-generic",
+        "os": "Ubuntu 24.04.5 LTS",
+        "product_acceptance": "NOT TESTED",
+        "security_options": [
+          "name=apparmor,profile=default",
+          "name=seccomp,profile=builtin",
+          "name=cgroupns"
+        ]
+      },
+      "first_and_warmup_attempts": 96,
+      "first_and_warmup_failures": 0,
+      "fixture": "block-1",
+      "manifest_sha256": "90683259ec2bd1424f4e7e320fe560bd21f0992e1a74352408dbfeb994b45f49",
+      "matched_arms": {
+        "contended-20-baseline": {
+          "admission_causes": {},
+          "arrival_ms_success": {
+            "max": 19.213,
+            "p50": 8.998,
+            "p95": 12.875,
+            "p99": 14.933
+          },
+          "completion_pct": 100.0,
+          "drops": {},
+          "exact": 1200,
+          "http_statuses": {
+            "200": 1200
+          },
+          "native_counters": {
+            "interval_seconds": 61.364,
+            "measured_roles": {
+              "authorizer": {
+                "cpu_seconds": 0.0603,
+                "throttling_delta": {
+                  "periods": 61,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-a": {
+                "cpu_seconds": 0.0462,
+                "throttling_delta": {
+                  "periods": 33,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-b": {
+                "cpu_seconds": 0.0431,
+                "throttling_delta": {
+                  "periods": 36,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "edge": {
+                "cpu_seconds": 2.8982,
+                "throttling_delta": {
+                  "periods": 603,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "evidence-db": {
+                "cpu_seconds": 2.2225,
+                "throttling_delta": {
+                  "periods": 614,
+                  "throttled_periods": 2,
+                  "throttled_time": 141340000
+                }
+              },
+              "protected-db": {
+                "cpu_seconds": 0.1086,
+                "throttling_delta": {
+                  "periods": 37,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "vault": {
+                "cpu_seconds": 0.4788,
+                "throttling_delta": {
+                  "periods": 469,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              }
+            }
+          },
+          "scheduled": 1200,
+          "service_ms_success": {
+            "max": 18.221,
+            "p50": 8.059,
+            "p95": 11.847,
+            "p99": 13.846
+          },
+          "signed_429s": 0
+        },
+        "contended-20-protected": {
+          "admission_causes": {
+            "edge/principal_concurrency": 4
+          },
+          "arrival_ms_success": {
+            "max": 280.238,
+            "p50": 30.624,
+            "p95": 47.355,
+            "p99": 108.275
+          },
+          "completion_pct": 99.667,
+          "drops": {},
+          "exact": 1196,
+          "http_statuses": {
+            "200": 1196,
+            "429": 4
+          },
+          "native_counters": {
+            "interval_seconds": 61.203,
+            "measured_roles": {
+              "authorizer": {
+                "cpu_seconds": 12.06,
+                "throttling_delta": {
+                  "periods": 606,
+                  "throttled_periods": 2,
+                  "throttled_time": 142278000
+                }
+              },
+              "business-a": {
+                "cpu_seconds": 1.0471,
+                "throttling_delta": {
+                  "periods": 601,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-b": {
+                "cpu_seconds": 1.051,
+                "throttling_delta": {
+                  "periods": 601,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "edge": {
+                "cpu_seconds": 3.2336,
+                "throttling_delta": {
+                  "periods": 603,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "evidence-db": {
+                "cpu_seconds": 11.3182,
+                "throttling_delta": {
+                  "periods": 612,
+                  "throttled_periods": 6,
+                  "throttled_time": 928678000
+                }
+              },
+              "protected-db": {
+                "cpu_seconds": 1.8236,
+                "throttling_delta": {
+                  "periods": 603,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "vault": {
+                "cpu_seconds": 1.8421,
+                "throttling_delta": {
+                  "periods": 607,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              }
+            }
+          },
+          "scheduled": 1200,
+          "service_ms_success": {
+            "max": 279.718,
+            "p50": 30.089,
+            "p95": 46.639,
+            "p99": 107.425
+          },
+          "signed_429s": 4
+        },
+        "independent-20-baseline": {
+          "admission_causes": {},
+          "arrival_ms_success": {
+            "max": 24.779,
+            "p50": 9.806,
+            "p95": 14.779,
+            "p99": 19.308
+          },
+          "completion_pct": 100.0,
+          "drops": {},
+          "exact": 1200,
+          "http_statuses": {
+            "200": 1200
+          },
+          "native_counters": {
+            "interval_seconds": 61.452,
+            "measured_roles": {
+              "authorizer": {
+                "cpu_seconds": 0.0592,
+                "throttling_delta": {
+                  "periods": 61,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-a": {
+                "cpu_seconds": 0.0431,
+                "throttling_delta": {
+                  "periods": 37,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-b": {
+                "cpu_seconds": 0.0442,
+                "throttling_delta": {
+                  "periods": 31,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "edge": {
+                "cpu_seconds": 3.0993,
+                "throttling_delta": {
+                  "periods": 608,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "evidence-db": {
+                "cpu_seconds": 1.7242,
+                "throttling_delta": {
+                  "periods": 614,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "protected-db": {
+                "cpu_seconds": 0.0558,
+                "throttling_delta": {
+                  "periods": 14,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "vault": {
+                "cpu_seconds": 0.4615,
+                "throttling_delta": {
+                  "periods": 465,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              }
+            }
+          },
+          "scheduled": 1200,
+          "service_ms_success": {
+            "max": 23.89,
+            "p50": 8.83,
+            "p95": 13.76,
+            "p99": 18.329
+          },
+          "signed_429s": 0
+        },
+        "independent-20-protected": {
+          "admission_causes": {},
+          "arrival_ms_success": {
+            "max": 197.023,
+            "p50": 29.484,
+            "p95": 47.555,
+            "p99": 94.734
+          },
+          "completion_pct": 100.0,
+          "drops": {},
+          "exact": 1200,
+          "http_statuses": {
+            "200": 1200
+          },
+          "native_counters": {
+            "interval_seconds": 61.673,
+            "measured_roles": {
+              "authorizer": {
+                "cpu_seconds": 11.3495,
+                "throttling_delta": {
+                  "periods": 607,
+                  "throttled_periods": 1,
+                  "throttled_time": 1307000
+                }
+              },
+              "business-a": {
+                "cpu_seconds": 0.9921,
+                "throttling_delta": {
+                  "periods": 602,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "business-b": {
+                "cpu_seconds": 1.036,
+                "throttling_delta": {
+                  "periods": 603,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "edge": {
+                "cpu_seconds": 2.972,
+                "throttling_delta": {
+                  "periods": 606,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "evidence-db": {
+                "cpu_seconds": 8.6195,
+                "throttling_delta": {
+                  "periods": 617,
+                  "throttled_periods": 11,
+                  "throttled_time": 1479639000
+                }
+              },
+              "protected-db": {
+                "cpu_seconds": 1.7647,
+                "throttling_delta": {
+                  "periods": 604,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              },
+              "vault": {
+                "cpu_seconds": 1.7844,
+                "throttling_delta": {
+                  "periods": 612,
+                  "throttled_periods": 0,
+                  "throttled_time": 0
+                }
+              }
+            }
+          },
+          "scheduled": 1200,
+          "service_ms_success": {
+            "max": 195.981,
+            "p50": 28.939,
+            "p95": 46.92,
+            "p99": 93.977
+          },
+          "signed_429s": 0
+        }
+      },
+      "pinned_images_sha256": "90a81ac009277ace63c5cae67743ab0e4bf2ba9391290b427a37aa11a8fae64e",
+      "plan_sha256": "e89f26d530af6eea681195ecf85a8ef911ead53ef5d21dc82d8e8dd1a4c33297",
+      "result": "COLLECTED_WITH_FAILURES",
+      "retired": true,
+      "source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe",
+      "source_tree": "3f64d9ddf8bc7236ac2980f3eb27f15476f63d5a",
+      "statuses_accounted": 4800
+    }
+  ]
+}

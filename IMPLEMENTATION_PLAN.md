@@ -4835,3 +4835,11 @@ a receipt blocks successor activation. The independent site digest remains
 mandatory for installed enrollment. The historical Ubuntu record covers
 the original synthetic build at f6f5ca8. Live deployment and independent
 custody are still open. [Activation handoff](docs/customer-activation-handoff.md)
+
+### 13 December 2026 · Native performance review
+
+Recalculation of the retained Ubuntu results confirmed both release blockers.
+G14 missed the 99% threshold at 25/s on the default allocation and 50/s
+in the separate one-CPU diagnostic. G16 measured 30.754 ms against a
+6.684 ms ceiling. No runtime or acceptance threshold changed.
+[Measurements and source records](docs/performance/native-operating-capacity-20261212.md)

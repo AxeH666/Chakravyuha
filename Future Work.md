@@ -3200,3 +3200,10 @@ Before live cutover, qualify writer replacement and authority store recovery,
 obtain the site owner's retirement and unresolved delivery decisions, and
 confirm a separately administered evidence destination. Independent custody
 remains BLOCKED. [Managed activation profile](docs/customer-activation-handoff.md#managed-activation-profile)
+
+**G14 and G16 · DEFERRED after the bounded Ubuntu investigation.** Both
+release gates remain failed. Compare a materially different supported
+platform or obtain a versioned design decision before changing request
+processing. A candidate must repeat the original matched workload and
+retain all enforcement, failure and durability checks.
+[Latency decision](docs/performance/adr-0001-protected-request-latency.md)

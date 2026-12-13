@@ -1,0 +1,78 @@
+{
+  "calculation_sha256": "ba117860ea91c6a257e254a986d305dc095a8be89f366706071257f65477234e",
+  "capture_manifest_sha256": "0a8bf5c56ba7f99983b0fbc3d336d7501bf57440bb9441d380569fae053897cb",
+  "capture_verifier_sha256": "70010c13a01b57d67ac96153bfc6007253f3f41f8a889ccd9e019a54c3f8c853",
+  "contract_reference_only_ceiling_ms": 6.684,
+  "g14": "FAIL",
+  "g16": "FAIL",
+  "groups": {
+    "mixed": {
+      "fence_receipt_statement_mean_ms": 0.10770726388888889,
+      "fence_receipt_statement_p95_ms": 0.174953,
+      "operation_registration_mean_ms": 1.3950790416666667,
+      "operation_registration_p95_ms": 1.839835,
+      "optimistic_p95_ms": {
+        "all_durable_evidence": 23.306643,
+        "network_and_unjoined": 26.290765,
+        "none": 30.341535,
+        "other_db": 21.070591,
+        "other_db_and_durable_evidence": 13.549703000000001,
+        "other_db_durable_evidence_policy_and_vault": 8.188498000000003,
+        "policy_and_vault_round_trips": 25.31327
+      },
+      "p95_without_entire_receipt_statement_ms": 30.234909000000002,
+      "p95_without_entire_registration_insert_call_ms": 30.214955,
+      "registration_insert_call_p95_ms": 0.213242,
+      "rows": 72
+    },
+    "read": {
+      "fence_receipt_statement_mean_ms": 0.10202738888888889,
+      "fence_receipt_statement_p95_ms": 0.162093,
+      "operation_registration_mean_ms": 1.431638,
+      "operation_registration_p95_ms": 1.839835,
+      "optimistic_p95_ms": {
+        "all_durable_evidence": 23.306643,
+        "network_and_unjoined": 26.339855,
+        "none": 30.341535,
+        "other_db": 21.306784,
+        "other_db_and_durable_evidence": 13.549703000000001,
+        "other_db_durable_evidence_policy_and_vault": 8.307951,
+        "policy_and_vault_round_trips": 25.096991000000003
+      },
+      "p95_without_entire_receipt_statement_ms": 30.218581999999998,
+      "p95_without_entire_registration_insert_call_ms": 30.214955,
+      "registration_insert_call_p95_ms": 0.190946,
+      "rows": 36
+    },
+    "update": {
+      "fence_receipt_statement_mean_ms": 0.11338713888888889,
+      "fence_receipt_statement_p95_ms": 0.200652,
+      "operation_registration_mean_ms": 1.3585200833333333,
+      "operation_registration_p95_ms": 1.93244,
+      "optimistic_p95_ms": {
+        "all_durable_evidence": 23.642993,
+        "network_and_unjoined": 26.290765,
+        "none": 31.129014,
+        "other_db": 21.070591,
+        "other_db_and_durable_evidence": 13.743250000000003,
+        "other_db_durable_evidence_policy_and_vault": 8.188498000000003,
+        "policy_and_vault_round_trips": 25.574262
+      },
+      "p95_without_entire_receipt_statement_ms": 30.972326000000002,
+      "p95_without_entire_registration_insert_call_ms": 31.032796,
+      "registration_insert_call_p95_ms": 0.240288,
+      "rows": 36
+    }
+  },
+  "measurement_source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe",
+  "new_native_runs": 0,
+  "ordinary_benchmark_baseline_p95_ms": 5.57,
+  "ordinary_benchmark_protected_p95_ms": 30.754,
+  "paired_baseline_measured_rows": 72,
+  "protected_rows": 72,
+  "result": "RETAINED_TRACE_SENSITIVITY_ONLY",
+  "schema": "chakravyuh.protected-request-latency-adr.v1",
+  "setup_controls": 72,
+  "timings_note": "Nearest-rank p95 over per-request net elapsed time after analytical subtraction. Counterfactual results are not measured candidate performance.",
+  "traced_baseline_p95_ms": 10.014
+}
