@@ -1,4 +1,6 @@
 """Actual local mTLS I/O; no security success is inferred from a mocked socket."""
+from contextlib import redirect_stderr, redirect_stdout
+from io import StringIO
 import json
 import socket
 import ssl
@@ -59,6 +61,14 @@ class TransportBudgetTests(unittest.TestCase):
 
     def connection(self, timeout=.8):
         return HTTPSConnection('localhost',self.server.server_port,context=self.client_context,timeout=timeout)
+
+    def test_handler_diagnostic_preserves_stdout_for_the_probe_report(self):
+        output, errors = StringIO(), StringIO()
+        with redirect_stdout(output), redirect_stderr(errors):
+            self.server.handle_error('private-request', 'private-peer')
+        self.assertEqual(output.getvalue(), '')
+        self.assertEqual(json.loads(errors.getvalue()),
+                         {'event': 'transport_handler_failed', 'state': 'unknown'})
 
     def test_http10_drip_body_cancelled_by_absolute_deadline(self):
         connection=self.connection(.45);start=time.monotonic()

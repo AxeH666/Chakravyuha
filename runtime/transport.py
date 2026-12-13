@@ -5,6 +5,7 @@ import re
 import socket
 import socketserver
 import ssl
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -226,7 +227,7 @@ class TLSServer(ThreadingHTTPServer):
         with self.deadline_lock: self.deadlines[connection].rearm(30)
 
     def handle_error(self, *_):
-        print('{"event":"transport_handler_failed","state":"unknown"}', flush=True)
+        print('{"event":"transport_handler_failed","state":"unknown"}', file=sys.stderr, flush=True)
 
 
 class UnixTLSServer(TLSServer):
