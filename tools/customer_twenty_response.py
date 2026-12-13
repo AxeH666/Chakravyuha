@@ -15,7 +15,7 @@ from chakravyuh.router import RouterFailure
 from tools import customer_twenty_enrollment as enrollment
 
 
-ACTIVATION_DOMAIN = b'CHAKRAVYUH-TWENTY-SITE-ACTIVATION-v1\0'
+ACTIVATION_DOMAIN = response.SITE_ACTIVATION_DOMAIN
 
 
 def key_pin(key):
@@ -62,7 +62,7 @@ class SiteCredentialBroker(response.CredentialBroker):
 
 
 def open_site_broker(path, *, installation, selection_path, activation_path, activation_sha256,
-                     origin, active_grant, keys, key, transport, deadline_clock, now_ns=time.time_ns):
+                     origin, active_grant, keys, key, transport, deadline_clock, now_ns=time.time_ns, journal_root=None):
     """Check site authority whenever the broker reads its live grant."""
     def authorized_grant():
         try:
@@ -71,7 +71,7 @@ def open_site_broker(path, *, installation, selection_path, activation_path, act
                 raise BrokerDenied('site activation differs from the selected digest')
             owner_signed = authentic(activation, keys['owner'], domain=ACTIVATION_DOMAIN)
             selection = read_envelope(selection_path)
-            current, native_pin = enrollment.current_site(**installation, owner=keys['owner'])
+            current, native_pin = enrollment.current_site(**installation, owner=keys['owner'], for_response=True)
             grant = active_grant()
             if owner_signed != activation_value(selection, current, native_pin, grant, origin, keys):
                 raise BrokerDenied('site activation does not authorize this workspace grant')
@@ -84,5 +84,5 @@ def open_site_broker(path, *, installation, selection_path, activation_path, act
     return SiteCredentialBroker(
         path, registry_path=installation['registry_path'], active_grant=authorized_grant,
         keys=keys, key=key, transport=transport,
-        deadline_clock=deadline_clock, activation_sha256=activation_sha256, now_ns=now_ns,
+        deadline_clock=deadline_clock, activation_sha256=activation_sha256, now_ns=now_ns, journal_root=journal_root,
     )

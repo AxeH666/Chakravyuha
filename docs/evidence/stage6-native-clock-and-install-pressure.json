@@ -1,0 +1,124 @@
+{
+  "status": "PASS_SCOPED_FAULT_CHECKS",
+  "source": {
+    "commit": "37154fd1288b18f791edb721f4c6e5f736da41bc",
+    "tree": "f2a578129d343c2fb5973f93a2834a879434125e"
+  },
+  "native_attempt": "e3db2075352e40fe9e2883dd79d07db4",
+  "release_sha256": "06929f79928cff2ee715f9f68bd059e4ab0dd407a98ad7d9628af31a0e4429ff",
+  "site_sha256": "23872aead430285afa7eeeabf972d76249fe1fd230d571dd8fb37dd0811869b1",
+  "clock_fault": {
+    "binding_before_restoration": "28e465b5824534ed454ddca24203667118794fd3ffba7e9cbd8b1bd13999f313",
+    "broker_claims": 0,
+    "broker_epoch_changed": true,
+    "dispatched": false,
+    "installed_release_sha256": "06929f79928cff2ee715f9f68bd059e4ab0dd407a98ad7d9628af31a0e4429ff",
+    "native_writer_claims": 0,
+    "old_request_after_restore": "stale",
+    "ordinary_reads_after": [
+      200,
+      200
+    ],
+    "ordinary_reads_before": [
+      200,
+      200
+    ],
+    "ordinary_reads_during": [
+      200,
+      200
+    ],
+    "request": "549e10d58c79efdc06b5717cf7159d09bc02d47d20441aac67725c3afdee31c8",
+    "status": "SAFE_REFUSAL_OBSERVED",
+    "ticket_files": 0,
+    "wall_offset_after_restore_ns": -4724379,
+    "wall_offset_step_ns": -2008278899,
+    "writer_epoch_changed": true,
+    "unexpired_approval_verified": true,
+    "unexpired_grant_verified": true,
+    "approval_remaining_when_stale_ms": 46096.000284,
+    "signed_ordinary_reads": 6,
+    "broker_history": [
+      "requested",
+      "awaiting_approval",
+      "approved",
+      "stale"
+    ],
+    "full_qualification_status": "FAIL"
+  },
+  "disk_pressure": [
+    {
+      "available_bytes": 7303168,
+      "install_prefix_absent": true,
+      "observed_enospc_errors": 20,
+      "owned_staging_removed": true,
+      "phase": "offline install and readback",
+      "preflight": "BLOCKED",
+      "profile": "low",
+      "release_sha256": "06929f79928cff2ee715f9f68bd059e4ab0dd407a98ad7d9628af31a0e4429ff",
+      "site_sha256": "23872aead430285afa7eeeabf972d76249fe1fd230d571dd8fb37dd0811869b1",
+      "source": {
+        "commit": "37154fd1288b18f791edb721f4c6e5f736da41bc",
+        "tree": "f2a578129d343c2fb5973f93a2834a879434125e"
+      },
+      "success_receipt_absent": true
+    },
+    {
+      "activation": "WITHHELD",
+      "available_bytes": 88076288,
+      "installed_offline": true,
+      "owned_install_removed": true,
+      "preflight": "READY_FOR_OFFLINE_INSTALL",
+      "profile": "healthy",
+      "release_sha256": "06929f79928cff2ee715f9f68bd059e4ab0dd407a98ad7d9628af31a0e4429ff",
+      "site_sha256": "23872aead430285afa7eeeabf972d76249fe1fd230d571dd8fb37dd0811869b1",
+      "source": {
+        "commit": "37154fd1288b18f791edb721f4c6e5f736da41bc",
+        "tree": "f2a578129d343c2fb5973f93a2834a879434125e"
+      },
+      "verified_signed_receipt": true
+    }
+  ],
+  "hashes": {
+    "native-export.tar": "496bd7a1c8dbab097417e3f1e543c9dcc98ad75798275c0730ac24f51ce2163e",
+    "broker.sqlite": "c7b7bcde7903548cbe8348efd2d2d00e4b4dbd8b1344d91d9d857bbb835a9dc8",
+    "credential.sqlite": "3a56c86bf9bb440f7111aef37c9ccf9e8b345290ea5887ca3ce081622535a72c",
+    "clock-fault.json": "3602ef48a3a7f0cbb78f2348344e7ff5b05fb8cb6a50051ce1de78c6d71a7caf",
+    "attempt.json": "0841697697f47b16b13f23c7910dd2fbe0edb723ce724c1ae6ddcd6a10de25de"
+  },
+  "disk_log_sha256": "cebf5799343a03df300872ac8148dc503aa8668351350348f3e8babb2d7ae168",
+  "date": "2026-12-10",
+  "qualification": "BOUNDED_LOCAL_STAGE_6_2",
+  "guest": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-147-generic",
+    "docker": "29.9.3",
+    "compose": "5.7.0",
+    "dedicated_docker_daemon": true,
+    "public_traffic": false
+  },
+  "clock_scope": "A deliberate backward wall-clock step in the approved resettable guest while both installed broker and writer processes remained running. The diagnostic halted before any intended mutation.",
+  "clock_comparison": "Offset of CLOCK_REALTIME relative to CLOCK_BOOTTIME. Set and restore took place only inside the guest.",
+  "clock_limit": "Clock and challenge observations and the six exact HTTP 200 response assertions came from the run coordinator. The signed ingress journal verifies both target and sibling allowed decisions, and the signed broker journal verifies the refusal before dispatch.",
+  "disk_scope": "Offline installation on two independently created loop-backed ext4 scratch volumes in the same guest. The healthy control reused the exact signed release and site archive and qualified cached dependencies.",
+  "setup_stop": "The first disk harness stopped at a preflight assertion before checking ENOSPC. Its shell did not resolve pinned uv, and the actual preflight phase was not retained. The successful repeat explicitly selected the guest's existing pinned uv and fresh scratch files.",
+  "independent_review": {
+    "verdict": "PASS_SCOPED_FAULT_CHECKS",
+    "scope": "Exact source and signed package pair, unexpired approval and grant, signed broker and ingress chains, zero claim rows, the real ext4 ENOSPC and healthy install outputs, and guest cleanup.",
+    "scope_limit": "Clock offset, challenge changes and placement of the exact HTTP reads in the three phases were recorded by the guest harness."
+  },
+  "closure": {
+    "remaining_containers": 0,
+    "remaining_volumes": 0,
+    "networks": "Docker defaults",
+    "scratch_filesystems_unmounted": true,
+    "guest_powered_off": true,
+    "qcow2_check_errors": 0
+  },
+  "remaining": [
+    "No native response after clock restoration or activation handoff was claimed.",
+    "Running-service disk exhaustion, hardware failover and the externally administered recovery cohort were not exercised.",
+    "The full Stage 6.2 outage catalogue and customer operating exit remain incomplete."
+  ],
+  "retained_private_directory": "stage6-broker-clock-fault-6md1AtWq",
+  "proof_script_sha256": "c8ea24f11d24e99f7ed61ae6bb044e2e7db215e8cf8a881a4f18d1ff5a000dce"
+}

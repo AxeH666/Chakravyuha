@@ -38,6 +38,29 @@ python3 /trusted/install-chakravyuh.py install --package /trusted/chakra-console
   --cache-dir "$QUALIFIED_UV_CACHE" --prefix "$SITE_PREFIX"
 ```
 
+To check a proposed installation, substitute `preflight` for `install` with
+the same trusted inputs, cache and intended prefix. For a paired site, include
+its archive and independently selected digest. The bootstrap makes a private
+temporary directory on the destination filesystem, rehearses the offline
+installation, runs the console and administration modules through the installed
+interpreter, verifies the signed launchers and installed bytes and removes the rehearsal on normal completion. An interruption
+can leave a private `.chakra-preflight-*` directory for inspection.
+
+A result of `READY_FOR_OFFLINE_INSTALL` identifies the source, release digest,
+optional site digest, tooling version and available bytes measured before the
+rehearsal. A refusal exits with status 1 and identifies the phase to inspect.
+The intended prefix must still be free at installation. Docker access, broker
+authority, network reachability, independent custody and native protection
+require their own checks on the selected deployment.
+
+On the isolated Ubuntu guest, an offline rehearsal with 7,303,168 bytes
+free stopped during installation and readback. The actual install returned
+ENOSPC while copying dependencies and cleaned its incomplete prefix. A
+fresh volume with 88,076,288 bytes free installed and verified the same
+signed pair and kept activation withheld. Use the preflight on the intended
+destination filesystem to check the selected package and its dependencies.
+[Storage fault evidence](evidence/stage6-native-clock-and-install-pressure.json).
+
 Use a new prefix under an existing directory you own. An existing prefix is
 refused. A failed dependency install removes the new prefix and produces no
 success receipt. After success, check `install-receipt.json` against the
@@ -49,7 +72,7 @@ Use the trusted bootstrap's `verify-installed` command with the same archive,
 public key, expected source and prefix to recheck the receipt, signed payload
 bytes and private file modes. This reads the installed files without executing
 their code. Runtime dependencies and current service health have separate
-checks. [Twenty observation setup](customer-site-package.md#select-an-existing-twenty-registration-for-observation)
+checks. To install and verify the site as well, supply its independently selected digest. [Standalone site installation](customer-site-package.md#install-the-signed-site-on-a-new-host) · [Twenty observation setup](customer-site-package.md#select-an-existing-twenty-registration-for-observation)
 
 Follow the [customer investigation guide](operator-api.md#customer-software-and-agent-investigation)
 to prepare the owner's signed catalogue, archives and scoped accounts in
@@ -60,6 +83,14 @@ listens only on loopback. Stop with SIGTERM or Ctrl-C. Remove or archive site
 state through the customer's retention procedure before retiring the local
 prefix. No automatic destructive removal or runtime updates are provided by
 this rehearsal.
+
+Current signed console packages also carry the local ChakraView assets. Add
+`--browser` to the console's ordinary startup arguments, open the printed
+loopback HTTPS origin and use the account's scoped bearer. Use the PKI selected
+for that site. This presentation shows only the enrolled signed reports and
+their historical observations. Mutating actions remain governed by the existing
+API and the installed historical account catalogue grants viewer access. The
+operator can serve the same API without the browser flag.
 
 The install receipt covers this development profile on the executing host.
 Cold standard-Linux preparation, installer recovery and upgrade sequences,
@@ -120,10 +151,10 @@ before accepting the cutover.
 With a console release that supports `--check-inputs`, first run the candidate
 launcher with the intended startup arguments and that flag. The check validates
 the selected site and signed catalogue, archive bindings, audit key role, and
-the copied TLS certificate and key. It returns the selected site and catalogue
+the match between the copied TLS certificate and key. It returns the selected site and catalogue
 digests without starting the service or opening the operator database. Run the
-same check against the currently selected catalogue before reopening a
-compatible predecessor. Qualify SQLite compatibility and live HTTPS readback
+same check against the currently selected catalogue when the predecessor
+supports the flag. Qualify SQLite compatibility and live HTTPS readback
 separately before accepting either change.
 
 If the candidate refuses to start, keep its failed diagnostics and reopen the
@@ -166,3 +197,120 @@ The host acquired seven locked Python packages from an empty cache and fetched t
 As a non-root guest user, the signed console installer refused an empty dependency cache and an altered archive without leaving either prefix. With the verified acquired cache, the fresh prefix installed in 1.31 seconds and both launchers could load. The install receipt was retained and the listener inventories matched after retirement. In the separate source checkout, the existing guarded Twenty launcher performed one fixture-approved response and verified its archive in 214.141 seconds, including cleanup. The selected credential received 3/3 HTTP 403 responses with zero protected bytes. The sibling credential passed 3/3 reads and two business workflows completed. An offline verifier accepted the signed archive and refused altered trial bytes and a substituted workspace. There were zero provider calls.
 
 The timings cover discrete acquisition, transfer, import, signed install and launcher phases. VM and engine provisioning, acquisition of the two qualified helper images, customer setup effort and time to first customer inventory remain unmeasured here. The guest returned to its entry snapshot after the rehearsal was retained. Stage 6.1 still requires a signed installed candidate that binds the customer-selected site and trust pins to an observe-only enrollment, explicit separately authorized activation, native effect readback and retirement. Independent customer operation and the cold repeat retain their approved criteria. [Redacted rehearsal evidence](evidence/stage6-cold-public-inputs.json)
+
+## Verify a retired Twenty installation's response receipt
+
+### Assemble a verification snapshot
+
+An operator can assemble a verification snapshot for the signed response offline with the signed bootstrap's
+`pack-twenty-receipt`. Use the verification arguments below with this command
+and replace `--snapshot-sha256` with `--trust-sha256`. Supply the SHA-256 of
+the independently retained `owner-trust.json` containing the seven role public
+keys, broker checkpoint digest and ingress tail. Retain that trust input through
+the evidence custodian's authenticated handoff.
+
+In the private evidence directory, stage the original console and site packages,
+installation receipt, selection, activation and approval. Also stage the
+registered signed envelope as `registration.json`, the measured origin as
+`origin.json`, and the `value` from the successful broker export as
+`broker-export.json`. Supply the independently signed readback and continuity
+records as `proof.json` and `business.json`, and the observed ingress entries and
+tail as `ingress.json`. The command verifies their complete response chain before
+creating `verification-snapshot.json`. It refuses an existing destination.
+Keep the evidence directory at its selected path while publishing. If the
+directory moved and the command refused after writing, a complete snapshot
+may be in its original directory. Inspect and replay it there using the
+trusted original inputs before recording its digest.
+Record the returned snapshot SHA-256 through the trusted handoff for later
+verification. The reader uses the same historical verification rules when the
+registry and workloads have been retired.
+
+### Replay a selected snapshot
+
+Use a trusted bootstrap and signed verifier package that provide `verify-twenty-receipt`. The original install prefix and registry are unnecessary. Place the original console and site archives (`console.zip`, `site.zip`), installation receipt (`install-receipt.json`), and the four records (`verification-snapshot.json`, `selection.json`, `activation.json`, `approval.json`) in a private directory. Keep the independently retained snapshot digest, original release public key, source revision and expected site, system and workspace identifiers with the operator's trusted records. A digest obtained only from the directory being checked cannot establish which case the operator selected.
+
+```sh
+python3.12 -IB "$trusted_bootstrap" verify-twenty-receipt \
+  --package "$verifier_zip" --trusted-key "$verifier_key" --expected-source "$verifier_commit" \
+  --cache-dir "$verified_uv_cache" --evidence "$private_evidence_dir" \
+  --evidence-key "$original_release_key" --evidence-source "$original_commit" \
+  --snapshot-sha256 "$expected_snapshot_digest" --site "$site_id" \
+  --system "$system_id" --workspace "$workspace_id"
+```
+
+A successful replay identifies one historical request and reports its signed target, sibling and business observations. Current protection remains unknown. The verifier checks the signed original release and site, the owner-selected registration and activation, the separate approval, and the signed broker and native observations. It reads archived paths as identifiers. No Docker daemon, active site, provider connection or private signing key is required.
+
+To verify the owner’s signed retirement of that response registration, retain the
+owner-signed `receipt` envelope returned by `twenty-registration retire` as
+`successor-retirement.json` and record that file's SHA-256 in the trusted
+handoff. Add `--retirement-sha256 "$expected_retirement_digest"` with a signed
+verifier that supports this option. The verifier checks the selected file,
+owner signature, response registration and exact signed selection. A missing
+or different receipt fails verification. The result verifies the owner’s historical attestation of zero active registry
+claims for that revision. Current protection still reads `UNKNOWN`.
+
+## Run the installed Twenty approval broker
+
+The `twenty-broker` command operates one signed Twenty installation and one site activation over local standard input. The invoking service account must have access to the current registry, the signed selection, its private inputs and a writable journal under the verified prefix’s `.local/twenty-broker`. Place the broker on the customer network where its approved TLS peer is named `writer` on port 8443. The command uses mutual TLS 1.3 and has no inbound listener.
+
+The private inputs directory holds the broker's Ed25519 `broker.key`, public `owner.pub`, `operator.pub`, `receipt.pub`, `verifier.pub` and `witness.pub`, and its TLS files `ca.crt`, `client.crt` and `client.key`. Provision these from customer-controlled trust material. Keep the owner, approver, witness, receipt and verifier signing keys in their respective roles. Supply evidence and signed handoffs by atomic replacement at their declared filenames.
+
+```sh
+python3.12 -IB "$trusted_bootstrap" twenty-broker \
+  --package "$release_zip" --trusted-key "$release_key" --expected-source "$source_commit" \
+  --cache-dir "$verified_cache" --prefix "$prefix" --site-package "$site_zip" \
+  --registry "$registry" --system "$system_id" --selection "$selection" --inputs "$broker_inputs"
+```
+
+Send one JSON command per line and read its reply before the next command. Keep the process open from challenge through dispatch. EOF closes the broker.
+
+| Operation | Handoff and result |
+| --- | --- |
+| `{"operation":"epoch"}` | Returns the broker and authenticated writer challenges for a fresh owner grant. A restarted broker requires a new grant for a new dispatch. |
+| `open` with `activation_sha256` | Verifies the reviewed digest against the owner-signed `activation.json`, `grant.json`, `origin.json`, installed release, selected registration and verifier. Reuse the original private journal for this activation. |
+| `{"operation":"propose"}` | Reads signed `event.json` and `preflight.json`. Pass the returned intent to the separate approver for exact-request review. |
+| `approve` with `request_id` | Reads the separate approver’s signed `approval.json` and records its decision. |
+| `execute` with `request_id` | Invokes the finite credential broker, which rechecks live authority and any existing claim before dispatching to the registered writer. |
+| `status` with `request_id` | Returns the durable request state. |
+| `native-receipt` with `request_id` | Reads the writer’s signed receipt against the retained ticket, so the separate verifier can perform its own readback. |
+| `export` with `request_id` | Returns the verified historical request, signed ticket, native receipt, journal and signed checkpoint while the writer is available. Keep these privately with the independently signed business, ingress and readback records. |
+| `reconcile` with `request_id` | Reads the signed independent `proof.json` and asks the writer for the durable receipt. An uncertain delivery requires read-only reconciliation. |
+
+Retain the journal with its activation. Preserve stopped state, native writer claims and externally held pins through recovery. Customer enrollment, preparation of the role-specific grant and provision of independent evidence remain part of the site handoff.
+
+## Signed package lifecycle repeat on Ubuntu
+
+On 12 December 2026, a non-root user in the isolated Ubuntu guest installed
+two separately signed console/site pairs for the same fixture site and same
+trust-role fingerprints. The cold install took 1.962 seconds and the staged
+successor install took 1.940 seconds with the existing verified offline cache.
+Each pair passed distinct preflight and installed-byte verification. Supplying
+the predecessor site archive with the successor console was refused without
+creating a prefix. Both launchers ran their startup help; the predecessor
+verified again before the rollback check. Both synthetic prefixes were
+archived and their two install receipts were retained.
+
+The measured time covers the installer process with dependencies already
+staged. This rehearsal exercised package placement, verification, rollback
+readback and retirement with activation withheld. The earlier staged HTTPS
+and installed native-response rehearsals cover their separate recorded
+profiles. Customer-controlled activation, stateful authority-changing handoff,
+independent custody and assisted-versus-unassisted operator timing remain open.
+[Native lifecycle evidence](evidence/stage6-native-offline-package-lifecycle-20261212.json)
+
+### Stage the report reader before enabling typed admission records
+
+An offline check used the same signed collector inputs at the predecessor
+`f70e633` and successor `50dfa4b`. Both readers verified the legacy
+snapshot. The successor also verified the same chain with a typed admission
+record appended. The predecessor refused to project the enriched chain.
+The signed chain and its checkpoint verified in both revisions.
+
+Stage the successor reader and verify retained legacy reports before the
+producer can emit typed records. After the first enriched record, plan for
+the compatible reader to stay available across a producer rollback. Preserve
+the original chain and checkpoint in either direction. A rollback plan that
+also switches the reader to the predecessor needs a separate operating
+decision and compatibility check. The test used offline signed records.
+The live mixed-version cutover and same-site activation transfer remain open.
+[Signed-input compatibility result](evidence/stage6-operator-reader-compatibility-20261212.json)

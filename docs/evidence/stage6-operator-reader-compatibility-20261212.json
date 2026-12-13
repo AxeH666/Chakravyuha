@@ -1,0 +1,35 @@
+{
+  "recorded_date": "2026-12-12",
+  "scope": "offline signed collector and operator report compatibility check",
+  "predecessor": {
+    "cases": {
+      "legacy_only": {
+        "projection": "VERIFIED",
+        "signed_collector_records": 1
+      },
+      "legacy_plus_typed": {
+        "projection": "REFUSED",
+        "signed_collector_records": 2
+      }
+    },
+    "input_sha256": "a897ce03167200da884eb1ab00fcfd32f068461ad13638aebc3729e221cdcf56",
+    "source": "f70e63359fa3bb45d506fc7703d6d6554a56a33f"
+  },
+  "candidate": {
+    "cases": {
+      "legacy_only": {
+        "projection": "VERIFIED",
+        "signed_collector_records": 1
+      },
+      "legacy_plus_typed": {
+        "projection": "VERIFIED",
+        "signed_collector_records": 2
+      }
+    },
+    "input_sha256": "a897ce03167200da884eb1ab00fcfd32f068461ad13638aebc3729e221cdcf56",
+    "source": "50dfa4bca3a5f8d2de077623c73a994f960cea42"
+  },
+  "live_mixed_version_cutover": "NOT TESTED",
+  "customer_activation": "WITHHELD",
+  "product_acceptance": "INCOMPLETE"
+}

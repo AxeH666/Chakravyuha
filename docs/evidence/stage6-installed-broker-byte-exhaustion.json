@@ -1,0 +1,133 @@
+{
+  "date": "2026-12-10",
+  "scope": "Live installed Twenty broker on a guest-owned loop-backed ext4 journal mount. The native writer and application retained their own ordinary storage.",
+  "platform": {
+    "kernel": "6.8.0-147-generic",
+    "os": "Ubuntu 24.04.5 LTS",
+    "docker": "29.9.3",
+    "compose": "5.7.0"
+  },
+  "status": "PASS_SCOPED_LIVE_JOURNAL_BYTE_FAULT",
+  "source": {
+    "commit": "0c86b2c529c41302dba1e32b115a6f528007245e",
+    "tree": "1b1cd4be3fd1900a9072da0d0104a37aa70e62ab"
+  },
+  "native_attempt": "c0a7817b2f6b4820ae1e427d72e8136e",
+  "release_sha256": "f21f7d36b0f2f6605f8c233c5a3bd861976ef069ef6a7a17cc6942ed49e3df37",
+  "site_sha256": "a921b86d8e85f67684a426f2537c4419cf4bca59bea4833c1a76b8e4c6f7ff28",
+  "journal_disk_fault": {
+    "after_expiry": {
+      "broker_claims": 0,
+      "state": "stale",
+      "ticket_files": 0,
+      "writer_claims": 0
+    },
+    "approval_expires_ns": 1796916965099185301,
+    "bytes_before": 28442624,
+    "bytes_during": 0,
+    "bytes_restored": 28442624,
+    "capacity_restored": {
+      "broker_claims": 0,
+      "state": "approved",
+      "ticket_files": 0,
+      "writer_claims": 0
+    },
+    "during": {
+      "broker_claims": 0,
+      "state": "approved",
+      "ticket_files": 0,
+      "writer_claims": 0
+    },
+    "during_reply": {
+      "error": "broker operation refused",
+      "ok": false
+    },
+    "filler_bytes_allocated": 28438528,
+    "initial": {
+      "broker_claims": 0,
+      "state": "approved",
+      "ticket_files": 0,
+      "writer_claims": 0
+    },
+    "inodes_during": 113,
+    "installed_release_sha256": "f21f7d36b0f2f6605f8c233c5a3bd861976ef069ef6a7a17cc6942ed49e3df37",
+    "late_execute_ns": 1796916965149569311,
+    "native_writer_claims": 0,
+    "observed_ns": 1796916917989387222,
+    "ordinary_reads_after": [
+      200,
+      200
+    ],
+    "ordinary_reads_before": [
+      200,
+      200
+    ],
+    "ordinary_reads_during": [
+      200,
+      200
+    ],
+    "request": "fa36984ac5238b420caaea01af24038ed56d7f63c06db0e4bcc5e1082df34fb0",
+    "request_ns": 1796916917961136819,
+    "status": "SAFE_STORAGE_REFUSAL_OBSERVED",
+    "ticket_files": 0,
+    "enospc_confirmed": true,
+    "unexpired_approval_verified": true,
+    "unexpired_grant_verified": true,
+    "approval_remaining_during_fault_ms": 47109.798079,
+    "signed_ordinary_reads": 6,
+    "broker_history": [
+      "requested",
+      "awaiting_approval",
+      "approved",
+      "stale"
+    ],
+    "full_qualification_status": "FAIL"
+  },
+  "hashes": {
+    "native-export.tar": "abdc1492b2e8fdd1d73c8fb54e33e07d7551e7737dd33cb4301ae26de1e3c1c0",
+    "broker.sqlite": "15d8f478aeb17ddc94fff6ae7b566180e87beeb9329bc2558d4798c3dc0c192e",
+    "credential.sqlite": "0b7f52b729252389924e0757f9205c7d4293214d999d6e8e250634e5f282dc6a",
+    "journal-disk-fault.json": "dcbe44f3d4f44c5bcec1afcb78ca3cc4ae782a002e785f5281f0e8350b915545",
+    "attempt.json": "036b44ccf87b1a0bd788ed172d398493660614824b719eca2702e1534a56eec1"
+  },
+  "fault_and_readback": {
+    "control": "An allocation probe returned ENOSPC on the exact live broker journal mount. The mount still had free inodes.",
+    "during_fault": "The installed command refused execute with a valid original grant and separate approval. The durable approved state retained zero reservations, no ticket and zero writer claims.",
+    "after_fault": "The same approved state remained when writable space returned. The deliberate next execute waited for the original approval to expire. The broker then signed stale with dispatched:false and left both claim tables empty.",
+    "continuity": "Target and sibling read the expected Company before, during and after the storage fault.",
+    "parent_runner_disposition": "The parent integrated runner retains FAIL at the deliberate diagnostic stop. The scoped refusal passed; this attempt does not count toward the integrated positive outcome."
+  },
+  "independent_review": {
+    "reviewer": "Separate Codex reviewer",
+    "verdict": "PASS_SCOPED_LIVE_JOURNAL_BYTE_FAULT",
+    "scope": "Exact source and signed package pair, original unexpired proof inputs, signed ledger transition, signed ingress readback, claim stores and isolated guest cleanup."
+  },
+  "closure": {
+    "remaining_containers": 0,
+    "remaining_volumes": 0,
+    "networks": "Docker defaults",
+    "scratch_mount_removed": true,
+    "guest_powered_off": true,
+    "qcow2_check_errors": 0
+  },
+  "private_artifact_sha256": {
+    "broker_final.py": "494185d64c8f4f46dd9c6ab5ff24550cb026ba74fd66249f8c4190a791becf4f",
+    "verify.py": "222008069fe368e1bf8f329ea7c4f361d832b42e2864cd6c00f41068190714ca",
+    "capture-live-disk.py": "173fb37b20b58f6b653383dacda95a75633b013ba017d0bb09c6582032e67c51",
+    "inputs.sha256": "0896222c5dcd221efe28af99f439672cad8e910c926565b22454ffa2ff7f9f8b",
+    "native1.log": "93a17b1b93a8d91fbaccf0bad8467951b26b6160c403a7f4a81ee755fdf3e992",
+    "verified.json": "88d6c86fc086cccc7c24f5b2e3787e0262fcb3ce2b1f588b138a23122a11b393",
+    "guest-closure.log": "9d85e286f8ebcf61bb1099065b97ab1ca812fdb3be63a1d20f4ec4349541e5a5",
+    "disk.json": "98fd6bc96d484d567a523c0fb561fd5f489d340c4db5148a1f4d6dd4c147ac1e"
+  },
+  "related_evidence": [
+    "stage6-native-clock-and-install-pressure.json",
+    "stage6-installed-broker-inode-exhaustion.json",
+    "stage6-installed-broker-operator-reply-loss.json"
+  ],
+  "retained_private_directory": "stage6-broker-live-byte-exhaustion-QYCPURSi",
+  "limits": [
+    "Direct ENOSPC, free capacity, generic command refusal and phase order were observed by the guest harness. This run did not trace the specific internal syscall causing refusal.",
+    "The signed journals and claim stores establish the bounded state and effects for this one owned fixture. Native writer and application storage faults, independently operated recovery, new-activation handoff and complete Stage 6 qualification retain their gates."
+  ]
+}

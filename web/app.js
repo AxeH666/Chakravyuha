@@ -10,6 +10,16 @@ const screens = {
   vault: ['Vault & Security','Cryptographic authority stays outside DRONA and the dashboard.'],
   'incident-reports': ['Incident Reports','Inspect and export signed historical observations. Missing evidence remains UNKNOWN.']
 };
+if(document.body.dataset.consoleProfile==='historical'){
+  const reportsOnly=new Set(['overview','investigation','seven-layer','drona','incident-reports']);
+  for(const name of Object.keys(screens)){
+    if(!reportsOnly.has(name)){
+      delete screens[name];
+      $(`nav a[data-screen="${name}"]`).remove();
+    }
+  }
+  $('.lab-label').textContent='SIGNED HISTORICAL EVIDENCE';
+}
 const layerNames = ['Poisoned Treasury','Escape Barrier','Pressure Shield','Trap Chamber','Hall of Mirrors','Rotating Gates','Silent Watchman'];
 const layerDetailFields = {
   1: [['Session alias','session_alias'],['Data class','data_class'],['Allowed result','evidence.real_status'],['Denied result','evidence.decoy_status'],['Event ID','event_id'],['Producer','producer'],['Packaging status','package_status']],

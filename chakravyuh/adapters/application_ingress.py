@@ -39,6 +39,13 @@ def expiry_ns(value):
 
 
 def read_binding(envelope, owner, pepper):
+    if len(pepper) != 32:
+        raise BindingDenied('owner binding scope')
+    return verified_binding(envelope, owner)
+
+
+def verified_binding(envelope, owner):
+    """Verify the signed enrollment without receiving the ingress bearer-fingerprint key."""
     if set(envelope) != {'value', 'signature'} or len(canonical(envelope)) > 8192:
         raise BindingDenied('owner binding envelope')
     binding = envelope['value']
@@ -48,7 +55,7 @@ def read_binding(envelope, owner, pepper):
     if (fields != {'schema', 'deployment', 'workspace', 'company', 'incident',
                           'enabled', 'peer_certificates', 'credentials'}
             or binding['schema'] not in {'application-ingress-binding-v1', 'twenty-task-binding-v1'}
-            or type(binding['enabled']) is not bool or len(pepper) != 32
+            or type(binding['enabled']) is not bool
             or not REF.fullmatch(binding['deployment']) or not REF.fullmatch(binding['incident'])
             or not UUID.fullmatch(binding['workspace']) or not UUID.fullmatch(binding['company'])):
         raise BindingDenied('owner binding scope')

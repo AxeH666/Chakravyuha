@@ -1,0 +1,76 @@
+{
+  "source": {
+    "commit": "a0284126413f84380c47b243f8175966e717d79f",
+    "tree": "7562c840ae9bde826af59977d5a1d383df4f8436"
+  },
+  "attempt": "466f3e7deebd45528fde4113df76a303",
+  "release_sha256": "29a695e888ea6a08e13c855a5abe7eec9c54fc3cd4e88b3fa2f7ec3d84e8bf59",
+  "site_sha256": "62fe162d37da79c12a05f4eb4857fc3bde44c875fa3b447353d2474d9775d18d",
+  "interrupted_history": [
+    "requested",
+    "awaiting_approval",
+    "approved",
+    "stale"
+  ],
+  "last_signed_result": {
+    "dispatched": false
+  },
+  "unexpired_operator_approval_verified": true,
+  "unexpired_owner_grant_verified": true,
+  "broker_claims": 0,
+  "writer_claims": 0,
+  "ticket_files": 0,
+  "allowed_reads_between_approval_and_stale": 2,
+  "allowed_reads_between_stale_and_reissue": 2,
+  "signed_broker_rows": 4,
+  "signed_ingress_rows": 6,
+  "stored_authority_matches_prior_activation": true,
+  "stored_authority_matches_reissued_activation": false,
+  "reissued_activation_bound_to_same_selected_registration": true,
+  "reissued_activation_opened": false,
+  "isolated_constructor_reproduced_exact_pin_refusal": true,
+  "independent_review": {
+    "verdict": "RESTART_SAFE_REFUSAL_VERIFIED_AND_RENEWAL_FAILED",
+    "operator_approval_remaining_at_signed_stale_seconds": 46.635,
+    "scope": "Verified exact Git and signed package/site, signed broker and ingress journals, both activation envelopes and stored authority binding.",
+    "provenance_limit": "The graceful process stop, exact matching HTTP 200 checks and transient broker/writer challenge observations were recorded by the run coordinator. Original signed ingress supports four allowed reads. The CLI returned a generic refusal on new activation."
+  },
+  "current_protection": "UNKNOWN",
+  "customer_recovery": "INCOMPLETE",
+  "evidence_sha256": {
+    "broker.sqlite": "4e7ecc8f0bfc16f271920f31354299f2c189d8bcd22934c15265d9b34ba2fde0",
+    "credential.sqlite": "8010706c9a998dd32472648a636d702e694a6fa5cf0f45dd3ff8b4671b775d19",
+    "native-export.tar": "c1da2a8a23dbcc615994b4fa5b30fa3a2a4ee34315c6847bde3cffc3cab02143",
+    "interrupted-grant.json": "2442857f9943855b275e8b0723ff172f9d91e8c0fa6df8f318a1cbc58d96fe05",
+    "new-grant.json": "f07ff34be9d6e274702f4dce4ce8350c074904dfd98cee32f102fef5635cd808",
+    "interrupted-approval.json": "0dec67c95db050b51eea192c30ad980e5a559714de82a83c92d45308a88177a8",
+    "interrupted-activation.json": "5f5d1766f2bb6f48d5e0780700e8f7bd85bd92d121dc4c1f503fad6eaf04b07e",
+    "new-activation.json": "f2e5a3a1438d88b26b5ba901c4b063512b7151aa09f5e45b942ef6d1c8d2cb6f",
+    "attempt.json": "f99dc7d4fb07153d73c194c3275b954abebae6eecea1fab6c7b99b0d7f66b0c0"
+  },
+  "date": "2026-12-10",
+  "status": "SAFE_REFUSAL_OBSERVED_RESTART_RECOVERY_INCOMPLETE",
+  "scope": "A separately approved synthetic Twenty action, followed by an installed broker stop and restart before dispatch on the dedicated Ubuntu guest",
+  "platform": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-147-generic",
+    "docker": "29.9.3",
+    "compose": "5.7.0"
+  },
+  "recovery_refusal": "The native CLI returned its generic refusal. The retained credential-authority row commits to the previous activation, and the authentic new activation has a different digest. A separate exact-source constructor replay reproduced the activation-pin mismatch.",
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_volumes": 0,
+    "networks": "Docker defaults",
+    "guest_powered_off": true,
+    "qcow2_check_errors": 0
+  },
+  "limits": [
+    "The first restarted broker recovered read access to the approved request, then recorded a failure before dispatch.",
+    "The new activation was refused before a fresh approval or second native action.",
+    "Run-coordinator assertions cover successful ordinary reads with the broker stopped. Signed ingress rows independently show two allowed reads between approval and stale disposition and two between stale disposition and reissue.",
+    "Grace/exit policy, independently governed recovery and approved activation handoff remain open. No whole Stage 6.2 outage-catalogue claim."
+  ],
+  "native_log_sha256": "06dec9fd29e9445c3ea9e04259195a6ad8ced505f1a6c1b7251edda7e15be19d",
+  "retained_private_directory": "stage6-broker-restart-3CteLMiz"
+}

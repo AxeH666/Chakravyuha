@@ -110,7 +110,7 @@ def load_console(directory, site, owner, catalogue_pin):
     return resolve_catalogue(directory, site, owner, config)
 
 
-def serve(directory, site, owner, release, catalogue_pin, *, check_inputs=False):
+def serve(directory, site, owner, release, catalogue_pin, *, check_inputs=False, browser=False):
     directory = files.private(Path(directory).absolute(), directory=True)
     config, inventory, incidents, accounts, trust_pins = load_console(directory, site, owner, catalogue_pin)
     trust_pins.add(sha256(release.public_bytes_raw()).hexdigest())
@@ -135,7 +135,8 @@ def serve(directory, site, owner, release, catalogue_pin, *, check_inputs=False)
                     'current_protection': 'unknown'}
         api = OperatorAPI(directory, accounts=accounts, incidents=incidents, inventory=inventory,
                           audit_key=audit_key, certificate=tls / 'server.crt',
-                          private_key=tls / 'server.key', port=site['manifest']['site']['operator_port'])
+                          private_key=tls / 'server.key', port=site['manifest']['site']['operator_port'],
+                          dashboard='historical' if browser else False)
     api.start()
     return api
 
@@ -148,14 +149,17 @@ def main():
     parser.add_argument('--site-source', required=True)
     parser.add_argument('--owner-key', type=Path, required=True)
     parser.add_argument('--catalogue-sha256', required=True)
-    parser.add_argument('--check-inputs', action='store_true', help='check staged console inputs without starting the service')
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument('--check-inputs', action='store_true', help='check staged console inputs without starting the service')
+    mode.add_argument('--browser', action='store_true', help='serve the installed read-only ChakraView alongside the API')
     args = parser.parse_args()
     os.umask(0o077)
     try:
         release = Ed25519PublicKey.from_public_bytes(customer_site_package.read_regular(args.release_key, 32))
         owner = Ed25519PublicKey.from_public_bytes(customer_site_package.read_regular(args.owner_key, 32))
         site = customer_site_package.verify(args.site_package, release, args.site_source)
-        api = serve(args.directory, site, owner, release, args.catalogue_sha256, check_inputs=args.check_inputs)
+        api = serve(args.directory, site, owner, release, args.catalogue_sha256,
+                    check_inputs=args.check_inputs, browser=args.browser)
     except (ValueError, OSError, TypeError, KeyError, BadZipFile, InvalidSignature, runtime.RuntimeFailure):
         parser.exit(1, 'Customer console could not start. Check the signed site, catalogue and private inputs.\n')
     if args.check_inputs:

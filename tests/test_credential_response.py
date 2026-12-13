@@ -1,3 +1,4 @@
+from argparse import Namespace
 from datetime import datetime, timezone
 from pathlib import Path
 import tempfile
@@ -13,8 +14,9 @@ from chakravyuh.adapters import registry
 from chakravyuh.adapters.workload import sign
 from chakravyuh.evidence import canonical, digest, signed
 from chakravyuh.response_broker import BrokerDenied
-from runtime.twenty_credential_writer import Writer
-from tools import customer_twenty_enrollment as enrollment, customer_twenty_response as site_response
+from runtime.twenty_credential_writer import InstalledSite, Writer
+from tools import customer_twenty_authority as authority, customer_twenty_enrollment as enrollment
+from tools import customer_twenty_response as site_response
 from tools.customer_distribution import write
 from tools.twenty_response_probe import NATIVE_DENIALS, pinned_denial
 
@@ -98,6 +100,77 @@ class CredentialResponseTests(unittest.TestCase):
         self.assertEqual(self.broker.execute(self.identity)['state'], 'stale')
         self.transport.dispatch.assert_not_called()
 
+    def test_reviewed_site_and_separate_exact_approval_handoff(self):
+        keys = {role: self.public[role] for role in ('owner', 'operator', 'witness', 'verifier')}
+        for role, key in keys.items():
+            write(self.path/(role + '.pub'), key.public_bytes_raw())
+        write(self.path/'release.pub', Ed25519PrivateKey.generate().public_key().public_bytes_raw())
+        for role in ('owner', 'operator'):
+            write(self.path/(role + '.key'), self.keys[role].private_bytes_raw())
+        current = {'site_id': uuid.uuid4().hex, 'system_id': self.grant['deployment'],
+                   'registration_sha256': '1'*64}
+        origin = {'schema': 'twenty-guarded-response-origin-v1',
+                  'registration_sha256': current['registration_sha256']}
+        value = self.grant | {'schema': response.ELAPSED_SCHEMA, 'writer_epoch': uuid.uuid4().hex,
+                              'broker_epoch': uuid.uuid4().hex, 'origin_sha256': digest(origin)}
+        grant = sign(value, self.keys['owner'], response.GRANT_DOMAIN)
+        selection = signed(current, self.keys['owner'], domain=enrollment.DOMAIN)
+        preflight = sign(self.preflight['value'] | {'grant_id': digest(grant), 'origin_sha256': digest(origin)},
+                         self.keys['verifier'], response.PREFLIGHT_DOMAIN)
+        intent = self.intent | {'grant_id': digest(grant), 'preflight_id': digest(preflight)}
+        for name, data in [('selection', selection), ('grant', grant), ('origin', origin), ('intent', intent),
+                           ('event', self.event), ('preflight', preflight)]:
+            write(self.path/(name + '.json'), canonical(data))
+        args = Namespace(operation='owner-preview', inputs=self.path, trusted_key=self.path/'release.pub',
+                         package=None, site_package=None, expected_source=None, prefix=None,
+                         registry=self.path/'registry.sqlite', system=current['system_id'],
+                         selection=self.path/'selection.json', expires_ns=None, signing_key=None,
+                         reviewed_sha256=None, output=None)
+        control = registry.Registry(args.registry, keys['owner'])
+        pins = {'native_verifier': site_response.key_pin(keys['verifier'])}
+        with patch.object(enrollment, 'current_site_trust', return_value=(current, pins)), \
+             patch.object(authority.time, 'time_ns', return_value=self.now):
+            for role, actor, filename in [('owner', 'owner', 'activation.json'),
+                                          ('approver', 'operator', 'approval.json')]:
+                args.operation = role + '-preview'
+                args.signing_key = args.output = args.reviewed_sha256 = None
+                if role == 'approver':
+                    with self.assertRaisesRegex(ValueError, 'outside the reviewed site'):
+                        authority.run(args)
+                    intent['activation_sha256'] = digest(site_response.read_envelope(self.path/'activation.json'))
+                    (self.path/'intent.json').write_bytes(canonical(intent))
+                reviewed = authority.run(args)
+                self.assertEqual(reviewed['review']['credential'], value['credential'])
+                self.assertEqual(reviewed['protection'], 'UNKNOWN')
+                args.operation = role + '-sign'
+                args.output = self.path/filename
+                args.signing_key = self.path/(actor + '.key')
+                args.reviewed_sha256 = '0'*64
+                with self.assertRaisesRegex(ValueError, 'reviewed target'):
+                    authority.run(args)
+                args.reviewed_sha256 = reviewed['review_sha256']
+                if role == 'approver':
+                    args.signing_key = self.path/'owner.key'
+                    with self.assertRaisesRegex(ValueError, 'signing role'):
+                        authority.run(args)
+                    args.signing_key = self.path/'operator.key'
+                self.assertFalse(args.output.exists())
+                with registry.lifecycle(control.path):
+                    with self.assertRaises(ValueError):
+                        authority.run(args)
+                self.assertEqual(authority.run(args)['signed_sha256'], digest(site_response.read_envelope(args.output)))
+                with self.assertRaises(FileExistsError):
+                    authority.run(args)
+                args.expires_ns = self.now + 1_000_000_000
+            approval = site_response.read_envelope(self.path/'approval.json')
+            response.verify_approval(approval, keys['operator'], response.request_identity(intent), self.now)
+            alternate = intent | {'activation_sha256': '9'*64}
+            with self.assertRaisesRegex(BrokerDenied, 'mismatched'):
+                response.verify_approval(approval, keys['operator'], response.request_identity(alternate), self.now)
+            args.expires_ns = self.now
+            with self.assertRaisesRegex(ValueError, 'expiry|expire'):
+                authority.run(args)
+
     def test_installed_site_retirement_after_approval_refuses_dispatch(self):
         current = {'site_id': uuid.uuid4().hex, 'system_id': self.grant['deployment'],
                    'registration_sha256': 'a' * 64}
@@ -133,6 +206,9 @@ class CredentialResponseTests(unittest.TestCase):
             }, self.keys['verifier'], response.PREFLIGHT_DOMAIN)
             intent = self.intent | {'grant_id': digest(grant), 'event_id': broker.ingest(self.event),
                                     'preflight_id': broker.ingest(preflight)}
+            self.assertEqual(broker.propose(intent)['state'], 'denied')
+            self.assertEqual(broker.propose(intent | {'activation_sha256': '9'*64})['state'], 'denied')
+            intent['activation_sha256'] = digest(activation)
             request = broker.propose(intent)
             self.assertEqual(request['state'], 'awaiting_approval')
             identity = request['request_id']
@@ -150,6 +226,39 @@ class CredentialResponseTests(unittest.TestCase):
             self.assertEqual(broker.execute(identity)['state'], 'stale')
             self.transport.dispatch.assert_not_called()
             self.assertEqual(broker.db.execute('SELECT count(*) FROM credential_claims').fetchone()[0], 0)
+
+    def test_installed_writer_rechecks_its_owner_signed_site_before_use(self):
+        owner = self.keys['owner']
+        release = 'c'*64
+        site = {'site_id': '1'*32, 'site_package_sha256': '2'*64, 'system_id': self.grant['deployment'],
+                'owner_sha256': site_response.key_pin(self.public['owner']),
+                'verifier_sha256': site_response.key_pin(self.public['verifier'])}
+        write(self.path/'site-trust.json', canonical(site))
+        origin = {'roles': {'writer': {'release_sha256': release}}, 'registration_sha256': '3'*64}
+        scope = InstalledSite(self.path, release, origin, self.public)
+        with self.assertRaises(ValueError):
+            InstalledSite(self.path, 'd'*64, origin, self.public)
+        current = {k: site[k] for k in ('site_id', 'system_id', 'site_package_sha256', 'owner_sha256')}
+        current.update(schema='twenty-site-enrollment-v1', mode='OBSERVE_ONLY', distribution_sha256=release,
+                       registration_sha256=origin['registration_sha256'])
+        selection = signed(current, owner, domain=enrollment.DOMAIN)
+        value = {'schema': 'twenty-site-activation-v1', 'selection_sha256': digest(selection),
+                 'grant_sha256': digest(self.grant_signed), 'workspace': self.grant['workspace'],
+                 'approver_sha256': site_response.key_pin(self.public['operator']),
+                 'native_verifier_sha256': site['verifier_sha256']}
+        activation = signed(value, owner, domain=site_response.ACTIVATION_DOMAIN)
+        ticket = {'grant': self.grant_signed, 'intent': {'activation_sha256': digest(activation)}}
+        write(self.path/'selection.json', canonical(selection))
+        with self.assertRaises(FileNotFoundError):
+            scope.verify(ticket, self.grant)
+        write(self.path/'activation.json', canonical(activation))
+        scope.verify(ticket, self.grant)
+        with self.assertRaises(BrokerDenied):
+            scope.verify(ticket | {'intent': {}}, self.grant)
+        (self.path/'activation.json').write_bytes(canonical(signed(value, self.keys['operator'],
+                                                                  domain=site_response.ACTIVATION_DOMAIN)))
+        with self.assertRaises(ValueError):
+            scope.verify(ticket, self.grant)
 
     def test_elapsed_grant_requires_both_live_challenges_at_the_effect_boundary(self):
         broker_clock = Mock()

@@ -57,7 +57,7 @@ class Broker:
             and (payload["instance"] is None or identifier(payload["instance"], 64))) else {}
 
     def __init__(self, path, *, key, evidence_key, operator_key, registry, targets,
-                 verify_revocation, runtime_supervisor=None, now_ns=time.time_ns):
+                 verify_revocation, runtime_supervisor=None, now_ns=time.time_ns, journal_root=None):
         # Constructor inputs are trusted owner configuration, never model fields.
         self.key, self.evidence_key, self.operator_key = key, evidence_key, operator_key
         self.registry, self._targets = registry, {}
@@ -65,9 +65,9 @@ class Broker:
         self.runtime_supervisor = runtime_supervisor
         self.lock = threading.RLock()
         path = Path(path)
-        files.private(path.parent, directory=True)
+        files.private(path.parent, directory=True, root=journal_root)
         if path.exists():
-            files.private(path)
+            files.private(path, root=journal_root)
         else:
             os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600))
         self.db = sqlite3.connect(path, timeout=2, isolation_level=None, check_same_thread=False)

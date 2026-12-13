@@ -136,6 +136,10 @@ class OperatorAPI:
                     ('/app.css', 'app.css', 'text/css; charset=utf-8')):
                 raw = (root/name).read_bytes()
                 if len(raw) > 262144: raise ValueError("dashboard asset bound")
+                if route == '/' and dashboard == 'historical':
+                    if raw.count(b'<body>') != 1:
+                        raise ValueError('historical dashboard body marker')
+                    raw = raw.replace(b'<body>', b'<body data-console-profile="historical">')
                 self.assets[route] = (raw,mime)
         seen, names = set(), set()
         customer = any(incident.customer_workflow is not None for incident in self.incidents.values())
