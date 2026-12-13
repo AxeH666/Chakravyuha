@@ -8,6 +8,9 @@
 > and [exhibition release report](../exhibition-release-report.md). Historical failures and
 > untested requirements are retained; this note does not upgrade any gate.
 
+The [December Ubuntu measurements](native-operating-capacity-20261212.md)
+retain the G14 and G16 failures. Full acceptance remains incomplete.
+
 **Verdict: LOCAL DEMONSTRATION STRONG; V1 ACCEPTANCE INCOMPLETE.** At final
 local source `126562905a669515611ac3e64270899abf9a4afa`, the signed A–T/BO
 catalogue was executed (15/15 probe groups; 36/36 IDs) with 33 component-PASS

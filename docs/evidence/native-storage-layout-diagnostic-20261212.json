@@ -1,0 +1,308 @@
+{
+  "bootstrap_failure": {
+    "fixture_created": false,
+    "manifest_sha256": "91d3bee178f84237517c9db116a17c715d8fbfd4e4090f36e5e811683ffc4c4d",
+    "measured": 0,
+    "planned": 1200,
+    "reason": "root invocation rejected by native fixture guard"
+  },
+  "g14": "FAIL",
+  "g16": "FAIL",
+  "host_plan_sha256": "63670141d1bbe35649dfeca78bd7f700d30813624004030ee0710be98188b947",
+  "input_disk_byte_equivalence_verified": true,
+  "input_disk_comparison_sha256": "45c4d472e996560294f5829abf4e511b3f3d3a7a319e0f4f0fb8c7f2dea8fc26",
+  "matching_schedule": true,
+  "measurement_order": [
+    "qcow",
+    "raw"
+  ],
+  "provider_calls": 0,
+  "qcow": {
+    "build_input_sha256": "90a81ac009277ace63c5cae67743ab0e4bf2ba9391290b427a37aa11a8fae64e",
+    "closure_sha256": "ef4c87957306ead62759da55931e006a83a194f4c668a0cfa075f83663beff56",
+    "exact_entry_inventory_restored": true,
+    "exact_setup_controls": 72,
+    "guest_pressure_us_delta": {
+      "cpu": {
+        "full": 0,
+        "some": 249705
+      },
+      "io": {
+        "full": 933937,
+        "some": 983002
+      }
+    },
+    "guest_run_wall_seconds": 19.504171682,
+    "host_start_script_sha256": "9559adcf9b8a3508b85f545225fa308930797ab72f5ef91f7a7da8cd723f27c9",
+    "manifest_sha256": "c45bbe1fd972ff10973c091390892874455717d86d2ccd81080fd88a1075372d",
+    "measured": {
+      "baseline": {
+        "all_latency_ms": {
+          "max": 11.706497,
+          "p50": 3.352092,
+          "p95": 6.482596,
+          "p99": 9.031582
+        },
+        "complete": true,
+        "completion_fraction": 1.0,
+        "executed": 600,
+        "failed": 0,
+        "failed_latency_ms": {
+          "max": null,
+          "p50": null,
+          "p95": null,
+          "p99": null
+        },
+        "planned": 600,
+        "successful": 600,
+        "successful_latency_ms": {
+          "max": 11.706497,
+          "p50": 3.352092,
+          "p95": 6.482596,
+          "p99": 9.031582
+        },
+        "unexecuted": 0
+      },
+      "protected": {
+        "all_latency_ms": {
+          "max": 52.067173,
+          "p50": 24.430368,
+          "p95": 28.648528,
+          "p99": 31.788475
+        },
+        "complete": true,
+        "completion_fraction": 1.0,
+        "executed": 600,
+        "failed": 0,
+        "failed_latency_ms": {
+          "max": null,
+          "p50": null,
+          "p95": null,
+          "p99": null
+        },
+        "planned": 600,
+        "successful": 600,
+        "successful_latency_ms": {
+          "max": 52.067173,
+          "p50": 24.430368,
+          "p95": 28.648528,
+          "p99": 31.788475
+        },
+        "unexecuted": 0
+      }
+    },
+    "overhead_fraction": 3.41929868836497,
+    "p95": {
+      "baseline": 6.482596,
+      "protected": 28.648528
+    },
+    "planned_controls": 72,
+    "planned_measured": 1200,
+    "postgres_wal_delta": {
+      "baseline": {
+        "wal_sync": 215,
+        "wal_sync_time": 169.84199999999998,
+        "wal_write": 215,
+        "wal_write_time": 2.9050000000000002
+      },
+      "control": {
+        "wal_sync": 9288,
+        "wal_sync_time": 5995.261,
+        "wal_write": 9289,
+        "wal_write_time": 90.461
+      },
+      "protected": {
+        "wal_sync": 2463,
+        "wal_sync_time": 1575.52,
+        "wal_write": 2463,
+        "wal_write_time": 25.687
+      }
+    },
+    "postgresql_settings": {
+      "baseline": {
+        "fsync": "on",
+        "full_page_writes": "on",
+        "shared_buffers": "16384",
+        "synchronous_commit": "on",
+        "track_io_timing": "on",
+        "track_wal_io_timing": "on",
+        "wal_sync_method": "fdatasync"
+      },
+      "control": {
+        "fsync": "on",
+        "full_page_writes": "on",
+        "shared_buffers": "16384",
+        "synchronous_commit": "on",
+        "track_io_timing": "on",
+        "track_wal_io_timing": "on",
+        "wal_sync_method": "fdatasync"
+      },
+      "protected": {
+        "fsync": "on",
+        "full_page_writes": "on",
+        "shared_buffers": "16384",
+        "synchronous_commit": "on",
+        "track_io_timing": "on",
+        "track_wal_io_timing": "on",
+        "wal_sync_method": "fdatasync"
+      }
+    },
+    "route_order": [
+      "config_update",
+      "config_read",
+      "customer_update",
+      "billing_update",
+      "billing_read",
+      "customer_read"
+    ],
+    "source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe",
+    "source_inputs": 377,
+    "within_arm_p95_ceiling_ms": 7.7791152
+  },
+  "qcow_disk_check_errors": 0,
+  "qualification": "REDUCED DIAGNOSTIC ONLY",
+  "raw": {
+    "build_input_sha256": "90a81ac009277ace63c5cae67743ab0e4bf2ba9391290b427a37aa11a8fae64e",
+    "closure_sha256": "ef4c87957306ead62759da55931e006a83a194f4c668a0cfa075f83663beff56",
+    "exact_entry_inventory_restored": true,
+    "exact_setup_controls": 72,
+    "guest_pressure_us_delta": {
+      "cpu": {
+        "full": 0,
+        "some": 310925
+      },
+      "io": {
+        "full": 961389,
+        "some": 1016278
+      }
+    },
+    "guest_run_wall_seconds": 22.179469307,
+    "host_start_script_sha256": "66e016fe1c75b2cc88d0fb896b28b2c2b8b53ee0316a3772f0c2ab47a0e0ccda",
+    "manifest_sha256": "9137d62ede43807e0889d4949122fdf6ad913ad5b48ce66cbbe36a77a1fa57a4",
+    "measured": {
+      "baseline": {
+        "all_latency_ms": {
+          "max": 17.231916,
+          "p50": 3.996335,
+          "p95": 7.043135,
+          "p99": 10.690622
+        },
+        "complete": true,
+        "completion_fraction": 1.0,
+        "executed": 600,
+        "failed": 0,
+        "failed_latency_ms": {
+          "max": null,
+          "p50": null,
+          "p95": null,
+          "p99": null
+        },
+        "planned": 600,
+        "successful": 600,
+        "successful_latency_ms": {
+          "max": 17.231916,
+          "p50": 3.996335,
+          "p95": 7.043135,
+          "p99": 10.690622
+        },
+        "unexecuted": 0
+      },
+      "protected": {
+        "all_latency_ms": {
+          "max": 49.935498,
+          "p50": 27.496572,
+          "p95": 34.594226,
+          "p99": 39.867735
+        },
+        "complete": true,
+        "completion_fraction": 1.0,
+        "executed": 600,
+        "failed": 0,
+        "failed_latency_ms": {
+          "max": null,
+          "p50": null,
+          "p95": null,
+          "p99": null
+        },
+        "planned": 600,
+        "successful": 600,
+        "successful_latency_ms": {
+          "max": 49.935498,
+          "p50": 27.496572,
+          "p95": 34.594226,
+          "p99": 39.867735
+        },
+        "unexecuted": 0
+      }
+    },
+    "overhead_fraction": 3.911765286339109,
+    "p95": {
+      "baseline": 7.043135,
+      "protected": 34.594226
+    },
+    "planned_controls": 72,
+    "planned_measured": 1200,
+    "postgres_wal_delta": {
+      "baseline": {
+        "wal_sync": 320,
+        "wal_sync_time": 282.031,
+        "wal_write": 320,
+        "wal_write_time": 6.072000000000001
+      },
+      "control": {
+        "wal_sync": 9153,
+        "wal_sync_time": 6183.888,
+        "wal_write": 9155,
+        "wal_write_time": 120.649
+      },
+      "protected": {
+        "wal_sync": 2376,
+        "wal_sync_time": 1558.596,
+        "wal_write": 2376,
+        "wal_write_time": 33.909000000000006
+      }
+    },
+    "postgresql_settings": {
+      "baseline": {
+        "fsync": "on",
+        "full_page_writes": "on",
+        "shared_buffers": "16384",
+        "synchronous_commit": "on",
+        "track_io_timing": "on",
+        "track_wal_io_timing": "on",
+        "wal_sync_method": "fdatasync"
+      },
+      "control": {
+        "fsync": "on",
+        "full_page_writes": "on",
+        "shared_buffers": "16384",
+        "synchronous_commit": "on",
+        "track_io_timing": "on",
+        "track_wal_io_timing": "on",
+        "wal_sync_method": "fdatasync"
+      },
+      "protected": {
+        "fsync": "on",
+        "full_page_writes": "on",
+        "shared_buffers": "16384",
+        "synchronous_commit": "on",
+        "track_io_timing": "on",
+        "track_wal_io_timing": "on",
+        "wal_sync_method": "fdatasync"
+      }
+    },
+    "route_order": [
+      "config_update",
+      "config_read",
+      "customer_update",
+      "billing_update",
+      "billing_read",
+      "customer_read"
+    ],
+    "source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe",
+    "source_inputs": 377,
+    "within_arm_p95_ceiling_ms": 8.451762
+  },
+  "schema": "chakravyuh.native-storage-layout-diagnostic.v1",
+  "verifier_sha256": "29edd0169c26a2700faf5b7d9748ae4b221e7613843671632fbaa911ff83e955"
+}
