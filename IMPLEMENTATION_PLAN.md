@@ -4815,3 +4815,13 @@ its instance and ownership labels. The other local fixture changes, including
 network creation and daemon events, remain outside this port. The fixture
 diagnostic now creates its private parent explicitly under a normal umask.
 The command tests use captured calls and establish no new native qualification.
+
+### 13 December 2026 · Installed Twenty approval workflow
+
+The offline distribution now packages site registration, explicit owner and
+approver handoffs, the writer, the approval broker and historical receipt
+verification. The installed select and observe commands continue to require
+the independently supplied site digest. Signed historical inventories retain
+their original membership. The linked native records describe earlier
+qualification builds, not this port. Managed activation transfer, customer
+operation, independent custody and full acceptance remain open.

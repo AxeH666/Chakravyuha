@@ -13,7 +13,7 @@ from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import customer_site_package
 from chakravyuh.adapters import registry
-from chakravyuh.evidence import digest, signed
+from chakravyuh.evidence import canonical, digest, signed
 from tools import customer_distribution as distribution, customer_twenty_enrollment as enrollment
 
 
@@ -50,10 +50,10 @@ class TwentyEnrollmentTests(unittest.TestCase):
                 distribution.write(key, self.release.private_bytes_raw())
                 distribution.build(self.root, key, self.args['package'])
         self.make_site(self.args['site_package'], self.site)
-        with patch.object(distribution, 'subprocess', wraps=subprocess) as bootstrap:
-            bootstrap.check_output.return_value = b'uv 0.10.9'
+        with patch.object(distribution, 'pinned_uv'), patch.object(distribution, 'install_dependencies', return_value={}), \
+                patch.object(distribution, 'subprocess', wraps=subprocess) as bootstrap:
             bootstrap.run.side_effect = lambda command, **kwargs: (
-                subprocess.CompletedProcess(command, 0) if command[0].endswith(('chakra-console', 'chakra-console-admin', 'uv'))
+                subprocess.CompletedProcess(command, 0) if command[0] == './.venv/bin/python' and command[-1] == '--help'
                 else subprocess.run(command, **kwargs)
             )
             distribution.install(self.args['package'], self.args['release_key'], self.source['commit'],
@@ -112,10 +112,91 @@ class TwentyEnrollmentTests(unittest.TestCase):
         self.assertEqual(json.loads(observed)['protection'], 'UNKNOWN')
         self.assertEqual(json.loads(observed)['mode'], 'OBSERVE_ONLY')
         self.assertEqual(json.loads(observed)['activation'], 'WITHHELD')
+        output = self.root/'registration.json'
+        command = [*base, 'observe', *arguments, '--owner-key', str(owner_public), '--registration-output', str(output)]
+        self.assertEqual(subprocess.run(command, capture_output=True).returncode, 1)
+        self.assertFalse(output.exists())
+        exported = json.loads(subprocess.check_output([*command, *handoff]))
+        original = self.control.current(self.system)
+        self.assertEqual(exported.pop('registration_sha256'), digest(original))
+        self.assertEqual(exported, json.loads(observed))
+        self.assertEqual(output.read_bytes(), canonical(original))
+        self.assertEqual(output.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(subprocess.run([*command, *handoff], capture_output=True).returncode, 1)
+        self.assertEqual(output.read_bytes(), canonical(original))
         before = selection.read_bytes()
         retry = subprocess.run([*base, 'select', *arguments, '--owner-key', str(owner_key)], capture_output=True)
         self.assertEqual(retry.returncode, 1)
         self.assertEqual(selection.read_bytes(), before)
+
+    def test_retirement_requires_current_owner_selection_and_preserves_other_system(self):
+        from argparse import Namespace
+        from chakravyuh.evidence import authentic, canonical
+        from tools import customer_twenty_registration as registration, customer_twenty_retirement as retirement
+
+        owner = self.owner
+        private, public = self.root/'owner-private', self.root/'owner-public'
+        distribution.write(private, owner.private_bytes_raw())
+        distribution.write(public, owner.public_key().public_bytes_raw())
+        distribution.write(self.args['prefix']/'.local/site.zip', self.args['site_package'].read_bytes())
+        selection = self.root/'chosen.json'
+        first = self.control.current(self.system)
+        distribution.write(selection, canonical(signed(self.binding(), owner, domain=enrollment.DOMAIN)))
+        site_pin = sha256(self.args['site_package'].read_bytes()).hexdigest()
+        args = Namespace(package=self.args['package'], trusted_key=self.args['release_key'], prefix=self.args['prefix'],
+                         site_sha256=site_pin, expected_source=self.source['commit'], system=self.system, selection=selection,
+                         registry=self.args['registry_path'], owner_key=public, operation='retire-preview', reviewed_sha256=None,
+                         inventory=None, retired_selection=None, bootstrap_review=None, bootstrap_review_sha256=None)
+        other = '9'*32
+        sibling = self.registration | dict(system_id=other, scope=self.registration['scope'] | dict(deployment_id=other),
+                    components=[dict(row,native_id='other-'+row['id']) for row in self.registration['components']])
+        sibling_signed = registry.signed(sibling, owner)
+        self.control.enroll(sibling_signed)
+        preview = registration.run(args, None)
+        self.assertEqual(preview['state'], 'ACTIVE')
+        self.assertEqual(preview['review']['registered_claims'], len(self.registration['components']))
+        args.operation, args.owner_key = 'retire', private
+        args.reviewed_sha256 = '0'*64
+        with self.assertRaisesRegex(ValueError, 'retirement review differs'):
+            registration.run(args, None)
+        args.reviewed_sha256 = preview['reviewed_sha256']
+        with patch.object(args, 'owner_key', public), self.assertRaises(ValueError):
+            registration.run(args, None)
+        with patch.object(args, 'system', other), self.assertRaises(ValueError):
+            registration.run(args, None)
+        with patch.object(args, 'site_sha256', '0'*64), self.assertRaises(ValueError):
+            registration.run(args, None)
+        with registry.lifecycle(args.registry), self.assertRaisesRegex(ValueError, 'in progress'):
+            registration.run(args, None)
+        self.assertEqual(self.control.current(self.system), first)
+        result = registration.run(args, None)
+        confirmation = authentic(result['receipt'], owner.public_key(), domain=retirement.DOMAIN)
+        self.assertEqual(confirmation['review'], preview['review'])
+        self.assertEqual(confirmation['active_native_claims'], 0)
+        self.assertEqual(confirmation['state'], 'RETIRED')
+        self.assertEqual(registration.run(args, None), result)
+        with self.control.connect() as db:
+            self.assertEqual(registry.retired_predecessor(db, owner.public_key(), self.system, digest(first)),
+                             self.registration)
+        self.assertEqual(self.control.current(other), sibling_signed)
+        with (patch.object(args, 'operation', 'retire-preview'), patch.object(args, 'owner_key', public),
+              patch.object(args, 'reviewed_sha256', None)):
+            self.assertEqual(registration.run(args, None)['state'], 'RETIRED')
+        successor = registry.signed(self.registration | {'revision': 2}, owner)
+        self.control.enroll(successor)
+        with self.assertRaisesRegex(ValueError, 'moved'):
+            registration.run(args, None)
+        self.assertEqual(self.control.current(self.system), successor)
+
+    def test_bootstrap_selection_is_observable_but_response_lookup_refuses(self):
+        binding = {'service': 'provisioner'}
+        component = dict(id='provisioner', kind='workload', native_id='e'*64,
+                         binding=binding, binding_sha256=digest(binding))
+        updated = self.registration | dict(revision=2, components=[*self.registration['components'], component])
+        self.control.enroll(registry.signed(updated, self.owner))
+        self.assertEqual(self.binding()['mode'], 'OBSERVE_ONLY')
+        with self.assertRaisesRegex(ValueError, 'observe-only'):
+            enrollment.current_site_trust(**self.args, for_response=True)
 
     def test_same_owner_other_site_and_new_registration_cannot_reuse_selection(self):
         initial = self.binding()

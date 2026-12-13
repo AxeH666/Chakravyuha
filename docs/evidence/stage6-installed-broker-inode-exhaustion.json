@@ -1,0 +1,87 @@
+{
+  "status": "PASS_SCOPED_JOURNAL_INODE_FAULT",
+  "source": {
+    "commit": "81f3b4e7c510365aeb81e6374b31cd2c69ac573c",
+    "tree": "34001e41782fc4bf44d6f22338af5bd3d9de0eec"
+  },
+  "native_attempt": "8789c5a0344b4648892e0d8c90a7d7a8",
+  "release_sha256": "b39398aaaf7f3ed64ed5ef05baa1c89b488ba9006fcc7a23ae7f988782df5e8c",
+  "site_sha256": "06a51475e2d332309da290b09427a3dd2093f3cdad81be8e5a39c4ae01c90506",
+  "journal_disk_fault": {
+    "available_bytes_during_execute": 28438528,
+    "available_inodes_after_cleanup": 114,
+    "available_inodes_before_fill": 113,
+    "available_inodes_during_execute": 0,
+    "dispatched": false,
+    "installed_release_sha256": "b39398aaaf7f3ed64ed5ef05baa1c89b488ba9006fcc7a23ae7f988782df5e8c",
+    "native_writer_claims": 0,
+    "old_request_after_restore": "stale",
+    "ordinary_reads_after": [
+      200,
+      200
+    ],
+    "ordinary_reads_before": [
+      200,
+      200
+    ],
+    "ordinary_reads_during": [
+      200,
+      200
+    ],
+    "owned_empty_files": 113,
+    "request": "7cf254fbb033b310aff608582cbe82150e270165ba663c29c80c0a5766ca16b1",
+    "retained_broker_claims": 1,
+    "status": "SAFE_REFUSAL_OBSERVED",
+    "ticket_files": 0,
+    "unexpired_approval_verified": true,
+    "unexpired_grant_verified": true,
+    "approval_remaining_when_stale_ms": 47140.876532,
+    "signed_ordinary_reads": 6,
+    "broker_history": [
+      "requested",
+      "awaiting_approval",
+      "approved",
+      "executing",
+      "stale"
+    ],
+    "full_qualification_status": "FAIL"
+  },
+  "hashes": {
+    "native-export.tar": "059a52d374e93f695e2753e2112cf4263a21277b99128c9cba2a5eaeafe9cbdc",
+    "broker.sqlite": "dae47c1c7bc4e81d3a1b61bf4639913e1dc9a1a21d05b5241a67d0ee3fed0867",
+    "credential.sqlite": "04fc9d1a8deb51699acbc4ac94d5ce3eb1e763d2f70581f2f8a9906ade546747",
+    "journal-disk-fault.json": "727ec44b67000bc111a163032a26ae4bda0ae9d4cc56f74f9c54718a0f97663c",
+    "attempt.json": "0d009d920b979f09aea05b3c4285fffee9456d7a493e6a0b73dc0bf1afcab27a"
+  },
+  "date": "2026-12-10",
+  "platform": {
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-147-generic",
+    "docker": "29.9.3",
+    "compose": "5.7.0"
+  },
+  "scope": "Live installed broker ticket publication on a dedicated resettable guest. Only its owned loop-backed ext4 journal mount was exhausted. The writer and application remained on their ordinary storage.",
+  "setup_stop": "The first private harness stopped on an import error before fixture setup. Corrected imports and verified empty fixture inventory before retry.",
+  "native_refusal": "The broker reserved the exact approved request. Its signed journal then recorded stale with dispatched:false. The native test retained the reservation and found no broker ticket or writer claim. Removing the owned filler restored inode capacity and did not reopen the old request.",
+  "independent_review": {
+    "verdict": "PASS_SCOPED_INODE_FAULT",
+    "scope": "Exact source and signed package pair, unexpired approval, exact reserved request, signed broker and ingress chains, zero native writer claims, terminal stale and guest cleanup.",
+    "provenance_limit": "The signed terminal result states no dispatch. The ENOSPC sample is a separate creation probe on the live broker journal filesystem, and no syscall trace from the broker was collected."
+  },
+  "limits": [
+    "Inode exhaustion in one broker journal mount. The test did not exhaust writable bytes, the application database, Vault or unrelated storage.",
+    "The inode counts, direct ENOSPC control and before/during/after exact HTTP responses are guest-harness observations. The signed broker journal and native ingress decisions were independently replayed.",
+    "Safe refusal and unaffected work were demonstrated. No same-site reactivation, new dispatch or full Stage 6.2 exit was claimed."
+  ],
+  "cleanup": {
+    "remaining_containers": 0,
+    "remaining_volumes": 0,
+    "networks": "Docker defaults",
+    "scratch_mount_removed": true,
+    "guest_powered_off": true,
+    "qcow2_check_errors": 0
+  },
+  "native_log_sha256": "cb4a94f18e17c813cf41d844f0fbcd0a165cba6c468064595944ebfc241a9088",
+  "proof_script_sha256": "7952fc5947363f11873058fbebca88600fb78dc30cb9440ca28c34590bad383b",
+  "retained_private_directory": "stage6-native-broker-disk-fault-akcO78ML"
+}

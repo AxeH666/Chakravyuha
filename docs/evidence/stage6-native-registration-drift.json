@@ -1,0 +1,154 @@
+{
+  "closure": {
+    "disk_errors": 0,
+    "guest_powered_off": true,
+    "non_default_networks": 0,
+    "owned_volumes": 0,
+    "owned_workloads": 0,
+    "signed_historical_snapshot_offline_verification": "PASS"
+  },
+  "collection_recovery": {
+    "initial_log_sha256": "a4ddbba109cbe73fdafdaae2543a572d1cd29666555e30105fc7760588b9c611",
+    "initial_result": "REFUSED_MISSING_CACHE_PATH",
+    "resolution": "Reused the verified cache from the native run and the already retired prefix. The same retained evidence passed offline without repeating the native trial."
+  },
+  "concurrent_read": {
+    "inspector_claimed_match": false,
+    "inspector_exit_status": 1,
+    "observer_waited_before_first_docker_read": true,
+    "registry_after": {
+      "active": [],
+      "claims": [],
+      "revisions": [
+        [
+          1
+        ]
+      ]
+    },
+    "retirement_completed_before_resume": true,
+    "seconds_to_retained_result": 2.972,
+    "seconds_waiting_at_barrier": 2.876
+  },
+  "controlled_drift": {
+    "exact_observation_recovered_after_reversible_drifts": true,
+    "extra_owned_origin_peer": 1,
+    "extra_owned_volume": 1,
+    "native_claims": 10,
+    "new_worker_endpoint_sha256": "73329a6cad3da3a143e64f9b494f769762d91b9266be16ea96ea8b743cd7fa06",
+    "old_worker_endpoint_sha256": "764b6157288bbdbe0bb044ff36bfd91a347fed9ac5f0428b082190d105b73a7c",
+    "registry_unchanged_by_inspection": true,
+    "revision": 2,
+    "worker_endpoint_absent": 1,
+    "worker_endpoint_identity_changed": true,
+    "worker_endpoint_rebound": 1,
+    "worker_signed_binding_unchanged": true
+  },
+  "date": "2026-12-10",
+  "focused_regression": {
+    "log_sha256": "e5bd7f30c5026d2b2f100552716647d71f001e512bb60ccb7e6966967e217579",
+    "tests_passed": 43,
+    "tests_skipped": 0
+  },
+  "guest": {
+    "compose": "5.7.0",
+    "docker_engine": "29.9.3",
+    "kernel": "6.8.0-147-generic",
+    "os": "Ubuntu 24.04.5 LTS",
+    "profile": "Prepared isolated Ubuntu guest",
+    "python": "3.12.3",
+    "uv": "0.10.9"
+  },
+  "independent_review": {
+    "reviewer": "Separate Codex reviewer",
+    "scope": "Reproduced the offline result, matched the package and install receipt to exact signed bytes, authenticated both registry revisions and signed retirements, checked the old and rebound endpoint digests, reconciled all successful and refused reads, bounded the retirement overlap against the test barrier timeout, and verified the signed response, sibling continuity, fixture retirement and guest shutdown.",
+    "source": "6e0545673d360da89ff57ef78fdea6b696c10e32",
+    "source_tree": "a871695de2363dfc79034884f5536498656152ac",
+    "verdict": "PASS_BOUNDED_NATIVE_REGISTRATION_DRIFT_AND_RETIREMENT"
+  },
+  "inspector_runs": {
+    "matched": 4,
+    "refused_without_result": 7
+  },
+  "limits": [
+    "One synthetic same-owner deployment. The installed inspector and writer ran with the qualification broker.",
+    "The concurrency arm runs the verified installed observer from its prefix with a read-start test barrier.",
+    "Native observations describe a measured configuration. Continuous drift monitoring and activation handoff remain separate.",
+    "Customer release, independent administration and other locked gates remain open."
+  ],
+  "native_attempt": "a7c31c8527f044eba647f2764c9ee589",
+  "observed_before_and_after_safe_control_cleanup": 3,
+  "owner_signed_retirements": [
+    {
+      "active_native_claims_at_retirement": 0,
+      "receipt_sha256": "0b2a42ba5dfdc730cda2e9f89f0981857bb2ef5dcd55f4aaff02b232f287f377",
+      "registered_native_claims": 11,
+      "revision": 1,
+      "scope": "HISTORICAL_REGISTRY_RETIREMENT"
+    },
+    {
+      "active_native_claims_at_retirement": 0,
+      "receipt_sha256": "7860ec68db9dd5f9039c2ceafe117dfdd52571969f49aa22b6967d2fec4b4bb9",
+      "registered_native_claims": 10,
+      "revision": 2,
+      "scope": "HISTORICAL_REGISTRY_RETIREMENT"
+    }
+  ],
+  "related_evidence": [
+    "stage6-native-inspector.json",
+    "native-local-engineering-baseline.json"
+  ],
+  "release_archive_sha256": "636d2f0ecdf417946b6623b4cc9832a2d16a03ec61b2c57d2b03ed0ed08ea510",
+  "retained_private_directory": "stage6-native-registration-drift-PtEDGAWI",
+  "schema": "chakravyuh.twenty.native-registration-drift.v1",
+  "sha256": {
+    "attempt.json": "7e47bb3988a9381482393a66104fb09614ca9c881f722921b923c8d4ffecbfbb",
+    "disk.json": "35261686e219b10ff4db7038c46d1c883df9d2ae1d82c7f911bbb46aef1cdeec",
+    "guest-closure.log": "9d85e286f8ebcf61bb1099065b97ab1ca812fdb3be63a1d20f4ec4349541e5a5",
+    "retained-cohort/after-peer-retirement.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/after-peer-retirement.stdout": "7298743b8997a705098dd6a31a8cad898791e84cea3cc54758740fbe41721691",
+    "retained-cohort/after-volume-retirement.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/after-volume-retirement.stdout": "7298743b8997a705098dd6a31a8cad898791e84cea3cc54758740fbe41721691",
+    "retained-cohort/bootstrap-after-retirement.stderr": "0d9deaf6e152b95308fe69334af763247e5a5d645db230eb5583fc2441512eb3",
+    "retained-cohort/bootstrap-after-retirement.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/bootstrap-before.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/bootstrap-before.stdout": "daf698421b20418fa3740c831259ed612957180376fd2fe690f6ee984704b759",
+    "retained-cohort/concurrent-result.json": "5d34527ee9346d0006c36665ae164cf727d669c9a48df59367148d4b62df9647",
+    "retained-cohort/concurrent.stderr": "b6f8d67a98e611db5dbae66fcd889a56a43f33ccf5c7ea215be1da334c90b512",
+    "retained-cohort/concurrent.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/drift-result.json": "babcfb64c2668e347ed06cc30934dd4c6251d9e6c63c471e0cd310e3e151b08b",
+    "retained-cohort/extra-owned-origin-peer.stderr": "0d9deaf6e152b95308fe69334af763247e5a5d645db230eb5583fc2441512eb3",
+    "retained-cohort/extra-owned-origin-peer.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/extra-owned-volume.stderr": "0d9deaf6e152b95308fe69334af763247e5a5d645db230eb5583fc2441512eb3",
+    "retained-cohort/extra-owned-volume.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/guest-barrier-timing.json": "fac8e02dc2391db0094bd26c37005181d07565269ef0fcd18410bf351453e575",
+    "retained-cohort/successor-after-retirement.stderr": "0d9deaf6e152b95308fe69334af763247e5a5d645db230eb5583fc2441512eb3",
+    "retained-cohort/successor-after-retirement.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/successor-before.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/successor-before.stdout": "7298743b8997a705098dd6a31a8cad898791e84cea3cc54758740fbe41721691",
+    "retained-cohort/worker-endpoint-absent.stderr": "0d9deaf6e152b95308fe69334af763247e5a5d645db230eb5583fc2441512eb3",
+    "retained-cohort/worker-endpoint-absent.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "retained-cohort/worker-endpoint-rebound.stderr": "0d9deaf6e152b95308fe69334af763247e5a5d645db230eb5583fc2441512eb3",
+    "retained-cohort/worker-endpoint-rebound.stdout": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "transfer.sha256": "22ca995597f0751839ea881d00c42077875622171766c52f38b21a57a45a46d1",
+    "verified_native_results.json": "daa80833fce6ba4be1b7084369ab27aeee29a9ec5610d46701e8d1d55c2156d4"
+  },
+  "signed_effect_before_successor_drift": {
+    "completed_business_workflows": 2,
+    "current_protection": "UNKNOWN",
+    "successful_sibling_reads": 3,
+    "target_http_statuses": [
+      403,
+      403,
+      403
+    ],
+    "target_protected_bytes": [
+      0,
+      0,
+      0
+    ]
+  },
+  "signed_snapshot_sha256": "64d4d0de73a7170972863a92513a84e6b83772be513bec18cdbf6100e2a2031a",
+  "source": "6e0545673d360da89ff57ef78fdea6b696c10e32",
+  "source_tree": "a871695de2363dfc79034884f5536498656152ac",
+  "status": "PASS_BOUNDED_NATIVE_REGISTRATION_DRIFT_AND_RETIREMENT"
+}

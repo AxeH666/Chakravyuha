@@ -10,6 +10,9 @@ from chakravyuh.adapters.workload import check, distinct_keys, sign
 from chakravyuh.evidence import canonical, digest
 from chakravyuh.response_broker import Broker, BrokerDenied
 
+SITE_SELECTION_DOMAIN = b'CHAKRAVYUH-TWENTY-SITE-ENROLLMENT-v1\0'
+SITE_ACTIVATION_DOMAIN = b'CHAKRAVYUH-TWENTY-SITE-ACTIVATION-v1\0'
+
 POLICY = {
     'version': 'owned-application-credential-v2',
     'actions': ['revoke_registered_credential'],
@@ -63,10 +66,15 @@ def authenticated_grant(envelope, owner):
     strict = isinstance(value, dict) and value.get('schema') == ELAPSED_SCHEMA
     fields = GRANT_FIELDS | {'broker_epoch', 'writer_epoch'} if strict else GRANT_FIELDS
     grant = check(envelope, owner, GRANT_DOMAIN, fields)
-    if strict and (not all(matches(ingress.REF, grant[k]) for k in ('broker_epoch', 'writer_epoch'))
-                   or grant['broker_epoch'] == grant['writer_epoch']):
-        raise BrokerDenied('independent process challenges required')
+    if strict:
+        check_epochs(grant)
     return grant
+
+
+def check_epochs(grant):
+    if (not all(matches(ingress.REF, grant[k]) for k in ('broker_epoch', 'writer_epoch'))
+            or grant['broker_epoch'] == grant['writer_epoch']):
+        raise BrokerDenied('independent process challenges required')
 
 
 def live_deadline(grant, clock, role, expires):
@@ -78,7 +86,10 @@ def live_deadline(grant, clock, role, expires):
 
 
 def read_grant(envelope, owner, now):
-    grant = authenticated_grant(envelope, owner)
+    return validate_grant(authenticated_grant(envelope, owner), now)
+
+
+def validate_grant(grant, now):
     if (grant['schema'] not in ('application-credential-grant-v1', ELAPSED_SCHEMA) or grant['policy'] != POLICY_ID
             or not all(matches(ingress.REF, grant[k]) for k in ('deployment', 'incident', 'writer'))
             or not all(matches(ingress.UUID, grant[k]) for k in
@@ -93,7 +104,10 @@ def read_grant(envelope, owner, now):
 
 
 def finite_intent(intent):
-    return (isinstance(intent, dict) and set(intent) == INTENT_FIELDS
+    return (isinstance(intent, dict)
+            and (set(intent) == INTENT_FIELDS or (
+                set(intent) == INTENT_FIELDS | {'activation_sha256'}
+                and matches(ingress.HEX, intent['activation_sha256'])))
             and intent['action'] in POLICY['actions']
             and all(matches(ingress.HEX, intent[k]) for k in INTENT_FIELDS - {'action'}))
 
@@ -204,13 +218,17 @@ def verify_proof(envelope, public, signed_receipt, receipt):
     return proof
 
 
+class DispatchNotSent(OSError):
+    """The transport failed its local prerequisite before initiating a writer request."""
+
+
 class CredentialBroker(Broker):
     policy, policy_id = POLICY, POLICY_ID
     journal_domain, approval_domain = DOMAIN, APPROVAL_DOMAIN
     checkpoint_domain, source_domain = CHECKPOINT_DOMAIN, ingress.DECISION_DOMAIN
 
     def __init__(self, path, *, active_grant, key, keys, transport, now_ns=time.time_ns, deadline_clock=None,
-                 activation_sha256=None):
+                 activation_sha256=None, journal_root=None):
         if set(keys) != {'owner', 'witness', 'operator', 'receipt', 'verifier'}:
             raise BrokerDenied('finite credential authority required')
         distinct_keys([key.public_key(), *keys.values()])
@@ -224,7 +242,7 @@ class CredentialBroker(Broker):
         self.deadline_clock = deadline_clock
         self.transport = transport
         super().__init__(path, key=key, evidence_key=keys['witness'], operator_key=keys['operator'],
-                         registry=None, targets={}, verify_revocation=None, now_ns=now_ns)
+                         registry=None, targets={}, verify_revocation=None, now_ns=now_ns, journal_root=journal_root)
         self.db.execute('CREATE TABLE IF NOT EXISTS credential_claims ('
                         'deployment TEXT, workspace TEXT, credential TEXT, request TEXT UNIQUE, '
                         'grant TEXT NOT NULL, PRIMARY KEY(deployment, workspace, credential))')
@@ -273,8 +291,8 @@ class CredentialBroker(Broker):
         return value
 
     def material(self, intent):
-        if not finite_intent(intent):
-            raise BrokerDenied('finite credential intent required')
+        if not finite_intent(intent) or intent.get('activation_sha256') != self.activation_sha256:
+            raise BrokerDenied('credential intent differs from broker activation')
         return (self.active_grant(), self.envelope(intent['event_id']),
                 self.envelope(intent['preflight_id']))
 
@@ -377,6 +395,8 @@ class CredentialBroker(Broker):
                 receipt = self.transport.dispatch(ticket)
                 verify_receipt(receipt, self.keys['receipt'], intent, grant, request_id,
                                preflight['expires_at'])
+            except DispatchNotSent:
+                return self.record_result(request_id, ('executing',), 'stale', {'dispatched': False})
             except Exception:
                 return self.record_result(request_id, ('executing',), 'executing',
                                           {'effect': 'unknown', 'dispatched': True})

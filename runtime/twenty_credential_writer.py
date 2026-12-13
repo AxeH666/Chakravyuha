@@ -1,6 +1,7 @@
 """Broker-only native key revocation on an enrolled lab Twenty origin."""
 
 from contextlib import closing, contextmanager
+from hashlib import sha256
 import http.client
 import http.server
 from ipaddress import IPv4Address
@@ -19,7 +20,8 @@ from chakravyuh.adapters import credential_response as response
 from chakravyuh.adapters.workload import _ProbeConnection, distinct_keys, sign
 from chakravyuh.authorization import peer, tls_context
 from chakravyuh.decision_log import _private
-from chakravyuh.evidence import canonical, digest
+from chakravyuh.evidence import authentic, canonical, digest
+from chakravyuh.customer_site_package import read_regular
 from chakravyuh.response_broker import BrokerDenied
 from chakravyuh.transport_budget import Deadline
 from runtime.docker_adapter_host import decode
@@ -88,14 +90,54 @@ class TwentyOrigin:
         return self._operation(REVOKE, 'revokeApiKey', identity, before_send)
 
 
+class InstalledSite:
+    """Independently bind each native submission to the current signed owner handoff."""
+
+    def __init__(self, keys_dir, release, origin, public):
+        site = decode(read_regular(keys_dir/'site-trust.json', 2048, private=True))
+        if (origin.get('roles', {}).get('writer', {}).get('release_sha256') != release
+                or not isinstance(site, dict) or set(site) != {'site_id', 'site_package_sha256', 'system_id',
+                                                     'owner_sha256', 'verifier_sha256'}
+                or site['owner_sha256'] != sha256(public['owner'].public_bytes_raw()).hexdigest()
+                or site['verifier_sha256'] != sha256(public['verifier'].public_bytes_raw()).hexdigest()
+                or not response.matches(ingress.HEX, site['site_package_sha256'])
+                or not all(response.matches(ingress.REF, site[key]) for key in ('site_id', 'system_id'))):
+            raise ValueError('exact installed site and registry scope required')
+
+        self.keys_dir, self.origin, self.public = keys_dir, origin, public
+        self.binding = site | {'release_sha256': release}
+
+    def verify(self, ticket, grant):
+        def load(name):
+            return decode(read_regular(self.keys_dir/name, 8192, private=True))
+
+        selection = load('selection.json')
+        activation = load('activation.json')
+        selected = authentic(selection, self.public['owner'], domain=response.SITE_SELECTION_DOMAIN)
+        authorized = authentic(activation, self.public['owner'], domain=response.SITE_ACTIVATION_DOMAIN)
+        if (selected.get('schema') != 'twenty-site-enrollment-v1' or selected.get('mode') != 'OBSERVE_ONLY'
+                or selected.get('distribution_sha256') != self.binding['release_sha256'] or selected.get('site_id') != self.binding['site_id']
+                or selected.get('site_package_sha256') != self.binding['site_package_sha256']
+                or selected.get('system_id') != self.binding['system_id'] or grant['deployment'] != self.binding['system_id']
+                or selected.get('registration_sha256') != self.origin['registration_sha256']
+                or selected.get('owner_sha256') != sha256(self.public['owner'].public_bytes_raw()).hexdigest()
+                or ticket['intent'].get('activation_sha256') != digest(activation)
+                or authorized != {'schema': 'twenty-site-activation-v1', 'selection_sha256': digest(selection),
+                                  'grant_sha256': digest(ticket['grant']), 'workspace': grant['workspace'],
+                                  'approver_sha256': sha256(self.public['operator'].public_bytes_raw()).hexdigest(),
+                                  'native_verifier_sha256': sha256(self.public['verifier'].public_bytes_raw()).hexdigest()}):
+            raise BrokerDenied('installed writer site authority differs')
+
+
 class Writer:
     def __init__(self, *, path, audience, active_grant, keys, receipt_key, origin,
-                 origin_sha256, now_ns=time.time_ns, deadline_clock=None):
+                 origin_sha256, now_ns=time.time_ns, deadline_clock=None, site=None):
         self.path, self.audience = Path(path), audience
         self.active_grant, self.keys = active_grant, keys
         self.receipt_key, self.origin, self.now_ns = receipt_key, origin, now_ns
         self.origin_sha256 = origin_sha256
         self.deadline_clock = deadline_clock
+        self.site = site
         if not response.matches(ingress.HEX, origin_sha256):
             raise BrokerDenied('pinned private origin required')
         if set(keys) != {'owner', 'witness', 'operator', 'broker', 'verifier'}:
@@ -113,10 +155,13 @@ class Writer:
                 'PRIMARY KEY(deployment,workspace,credential));'
                 'CREATE TABLE IF NOT EXISTS authority (id INTEGER PRIMARY KEY CHECK(id=1), '
                 'binding TEXT NOT NULL);')
-            identity = digest({'audience': audience, 'origin_sha256': origin_sha256, 'keys': {
+            authority = {'audience': audience, 'origin_sha256': origin_sha256, 'keys': {
                 name: public.public_bytes_raw().hex()
                 for name, public in (keys | {'receipt': receipt_key.public_key()}).items()
-            }})
+            }}
+            if site is not None:
+                authority['site'] = site.binding
+            identity = digest(authority)
             db.execute('INSERT OR IGNORE INTO authority VALUES(1,?)', (identity,))
             if db.execute('SELECT binding FROM authority WHERE id=1').fetchone()[0] != identity:
                 raise BrokerDenied('stored credential writer authority differs')
@@ -132,9 +177,15 @@ class Writer:
         if grant['origin_sha256'] != self.origin_sha256 or self.origin.workspace() != grant['workspace']:
             raise BrokerDenied('native origin binding disagrees')
 
-    def dispatch(self, envelope):
+    def verify_request(self, envelope):
         ticket, grant, preflight = response.verify_ticket(
             envelope, self.keys, self.active_grant(), self.audience, self.now_ns())
+        if self.site is not None:
+            self.site.verify(ticket, grant)
+        return ticket, grant, preflight
+
+    def dispatch(self, envelope):
+        ticket, grant, preflight = self.verify_request(envelope)
         response.live_deadline(grant, self.deadline_clock, 'writer', ticket['expires_ns'])
         self.verify_origin(grant)
         target = grant['credential']
@@ -158,8 +209,7 @@ class Writer:
 
         def authorize_send():
             nonlocal dispatch_time
-            current = self.active_grant()
-            response.verify_ticket(envelope, self.keys, current, self.audience, self.now_ns())
+            self.verify_request(envelope)
             dispatch_time = self.now_ns()
             expires = min(ticket['expires_ns'], ingress.expiry_ns(preflight['expires_at']))
             if dispatch_time >= expires:
@@ -250,7 +300,7 @@ class Server(http.server.ThreadingHTTPServer):
             raise
 
 
-def main():
+def main(*, installed_release=None):
     os.umask(0o077)
     keys = Path('/run/keys')
     config = decode((keys / 'writer.json').read_bytes())
@@ -267,12 +317,18 @@ def main():
     mode = config.get('deadline_profile', 'wall-v1')
     if mode not in ('wall-v1', response.ELAPSED_SCHEMA):
         raise ValueError('unsupported writer deadline profile')
+    site = None
+    if installed_release is not None:
+        if mode != response.ELAPSED_SCHEMA:
+            raise ValueError('installed writer requires the elapsed deadline profile')
+        site = InstalledSite(keys, installed_release, config['origin'], public)
     clock = DeadlineEpoch() if mode == response.ELAPSED_SCHEMA else None
     with Server(('0.0.0.0', 8443), Handler) as server:
         server.context = tls_context(keys, 'writer', server=True)
         server.writer = Writer(path='/run/journal/credential.sqlite', audience=config['audience'],
                                active_grant=active_grant, keys=public,
-                               receipt_key=receipt_key, origin=origin, origin_sha256=digest(config['origin']), deadline_clock=clock)
+                               receipt_key=receipt_key, origin=origin, origin_sha256=digest(config['origin']),
+                               deadline_clock=clock, site=site)
         server.serve_forever()
 
 

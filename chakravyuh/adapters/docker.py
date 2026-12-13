@@ -65,6 +65,17 @@ class Engine:
         query = urllib.parse.urlencode({'all': '1', 'filters': json.dumps(filters)})
         return sorted(row['Id'] for row in self._get('/containers/json?' + query))
 
+    def project_resources(self, scope, kind):
+        """Return IDs for networks or named volumes of one explicitly selected project."""
+        routes = {'network': '/networks', 'storage': '/volumes'}
+        labels = ['io.chakravyuh.owner=' + scope['owner'], 'io.chakravyuh.instance=' + scope['deployment_id'],
+                  'com.docker.compose.project=' + scope['project']]
+        query = urllib.parse.urlencode({'filters': json.dumps({'label': labels})})
+        result = self._get(routes[kind] + '?' + query)
+        if kind == 'network':
+            return {row['Id'] for row in result}
+        return {row['Name'] for row in result['Volumes'] or []}
+
     def stop(self, native_id, grace_seconds):
         """Restricted helper call. No name lookup, signal selection or retry."""
         if (not re.fullmatch('[a-f0-9]{64}', native_id)
@@ -111,8 +122,8 @@ def binding(kind, info, scope):
     raise RegistrationDenied('unsupported binding')
 
 
-def enroll(registry, *, engine, owner_key, system_id, adapter_id, revision, scope, components, relationships):
-    """Local trusted owner entry point, supplied exact deployer inventory."""
+def prepare_registration(*, engine, system_id, adapter_id, revision, scope, components, relationships):
+    """Read and validate exact native bindings before the owner publishes a revision."""
     rows = []
     for component in components:
         if set(component) != {'id', 'kind', 'native_id'}:
@@ -132,6 +143,12 @@ def enroll(registry, *, engine, owner_key, system_id, adapter_id, revision, scop
                               and c['binding']['service'] == row['binding']['service'])
             if engine.instances(scope, row['binding']['service']) != expected:
                 raise RegistrationDenied('ambiguous service instances')
+    return validate(value)
+
+
+def enroll(registry, *, owner_key, **inventory):
+    """Publish a locally observed owner registration for exact deployer inventory."""
+    value = prepare_registration(**inventory)
     envelope = signed(value, owner_key)
     registry.enroll(envelope)
     return envelope

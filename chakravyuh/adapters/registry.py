@@ -4,17 +4,18 @@ Enrollment is a local owner operation. HTTP observers have no registry writer.
 Historical revisions remain available after retirement or replacement.
 """
 
-from contextlib import contextmanager
+from contextlib import closing, contextmanager
 import fcntl
 import json
 import os
 from pathlib import Path
 import re
 import sqlite3
+from tempfile import TemporaryDirectory
 
 from cryptography.exceptions import InvalidSignature
 
-from chakravyuh.decision_log import _private
+from chakravyuh.decision_log import _private, _sync_directory
 from chakravyuh.evidence import canonical, digest
 
 DOMAIN = b'CHAKRAVYUH-ADAPTER-REGISTRATION-v1\0'
@@ -93,6 +94,45 @@ def verified(envelope, public):
         raise RegistrationDenied('registration unverified') from error
 
 
+REGISTRY_SQL = '''
+                CREATE TABLE IF NOT EXISTS revisions(system TEXT, revision INTEGER, envelope TEXT,
+                    PRIMARY KEY(system,revision));
+                CREATE TABLE IF NOT EXISTS active(system TEXT PRIMARY KEY, revision INTEGER);
+                CREATE TABLE IF NOT EXISTS natives(engine TEXT, kind TEXT, native TEXT, system TEXT,
+                    PRIMARY KEY(engine,kind,native));
+                CREATE TABLE IF NOT EXISTS owner(id INTEGER PRIMARY KEY CHECK(id=1), public TEXT);
+            '''
+
+
+def verify_database(db, owner_public):
+    """Check an existing owner registry against the schema produced by this release."""
+    query = 'SELECT type, name, tbl_name, sql FROM sqlite_schema ORDER BY type, name'
+    template = sqlite3.connect(':memory:')
+    try:
+        template.executescript(REGISTRY_SQL)
+        expected = template.execute(query).fetchall()
+    finally:
+        template.close()
+    if (db.execute(query).fetchmany(len(expected) + 1) != expected
+            or db.execute('SELECT id, public FROM owner').fetchmany(2) != [(1, owner_public.public_bytes_raw().hex())]):
+        raise RegistrationDenied('existing destination differs from the owner registry')
+
+
+def retired_predecessor(db, owner, system, expected_pin):
+    """Return the exact last signed revision only after retirement released its native claims."""
+    row = db.execute('SELECT revision,envelope FROM revisions WHERE system=? ORDER BY revision DESC LIMIT 1',
+                     (system,)).fetchone()
+    if not row or not identifier(expected_pin, 64):
+        raise RegistrationDenied('reviewed retired predecessor required')
+    envelope = json.loads(row[1])
+    value = verified(envelope, owner)
+    if (digest(envelope) != expected_pin or value['system_id'] != system or value['revision'] != row[0]
+            or db.execute('SELECT 1 FROM active WHERE system=?', (system,)).fetchone()
+            or db.execute('SELECT 1 FROM natives WHERE system=? LIMIT 1', (system,)).fetchone()):
+        raise RegistrationDenied('registration differs from the retired predecessor')
+    return value
+
+
 class Registry:
     verify = staticmethod(verified)
 
@@ -100,33 +140,47 @@ class Registry:
     def native_keys(value):
         return [(value['engine']['id'], row['kind'], row['native_id']) for row in value['components']]
 
-    def __init__(self, path, owner_public):
+    def __init__(self, path, owner_public, *, strict_schema=False):
+        self.strict_schema = strict_schema
         self.path, self.owner_public = Path(path).absolute(), owner_public
         _private(self.path.parent, directory=True)
+        lock = self.path.parent/'lifecycle.lock'
+        descriptor = os.open(lock, os.O_CREAT | os.O_RDONLY | os.O_NOFOLLOW, 0o600)
+        os.close(descriptor)
+        _private(lock)
+        if strict_schema:
+            self._open_strict_registry()
+            return
         try:
             descriptor = os.open(self.path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW, 0o600)
         except FileExistsError:
             pass
         else:
             os.close(descriptor)
-        _private(self.path)
-        lock = self.path.parent/'lifecycle.lock'
-        descriptor = os.open(lock, os.O_CREAT | os.O_RDONLY | os.O_NOFOLLOW, 0o600)
-        os.close(descriptor)
-        _private(lock)
         with self.connect() as db:
-            db.executescript('''
-                CREATE TABLE IF NOT EXISTS revisions(system TEXT, revision INTEGER, envelope TEXT,
-                    PRIMARY KEY(system,revision));
-                CREATE TABLE IF NOT EXISTS active(system TEXT PRIMARY KEY, revision INTEGER);
-                CREATE TABLE IF NOT EXISTS natives(engine TEXT, kind TEXT, native TEXT, system TEXT,
-                    PRIMARY KEY(engine,kind,native));
-                CREATE TABLE IF NOT EXISTS owner(id INTEGER PRIMARY KEY CHECK(id=1), public TEXT);
-            ''')
+            db.executescript(REGISTRY_SQL)
             public = owner_public.public_bytes_raw().hex()
             db.execute('INSERT OR IGNORE INTO owner VALUES(1,?)', (public,))
             if db.execute('SELECT public FROM owner WHERE id=1').fetchone()[0] != public:
                 raise RegistrationDenied('owner key differs')
+
+    def _open_strict_registry(self):
+        with lifecycle(self.path):
+            try:
+                _private(self.path)
+            except FileNotFoundError:
+                # Publish a complete owner-bound database without replacing any concurrent destination.
+                with TemporaryDirectory(dir=self.path.parent, prefix='.registry-') as staging:
+                    staged = Path(staging)/'registry.sqlite'
+                    staged.touch(mode=0o600, exist_ok=False)
+                    with closing(sqlite3.connect(staged)) as db, db:
+                        db.execute('PRAGMA synchronous=FULL')
+                        db.executescript(REGISTRY_SQL)
+                        db.execute('INSERT INTO owner VALUES(1,?)', (self.owner_public.public_bytes_raw().hex(),))
+                    os.link(staged, self.path, follow_symlinks=False)
+                    _sync_directory(self.path.parent)
+            with self.connect() as db:
+                verify_database(db, self.owner_public)
 
     @contextmanager
     def connect(self):
@@ -135,20 +189,26 @@ class Registry:
             raise RegistrationDenied('registry capacity')
         db = sqlite3.connect(self.path, timeout=2, isolation_level=None)
         try:
+            if self.strict_schema:
+                db.execute('PRAGMA trusted_schema=OFF')
             db.execute('PRAGMA synchronous=FULL')
             yield db
         finally:
             db.close()
 
-    def enroll(self, envelope):
-        return self._enroll(envelope, None)
+    def enroll(self, envelope, *, retired_pin=None):
+        return self._enroll(envelope, None, retired_pin=retired_pin)
 
-    def _enroll(self, envelope, before_commit):
+    def _enroll(self, envelope, before_commit, *, retired_pin=None):
         value = self.verify(envelope, self.owner_public)
         system, revision = value['system_id'], value['revision']
         with lifecycle(self.path), self.connect() as db:
             db.execute('BEGIN IMMEDIATE')
             try:
+                if self.strict_schema:
+                    verify_database(db, self.owner_public)
+                if retired_pin is not None:
+                    retired_predecessor(db, self.owner_public, system, retired_pin)
                 previous = db.execute('SELECT revision,envelope FROM revisions WHERE system=? '
                                       'ORDER BY revision DESC LIMIT 1', (system,)).fetchone()
                 if revision != (previous[0] if previous else 0) + 1:
@@ -182,14 +242,19 @@ class Registry:
             db.execute('BEGIN IMMEDIATE')
             try:
                 _active(db, self.owner_public, system, self.verify)
-                changed = db.execute('DELETE FROM active WHERE system=? AND revision=?', (system, expected_revision)).rowcount
-                if changed != 1:
-                    raise RegistrationDenied('registration moved')
-                db.execute('DELETE FROM natives WHERE system=?', (system,))
+                release_claims(db, system, expected_revision)
                 db.execute('COMMIT')
             except Exception:
                 db.execute('ROLLBACK')
                 raise
+
+
+def release_claims(db, system, expected_revision):
+    """Release this revision inside the caller's verified write transaction."""
+    changed = db.execute('DELETE FROM active WHERE system=? AND revision=?', (system, expected_revision)).rowcount
+    if changed != 1:
+        raise RegistrationDenied('registration moved')
+    db.execute('DELETE FROM natives WHERE system=?', (system,))
 
 
 def _active(db, owner_public, system, verify):

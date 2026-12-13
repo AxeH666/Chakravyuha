@@ -1,0 +1,106 @@
+{
+  "date": "2026-12-10",
+  "status": "PASS_SCOPED_INSTALLED_RESPONSE_RECOVERY",
+  "scope": "Installed Twenty broker, signed site, same selected activation and independent native readback in an owned isolated Ubuntu CRM fixture.",
+  "platform": {
+    "kernel": "6.8.0-147-generic",
+    "os": "Ubuntu 24.04.5 LTS",
+    "docker": "29.9.3",
+    "compose": "5.7.0"
+  },
+  "source": {
+    "commit": "b6d69dfbf14ac57754d7e80f529b53f3ac6eb3c3",
+    "tree": "4e3dc8b31a583e273c0435345aabe060a0d2ad4d"
+  },
+  "attempt": "915b2d8409c84eefa9124fad21347c92",
+  "release_sha256": "aa2243c6463558f1c90fbc1ce79428ef2b1ded4e7187cc9c88650290ebbafaa3",
+  "site_sha256": "87690d1c369cd2b91d71da7785335f7df493231caf30c56e1522d72a144a8215",
+  "activation_sha256": "1ba7035182f006df1895871b4f09d57756f78015d315ed0d5c93d669839e3643",
+  "broker_history": [
+    "requested",
+    "awaiting_approval",
+    "approved",
+    "executing",
+    "executed",
+    "verified"
+  ],
+  "initial_process_exit_code": 1,
+  "execute_submission_to_first_exit_ms": 164.089686,
+  "same_writer_epoch": true,
+  "new_broker_epoch": true,
+  "same_retained_ticket_and_receipt": true,
+  "state_before_independent_readback": "executed awaiting verification",
+  "state_after_independent_readback": "verified",
+  "writer_claims": 1,
+  "target_statuses": [
+    403,
+    403,
+    403
+  ],
+  "protected_bytes": [
+    0,
+    0,
+    0
+  ],
+  "sibling_reads": 3,
+  "business_workflows": 2,
+  "retired_replay": "PASS",
+  "current_protection_from_historical_export": "UNKNOWN",
+  "operator_reply_fault": {
+    "method": "operator output pipe closed before the one execute command",
+    "real_process_failure": "BrokenPipeError, first process exited before any reply could be received.",
+    "restart": "A different installed broker process and new challenge reopened the same persisted journal under the same selected activation. The writer epoch was unchanged.",
+    "writer_transport": "Ordinary native writer transport completed. The broker had durably recorded executed before its console reply failed.",
+    "proof_available_only_after_independent_readback": true,
+    "terminal_execute_unchanged": true,
+    "issued_second_dispatch": false,
+    "first_trace_sha256": "661c4dfe329fc1c8e5f0d2e8f8c8ea2dd75e4d6d0556ce431a30b4dc66ac544a"
+  },
+  "focused_regression": {
+    "passed": 47,
+    "failures": 0,
+    "log_sha256": "e1dfc08b2820f4902a930030042e8b282d5f4a817292ad174ab12d96917c339f",
+    "launch_note": "An earlier invocation named an absent test module. The corrected run executed all 47 tests in the five existing selected suites."
+  },
+  "independent_review": {
+    "reviewer": "Separate Codex reviewer",
+    "verdict": "PASS_SCOPED_INSTALLED_RESPONSE_RECOVERY",
+    "scope": "Exact source and signed installed files, fault and process boundary, signed original approval and durable native receipt, one broker and writer claim, independent readback, both signed retirements, offline proof and guest closure.",
+    "runtime_edge_image": "sha256:713bb146f1a7c97ebc70e13d259f77ff36f2c5d00f3145677816af5af9bd1530",
+    "runtime_writer_readback_and_business_image": "sha256:265680bc684a1ad4d8607902f134dc734816652d15c077ee47ad9bfef32f7386",
+    "retired_registry_active_rows": 0,
+    "retired_registry_native_claims": 0
+  },
+  "closure": {
+    "remaining_containers": 0,
+    "remaining_volumes": 0,
+    "networks": "Docker defaults",
+    "guest_powered_off": true,
+    "qcow2_check_errors": 0
+  },
+  "private_artifact_sha256": {
+    "broker_final.py": "5a5a2e468058813286fe8a8fea44dcf5267cc797aa3bbfe77f6cb74de66bfec7",
+    "verify.py": "8b55a06f58c4ff966eaf2885e7b37eca49db15488493a05d791700f5235b4cbd",
+    "inputs.sha256": "eead669469a4e742cd7a98c404cc84ddf498fb6ceca87ef98d596b2bcddfdb0d",
+    "ledger.json": "23ee49b25db07a7ac8744d89ad6ac5bea65803d8d6c921bb3884f65b74dad9a7",
+    "native.log": "b8fb4c0d9f555a213bee2a9820c7a91eb57c9d3f45d5cfc4edc5927a79f1aab5",
+    "verified.json": "e91d286c2d13d076f3a2900516cc517c229cb456170ef07b3cd9cf520c8170f8",
+    "guest-closure.log": "9d85e286f8ebcf61bb1099065b97ab1ca812fdb3be63a1d20f4ec4349541e5a5",
+    "disk.json": "e236f029266bfc14dc63bf6e91a310fd25ec5f849ea698511dd880ea0e70b133",
+    "retained/operator-reply-loss.json": "42998a72a918668ca8fc30fe5eafc2a9d97d09a8378dffa98a941dd877344aaf",
+    "retained/broker.sqlite": "ec341ddbb3a805d0f6a42d40392f49c4e6c041db0086e4b6cd807f12592afb95",
+    "retained/writer.sqlite": "2b292635a242b712f8cc3957a66bf9716cbc361ef6a296c5bc743e5eb681971b",
+    "retained/writer-dispatch-ticket.json": "5fbd17c30db0efad6002089eb60107d271729aaa736743c9c2f12c743633e362",
+    "retained/first-broker.stderr": "661c4dfe329fc1c8e5f0d2e8f8c8ea2dd75e4d6d0556ce431a30b4dc66ac544a",
+    "retained/broker-export.json": "01e79ee8e909318bd272c5c966af0e61d411b0eba24104012c5fe53826ed8d1d",
+    "retained/native-verification-snapshot.json": "a5d06591e03faac21b858276cc216866955210593a11c684e991dc85121cfdd8",
+    "retained/verification-snapshot.json": "f4a3955dd5ecf5f1d69d2346ebb2653607dc47145d15789a64d0f9ab062fe240",
+    "retained/successor-retirement.json": "e4c70bcdbbb7a0f0265688436546e99a25cda2a7abfe335b7ec52e45248ff732"
+  },
+  "retained_private_directory": "stage6-broker-lost-operator-reply-M984bCDZ",
+  "limits": [
+    "The fault interrupted the console acknowledgement after the native writer completed. Writer reply loss or an arbitrary interruption point has different semantics.",
+    "Broken pipe, process identities, epochs and preproof negative commands are local harness observations. Native effect, exact ticket, journal, writer receipt, and independent readback are cryptographically checked.",
+    "One same-owner synthetic fixture and one installed broker request. Customer-operating, different-activation handoff, independent custody and full release retain their requirements."
+  ]
+}

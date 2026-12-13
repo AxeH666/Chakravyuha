@@ -1,0 +1,69 @@
+{
+  "activation": "WITHHELD",
+  "checks": {
+    "cold-install": {
+      "exit_code": 0,
+      "seconds": 1.962
+    },
+    "cold-preflight": {
+      "exit_code": 0,
+      "seconds": 2.744
+    },
+    "cold-readback": {
+      "exit_code": 0,
+      "seconds": 0.737
+    },
+    "cross-version-site-refused": {
+      "exit_code": 1,
+      "seconds": 0.694
+    },
+    "rollback-console-help": {
+      "exit_code": 0,
+      "seconds": 0.411
+    },
+    "rollback-readback": {
+      "exit_code": 0,
+      "seconds": 0.707
+    },
+    "upgrade-console-help": {
+      "exit_code": 0,
+      "seconds": 0.42
+    },
+    "upgrade-install": {
+      "exit_code": 0,
+      "seconds": 1.94
+    },
+    "upgrade-preflight": {
+      "exit_code": 0,
+      "seconds": 2.657
+    },
+    "upgrade-readback": {
+      "exit_code": 0,
+      "seconds": 0.672
+    }
+  },
+  "network": "isolated loopback",
+  "product_acceptance": "INCOMPLETE",
+  "provider_calls": 0,
+  "retired_receipts": 2,
+  "source_bindings": {
+    "base": {
+      "bootstrap": "b24f30c639fe2dec0713c4d62534c11ca2a67e3a86be34e68f92628282f20eb1",
+      "console": "960cea36d70af4485717d137084ac1e75456e50d1e3a4444f61f4f63cf630193",
+      "site": "d1292def92191ab92b4b99c295ee763043cbbb525c9b52a374f652c877744613",
+      "source": "1a5e692d325c523b9545ac4df93124239dbaa48d"
+    },
+    "candidate": {
+      "bootstrap": "b24f30c639fe2dec0713c4d62534c11ca2a67e3a86be34e68f92628282f20eb1",
+      "console": "5627f4d64aa40015e70860d17e4f86db3ba332b276c4aed4c824bccce699d4b0",
+      "site": "eb729e4cdb348722e8219505be6f6a959af91bb216d5a3c92a434b09aca63ac7",
+      "source": "3972733db5bc186998a94a8e21ddd22b9e4c0ebe"
+    }
+  },
+  "recorded_date": "2026-12-12",
+  "environment": "isolated Ubuntu 24.04.5 LTS qualification guest, non-root, loopback-only",
+  "source_installations": "fresh signed console and site packages with matching selected site identity and separate prefixes",
+  "disk_check_errors": 0,
+  "native_protection_observed": false,
+  "operator_hands_on_time_measured": false
+}

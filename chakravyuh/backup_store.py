@@ -26,13 +26,14 @@ ARTIFACT_FILES = FILES | {'artifacts.json'}
 MAX_FILE = 32 * 1024 * 1024
 
 
-def private(path, *, directory=False):
+def private(path, *, directory=False, root=None):
     path = Path(path)
-    base = runtime.ROOT / '.local'
-    if not path.is_absolute() or path == base or not path.is_relative_to(base):
+    root = runtime.ROOT if root is None else Path(root)
+    base = root / '.local'
+    if not path.is_absolute() or '..' in path.parts or path == base or not path.is_relative_to(base):
         raise runtime.RuntimeFailure('local owned backup path required')
     for item in (path, *path.parents):
-        if item == runtime.ROOT:
+        if item == root:
             break
         info = item.lstat()
         # The inventory parent may be searchable; every actual state/custody
