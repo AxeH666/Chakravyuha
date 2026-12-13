@@ -57,7 +57,7 @@ class Broker:
             and (payload["instance"] is None or identifier(payload["instance"], 64))) else {}
 
     def __init__(self, path, *, key, evidence_key, operator_key, registry, targets,
-                 verify_revocation, runtime_supervisor=None, now_ns=time.time_ns, journal_root=None):
+                 verify_revocation, runtime_supervisor=None, now_ns=time.time_ns, journal_root=None, require_existing=False):
         # Constructor inputs are trusted owner configuration, never model fields.
         self.key, self.evidence_key, self.operator_key = key, evidence_key, operator_key
         self.registry, self._targets = registry, {}
@@ -66,11 +66,21 @@ class Broker:
         self.lock = threading.RLock()
         path = Path(path)
         files.private(path.parent, directory=True, root=journal_root)
-        if path.exists():
+        if require_existing or path.exists():
             files.private(path, root=journal_root)
         else:
             os.close(os.open(path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600))
-        self.db = sqlite3.connect(path, timeout=2, isolation_level=None, check_same_thread=False)
+        # Creation is explicit above. SQLite must not initialize a replacement if the path disappears.
+        self.db = sqlite3.connect(path.absolute().as_uri() + '?mode=rw', uri=True, timeout=2,
+                                  isolation_level=None, check_same_thread=False)
+        if require_existing:
+            try:
+                stored = self.db.execute('SELECT policy FROM policy_binding WHERE id=1').fetchone()
+                if stored != (self.policy_id,):
+                    raise BrokerDenied('existing activation journal unavailable')
+            except Exception:
+                self.db.close()
+                raise
         self.db.row_factory = sqlite3.Row
         self.db.executescript("""
             PRAGMA journal_mode=WAL;

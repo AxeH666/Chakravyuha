@@ -62,7 +62,8 @@ class SiteCredentialBroker(response.CredentialBroker):
 
 
 def open_site_broker(path, *, installation, selection_path, activation_path, activation_sha256,
-                     origin, active_grant, keys, key, transport, deadline_clock, now_ns=time.time_ns, journal_root=None):
+                     origin, active_grant, keys, key, transport, deadline_clock, now_ns=time.time_ns,
+                     journal_root=None, require_existing=False):
     """Check site authority whenever the broker reads its live grant."""
     def authorized_grant():
         try:
@@ -85,4 +86,5 @@ def open_site_broker(path, *, installation, selection_path, activation_path, act
         path, registry_path=installation['registry_path'], active_grant=authorized_grant,
         keys=keys, key=key, transport=transport,
         deadline_clock=deadline_clock, activation_sha256=activation_sha256, now_ns=now_ns, journal_root=journal_root,
+        require_existing=require_existing,
     )

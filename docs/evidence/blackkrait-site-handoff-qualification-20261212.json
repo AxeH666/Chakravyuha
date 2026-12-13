@@ -1,0 +1,31 @@
+{
+  "archive_checkpoint_verified": true,
+  "broker_writer_transport": "loopback mTLS, real broker and writer journals, deterministic synthetic application origin",
+  "entry_image_inventory_restored": true,
+  "environment": "Ubuntu 24.04.5 LTS, Linux 6.8.0-147-generic",
+  "fixture_custody_sha256": "5d3a0810ba6feb121d22d76e970a9171464a9cc75fd907f569698fb1d9f4e6f3",
+  "formal_independent_custody": "BLOCKED",
+  "guest_disk_check_errors": 0,
+  "independent_readback_proofs_verified": 1,
+  "live_twenty_cutover": "NOT TESTED",
+  "managed_inventory_present": true,
+  "provider_calls": 0,
+  "schema": "chakravyuh.blackkrait-site-handoff-qualification.v1",
+  "separate_role_keys_verified": 7,
+  "signed_lifecycle_records": 4,
+  "signed_package_sha256": "22b42cea1bcbdcdc318ec0d7562688db47b967b1fcaa098dc11306b85d29811f",
+  "signed_response_receipts_verified": 2,
+  "site_id": "0e40dcb4d9ec87438e292c6979d9ebb3",
+  "site_label": "BlackKrait Qualification Site 01",
+  "source": "f6f5ca854ca2fbc80fabfd16451bf7eac699e27a",
+  "test_logs": {
+    "handoff-tests.log": {
+      "count": 2,
+      "sha256": "7646b6e0e46926f3a18d50aab3e0ec5ba42f775d766d7aa9cbc152c9e1229bdc"
+    },
+    "regressions.log": {
+      "count": 39,
+      "sha256": "38a7be8e22e3d8d0e32c4b9251854e3abd3271092d14d0f37aa066ebffa9e84a"
+    }
+  }
+}

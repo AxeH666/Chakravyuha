@@ -85,7 +85,7 @@ class DistributionTests(unittest.TestCase):
 
     def test_historical_browser_requires_complete_signed_inventory(self):
         files = {name: data for name, data in self.files.items()
-                 if name not in (*distribution.VIEW_INPUTS, *distribution.EXECUTABLES)}
+                 if name not in (*distribution.HANDOFF_INPUTS, *distribution.VIEW_INPUTS, *distribution.EXECUTABLES)}
         for added in ((), (distribution.VIEW_INPUTS[0],), (distribution.VIEW_INPUTS[-1],), distribution.VIEW_INPUTS):
             with self.subTest(added=added):
                 inventory = files | {name: self.files[name] for name in added} | distribution.EXECUTABLES
@@ -100,7 +100,7 @@ class DistributionTests(unittest.TestCase):
                         self.verify()
 
     def test_writer_only_release_can_be_verified_but_cannot_supply_receipt_reader(self):
-        files = {name: body for name, body in self.files.items() if name not in distribution.RECEIPT_INPUTS + distribution.BROKER_INPUTS + distribution.REGISTRATION_INPUTS + distribution.ORIGIN_INPUTS + distribution.RETIREMENT_INPUTS + distribution.VIEW_INPUTS}
+        files = {name: body for name, body in self.files.items() if name not in distribution.RECEIPT_INPUTS + distribution.BROKER_INPUTS + distribution.REGISTRATION_INPUTS + distribution.ORIGIN_INPUTS + distribution.RETIREMENT_INPUTS + distribution.VIEW_INPUTS + distribution.HANDOFF_INPUTS}
         manifest = self.manifest | {'files': {name: distribution.file_record(body) for name, body in files.items()}}
         envelope = {'value': manifest, 'signature': self.key.sign(
             distribution.DOMAIN + distribution.canonical(manifest)).hex()}
@@ -111,7 +111,7 @@ class DistributionTests(unittest.TestCase):
             distribution.verify_twenty_receipt(args)
 
     def test_receipt_only_release_cannot_start_customer_broker(self):
-        files = {name: body for name, body in self.files.items() if name not in distribution.BROKER_INPUTS + distribution.REGISTRATION_INPUTS + distribution.ORIGIN_INPUTS + distribution.RETIREMENT_INPUTS + distribution.VIEW_INPUTS}
+        files = {name: body for name, body in self.files.items() if name not in distribution.BROKER_INPUTS + distribution.REGISTRATION_INPUTS + distribution.ORIGIN_INPUTS + distribution.RETIREMENT_INPUTS + distribution.VIEW_INPUTS + distribution.HANDOFF_INPUTS}
         manifest = self.manifest | {'files': {name: distribution.file_record(body) for name, body in files.items()}}
         envelope = {'value': manifest, 'signature': self.key.sign(
             distribution.DOMAIN + distribution.canonical(manifest)).hex()}
@@ -122,7 +122,7 @@ class DistributionTests(unittest.TestCase):
             distribution.twenty_broker(args)
 
     def test_prior_registration_release_cannot_issue_grants_through_current_bootstrap(self):
-        files = {name: data for name, data in self.files.items() if name not in distribution.ORIGIN_INPUTS + distribution.RETIREMENT_INPUTS + distribution.VIEW_INPUTS}
+        files = {name: data for name, data in self.files.items() if name not in distribution.ORIGIN_INPUTS + distribution.RETIREMENT_INPUTS + distribution.VIEW_INPUTS + distribution.HANDOFF_INPUTS}
         manifest = self.manifest | {'files': {name: distribution.file_record(data) for name, data in files.items()}}
         envelope = {'value': manifest, 'signature': self.key.sign(
             distribution.DOMAIN + distribution.canonical(manifest)).hex()}
@@ -134,7 +134,7 @@ class DistributionTests(unittest.TestCase):
             distribution.twenty(args)
 
     def test_prior_origin_release_cannot_run_registration_retirement(self):
-        files = {name:data for name,data in self.files.items() if name not in (distribution.RETIREMENT_INPUTS + distribution.VIEW_INPUTS)}
+        files = {name:data for name,data in self.files.items() if name not in (distribution.RETIREMENT_INPUTS + distribution.VIEW_INPUTS + distribution.HANDOFF_INPUTS)}
         manifest = self.manifest | {'files': {name: distribution.file_record(data) for name, data in files.items()}}
         envelope = {'value': manifest, 'signature': self.key.sign(
             distribution.DOMAIN + distribution.canonical(manifest)).hex()}

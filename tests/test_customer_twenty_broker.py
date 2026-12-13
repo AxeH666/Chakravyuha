@@ -23,6 +23,7 @@ class CustomerBrokerTests(TestCase):
         lab = registered.TwentyEnrollmentTests()
         lab.setUp()
         self.addCleanup(lab.doCleanups)
+        self.installation_fixture = lab
         case = credential.CredentialResponseTests()
         case.setUp()
         self.addCleanup(case.doCleanups)
