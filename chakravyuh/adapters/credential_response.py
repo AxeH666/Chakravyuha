@@ -228,7 +228,7 @@ class CredentialBroker(Broker):
     checkpoint_domain, source_domain = CHECKPOINT_DOMAIN, ingress.DECISION_DOMAIN
 
     def __init__(self, path, *, active_grant, key, keys, transport, now_ns=time.time_ns, deadline_clock=None,
-                 activation_sha256=None, journal_root=None):
+                 activation_sha256=None, journal_root=None, require_existing=False):
         if set(keys) != {'owner', 'witness', 'operator', 'receipt', 'verifier'}:
             raise BrokerDenied('finite credential authority required')
         distinct_keys([key.public_key(), *keys.values()])
@@ -242,7 +242,8 @@ class CredentialBroker(Broker):
         self.deadline_clock = deadline_clock
         self.transport = transport
         super().__init__(path, key=key, evidence_key=keys['witness'], operator_key=keys['operator'],
-                         registry=None, targets={}, verify_revocation=None, now_ns=now_ns, journal_root=journal_root)
+                         registry=None, targets={}, verify_revocation=None, now_ns=now_ns, journal_root=journal_root,
+                         require_existing=require_existing)
         self.db.execute('CREATE TABLE IF NOT EXISTS credential_claims ('
                         'deployment TEXT, workspace TEXT, credential TEXT, request TEXT UNIQUE, '
                         'grant TEXT NOT NULL, PRIMARY KEY(deployment, workspace, credential))')

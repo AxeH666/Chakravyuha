@@ -57,9 +57,10 @@ REGISTRATION_INPUTS = ('tools/customer_twenty_registration.py',)
 ORIGIN_INPUTS = ('chakravyuh/adapters/twenty_origin.py',)
 RETIREMENT_INPUTS = ('tools/customer_twenty_retirement.py',)
 VIEW_INPUTS = ('web/index.html', 'web/app.js', 'web/app.css')
+HANDOFF_INPUTS = ('chakravyuh/adapters/site_activation.py',)
 WRITER_ARCHIVE = 'twenty-runtime.zip'
 INPUTS = (CONSOLE_INPUTS + ENROLLMENT_INPUTS + AUTHORITY_INPUTS + WRITER_INPUTS + RECEIPT_INPUTS
-          + BROKER_INPUTS + REGISTRATION_INPUTS + ORIGIN_INPUTS + RETIREMENT_INPUTS + VIEW_INPUTS)
+          + BROKER_INPUTS + REGISTRATION_INPUTS + ORIGIN_INPUTS + RETIREMENT_INPUTS + VIEW_INPUTS + HANDOFF_INPUTS)
 CONSOLE_ENTRYPOINT = b'''#!/bin/sh
 set -eu
 prefix=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd -P)
@@ -203,7 +204,7 @@ def verify_archive(raw, public_key, expected, *, in_memory=False):
         inputs = CONSOLE_INPUTS
         cumulative = CONSOLE_INPUTS
         for group in (ENROLLMENT_INPUTS, AUTHORITY_INPUTS, WRITER_INPUTS, RECEIPT_INPUTS,
-                      BROKER_INPUTS, REGISTRATION_INPUTS, ORIGIN_INPUTS, RETIREMENT_INPUTS, VIEW_INPUTS):
+                      BROKER_INPUTS, REGISTRATION_INPUTS, ORIGIN_INPUTS, RETIREMENT_INPUTS, VIEW_INPUTS, HANDOFF_INPUTS):
             cumulative += group
             marker = group[1] if group == WRITER_INPUTS else group[0]
             if marker in bundle.namelist():
@@ -601,12 +602,15 @@ def broker_arguments(parser):
         parser.add_argument('--' + option, type=Path, required=True)
     parser.add_argument('--expected-source', required=True)
     parser.add_argument('--system', required=True)
+    parser.add_argument('--activation-profile', choices=('customer-handoff-v1',))
 
 
 def twenty_broker(args):
     manifest, files, artifact = verify(args.package, args.trusted_key, args.expected_source)
     if BROKER_INPUTS[0] not in files:
         raise ValueError('this signed release has no Twenty broker command')
+    if getattr(args, 'activation_profile', None) is not None and not all(name in files for name in HANDOFF_INPUTS):
+        raise ValueError('this signed release has no managed activation lifecycle')
     check_installed_files(args.prefix, files, install_receipt(manifest, artifact))
     options = {key: value for key, value in vars(args).items() if key not in ('cache_dir', 'command')}
     run_authenticated(files, args.cache_dir, 'tools.customer_twenty_broker', [], options, timeout=None)

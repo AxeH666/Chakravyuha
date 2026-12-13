@@ -12,11 +12,11 @@ from zipfile import BadZipFile
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 
 from chakravyuh import authorization, backup_store, runtime
-from chakravyuh.adapters import application_ingress as ingress, credential_response as response
+from chakravyuh.adapters import application_ingress as ingress, credential_response as response, registry
 from chakravyuh.adapters.workload import distinct_keys
 from chakravyuh.authority_clock import DeadlineEpoch
-from chakravyuh.decision_log import _decode
-from chakravyuh.evidence import canonical, digest
+from chakravyuh.decision_log import _decode, _sync_directory
+from chakravyuh.evidence import authentic, canonical, digest, signed
 from chakravyuh.response_broker import BrokerDenied
 from chakravyuh.router import RouterFailure
 from tools import customer_distribution as distribution
@@ -82,12 +82,26 @@ class BrokerSession:
                 or any(site.key_pin(k) in pins.values() for k in
                        (self.key.public_key(), self.keys['witness'], self.keys['receipt'], self.keys['operator']))):
             raise BrokerDenied('separate site and broker roles required')
+        self.requester = None
+        if getattr(args, 'activation_profile', None) == 'customer-handoff-v1':
+            self.requester = authority.public(self.directory/'requester.pub')
+            custodian = authority.public(self.directory/'custodian.pub')
+            distinct_keys([self.key.public_key(), authority.public(args.trusted_key), self.requester, custodian,
+                           *self.keys.values()])
+            if site.key_pin(self.requester) in pins.values() or site.key_pin(custodian) != pins['evidence_custody']:
+                raise BrokerDenied('separate requester authority required')
         self.release = current['distribution_sha256']
         prefix = self.installation['prefix']
         distribution.private_directory(prefix/'.local')
         self.journal = prefix/'.local'/'twenty-broker'
         self.journal.mkdir(mode=0o700, exist_ok=True)
         distribution.private_directory(self.journal)
+        self.handoff_lock = None
+        if self.requester is not None:
+            from chakravyuh.adapters.site_activation import prepare_lock
+            registry_path = self.installation['registry_path']
+            self.handoff_lock = registry_path.with_name(registry_path.name + '.managed-activation.lock')
+            prepare_lock(self.handoff_lock)
         self.transport = WriterTransport(self.directory, self.journal)
         self.clock = DeadlineEpoch()
         self.broker = None
@@ -106,12 +120,96 @@ class BrokerSession:
         origin = site.read_envelope(self.directory/'origin.json')
         if origin['roles']['writer']['release_sha256'] != self.release:
             raise BrokerDenied('native writer release differs')
-        prefix = self.installation['prefix']
-        self.broker = site.open_site_broker(self.journal/'broker.sqlite', installation=self.installation,
+        journal = self.journal
+        if self.requester is not None:
+            _, record = self.activation_status(activation)
+            if record is None:
+                raise BrokerDenied('writer has no record of the selected activation')
+            journal = self.installation['prefix']/'.local'/'twenty-broker'/activation
+            if not (journal/'broker.sqlite').is_file():
+                raise BrokerDenied('existing activation journal unavailable')
+            distribution.private_directory(journal)
+        self.broker = self.open_journal(journal, activation, origin, require_existing=self.requester is not None)
+        self.journal = journal
+        self.transport.journal = journal
+        return {'activation_sha256': activation, 'current_protection': 'UNKNOWN'}
+
+    def open_journal(self, directory, activation, origin, *, require_existing):
+        return site.open_site_broker(directory/'broker.sqlite', installation=self.installation,
             selection_path=self.selection, activation_path=self.directory/'activation.json',
             activation_sha256=activation, origin=origin, active_grant=self.grant, keys=self.keys,
-            key=self.key, transport=self.transport, deadline_clock=self.clock, journal_root=prefix)
-        return {'activation_sha256': activation, 'current_protection': 'UNKNOWN'}
+            key=self.key, transport=self.transport, deadline_clock=self.clock,
+            journal_root=self.installation['prefix'], require_existing=require_existing)
+
+    def activation_status(self, activation):
+        from chakravyuh.adapters.site_activation import RECORD
+
+        result = self.transport.call('authority', {'activation_sha256': activation})
+        scope = result['scope_sha256']
+        if (not response.matches(ingress.HEX, scope)
+                or result['requester_sha256'] != site.key_pin(self.requester)):
+            raise BrokerDenied('writer has different managed authority')
+        if result['record'] is None:
+            return result, None
+        value = authentic(result['record'], self.keys['receipt'], domain=RECORD)
+        if (value.get('scope_sha256') != scope or value.get('activation_sha256') != activation
+                or value.get('action') not in {'activate', 'quiesce', 'retire'}):
+            raise BrokerDenied('writer authority record differs')
+        return result, value
+
+    def require_live(self):
+        if self.requester is not None:
+            _, record = self.activation_status(self.broker.activation_sha256)
+            if record is None or record['action'] != 'activate':
+                raise BrokerDenied('selected activation is limited to read-only reconciliation')
+
+    def archive(self):
+        from chakravyuh.adapters.site_activation import ARCHIVE
+
+        activation = self.broker.activation_sha256
+        status, _ = self.activation_status(activation)
+        self.broker.db.execute('BEGIN')
+        try:
+            checkpoint = self.broker.journal_checkpoint()
+            if checkpoint['value']['count'] > 16384:
+                raise BrokerDenied('journal exceeds archive verification capacity')
+            return {'journal': self.broker.journal(), 'checkpoint': signed({
+                'scope_sha256': status['scope_sha256'], 'activation_sha256': activation,
+                'authority_sha256': digest(status['record']),
+                'checkpoint': checkpoint,
+            }, self.key, domain=ARCHIVE)}
+        finally:
+            self.broker.db.rollback()
+
+    def handoff(self):
+        from chakravyuh.adapters.site_activation import ORDER
+
+        command = _decode(distribution.read_regular(self.directory/'handoff.json', 16384, private=True))
+        order = authentic(command['order'], self.keys['owner'], domain=ORDER)
+        if order.get('action') != 'activate':
+            return self.transport.call('handoff', command)
+        with registry.lifecycle(self.installation['registry_path']):
+            current, pin = enrollment.current_site(**self.installation, owner=self.keys['owner'], for_response=True)
+            selection = site.read_envelope(self.selection)
+            origin = site.read_envelope(self.directory/'origin.json')
+            activation = site.read_envelope(self.directory/'activation.json')
+            if (digest(activation) != order.get('activation_sha256')
+                    or authentic(activation, self.keys['owner'], domain=site.ACTIVATION_DOMAIN)
+                    != site.activation_value(selection, current, pin, self.grant(), origin, self.keys)):
+                raise BrokerDenied('handoff differs from the current enrolled activation')
+            # Only a writer with no history for this activation can authorize journal creation.
+            # Finish and sync initialization before sending the first activation order.
+            pin = digest(activation)
+            _, prior = self.activation_status(pin)
+            if prior is None:
+                journal = self.installation['prefix']/'.local'/'twenty-broker'/pin
+                journal.mkdir(mode=0o700, exist_ok=True)
+                distribution.private_directory(journal)
+                prepared = self.open_journal(journal, pin, origin, require_existing=False)
+                prepared.db.close()
+                for directory in (journal, journal.parent, journal.parent.parent):
+                    _sync_directory(directory)
+            return self.transport.call('handoff', command)
 
     def native_receipt(self, request_id):
         state = self.broker.get(request_id)
@@ -131,6 +229,14 @@ class BrokerSession:
     def handle(self, message):
         if not isinstance(message, dict):
             raise BrokerDenied('command object required')
+        if self.handoff_lock is not None and message.get('operation') in (
+                'open', 'handoff', 'archive', 'propose', 'approve', 'execute'):
+            from chakravyuh.adapters.site_activation import serialized
+            with serialized(self.handoff_lock):
+                return self._handle(message)
+        return self._handle(message)
+
+    def _handle(self, message):
         op = message.get('operation')
         if op == 'epoch' and set(message) == {'operation'}:
             reply = self.transport.call('epoch', {})
@@ -139,21 +245,39 @@ class BrokerSession:
             return {'broker_epoch': self.clock.challenge(), 'writer_epoch': reply['writer_epoch']}
         if op == 'open' and set(message) == {'operation', 'activation_sha256'}:
             return self.open(message['activation_sha256'])
+        if self.requester is not None and op == 'authority' and set(message) == {'operation', 'activation_sha256'}:
+            return self.activation_status(message['activation_sha256'])[0]
+        if self.requester is not None and op == 'handoff' and set(message) == {'operation'}:
+            return self.handoff()
         if self.broker is None:
             raise BrokerDenied('selected site activation required')
+        if self.requester is not None and op == 'archive' and set(message) == {'operation'}:
+            return self.archive()
         if op == 'propose' and set(message) == {'operation'}:
+            self.require_live()
+            event = site.read_envelope(self.directory/'event.json')
+            preflight = site.read_envelope(self.directory/'preflight.json')
             intent = {'action': 'revoke_registered_credential', 'grant_id': digest(self.grant()),
                       'activation_sha256': self.broker.activation_sha256,
-                      'event_id': self.broker.ingest(site.read_envelope(self.directory/'event.json')),
-                      'preflight_id': self.broker.ingest(site.read_envelope(self.directory/'preflight.json'))}
+                      'event_id': digest(event), 'preflight_id': digest(preflight)}
+            if self.requester is not None:
+                from chakravyuh.adapters.site_activation import require_request
+                proof = site.read_envelope(self.directory/'request.json')
+                require_request(proof, self.requester, intent, self.broker.now_ns())
+                if self.transport.call('authorize-request', proof) != {'request_id': response.request_identity(intent)}:
+                    raise BrokerDenied('native writer did not authorize the exact request')
+            self.broker.ingest(event)
+            self.broker.ingest(preflight)
             result = self.broker.propose(intent)
             return {'request': result, 'intent': intent}
         if set(message) != {'operation', 'request_id'} or not response.matches(ingress.HEX, message['request_id']):
             raise BrokerDenied('exact request required')
         request_id = message['request_id']
         if op == 'approve':
+            self.require_live()
             return self.broker.approve(request_id, site.read_envelope(self.directory/'approval.json'))
         if op == 'execute':
+            self.require_live()
             return self.broker.execute(request_id)
         if op == 'status':
             return self.broker.get(request_id)

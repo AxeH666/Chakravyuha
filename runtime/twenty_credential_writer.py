@@ -1,6 +1,6 @@
 """Broker-only native key revocation on an enrolled lab Twenty origin."""
 
-from contextlib import closing, contextmanager
+from contextlib import closing, contextmanager, nullcontext
 from hashlib import sha256
 import http.client
 import http.server
@@ -23,6 +23,7 @@ from chakravyuh.decision_log import _private
 from chakravyuh.evidence import authentic, canonical, digest
 from chakravyuh.customer_site_package import read_regular
 from chakravyuh.response_broker import BrokerDenied
+from chakravyuh.router import RouterFailure
 from chakravyuh.transport_budget import Deadline
 from runtime.docker_adapter_host import decode
 
@@ -95,9 +96,10 @@ class InstalledSite:
 
     def __init__(self, keys_dir, release, origin, public):
         site = decode(read_regular(keys_dir/'site-trust.json', 2048, private=True))
+        fields = {'site_id', 'site_package_sha256', 'system_id', 'owner_sha256', 'verifier_sha256'}
         if (origin.get('roles', {}).get('writer', {}).get('release_sha256') != release
-                or not isinstance(site, dict) or set(site) != {'site_id', 'site_package_sha256', 'system_id',
-                                                     'owner_sha256', 'verifier_sha256'}
+                or not isinstance(site, dict) or set(site) not in (fields, fields | {'custodian_sha256'})
+                or ('custodian_sha256' in site and not response.matches(ingress.HEX, site['custodian_sha256']))
                 or site['owner_sha256'] != sha256(public['owner'].public_bytes_raw()).hexdigest()
                 or site['verifier_sha256'] != sha256(public['verifier'].public_bytes_raw()).hexdigest()
                 or not response.matches(ingress.HEX, site['site_package_sha256'])
@@ -131,7 +133,7 @@ class InstalledSite:
 
 class Writer:
     def __init__(self, *, path, audience, active_grant, keys, receipt_key, origin,
-                 origin_sha256, now_ns=time.time_ns, deadline_clock=None, site=None):
+                 origin_sha256, now_ns=time.time_ns, deadline_clock=None, site=None, lifecycle_keys=None):
         self.path, self.audience = Path(path), audience
         self.active_grant, self.keys = active_grant, keys
         self.receipt_key, self.origin, self.now_ns = receipt_key, origin, now_ns
@@ -143,6 +145,15 @@ class Writer:
         if set(keys) != {'owner', 'witness', 'operator', 'broker', 'verifier'}:
             raise BrokerDenied('fixed writer authority required')
         distinct_keys([*keys.values(), receipt_key.public_key()])
+        self.lifecycle = None
+        if lifecycle_keys is not None:
+            if site is None or deadline_clock is None or set(lifecycle_keys) != {'requester', 'custodian'}:
+                raise BrokerDenied('managed lifecycle requires an installed writer and separate roles')
+            distinct_keys([*keys.values(), receipt_key.public_key(), *lifecycle_keys.values()])
+            from chakravyuh.adapters.site_activation import ActivationLedger, key_pin
+            if site.binding.get('custodian_sha256') != key_pin(lifecycle_keys['custodian']):
+                raise BrokerDenied('managed custodian differs from the installed site')
+            self.lifecycle = ActivationLedger(self, **lifecycle_keys)
         _private(self.path.parent, directory=True)
         if not self.path.exists():
             descriptor = os.open(self.path, os.O_CREAT | os.O_EXCL | os.O_WRONLY | os.O_NOFOLLOW, 0o600)
@@ -161,10 +172,14 @@ class Writer:
             }}
             if site is not None:
                 authority['site'] = site.binding
+            if self.lifecycle is not None:
+                authority['activation_scope'] = self.lifecycle.scope
             identity = digest(authority)
             db.execute('INSERT OR IGNORE INTO authority VALUES(1,?)', (identity,))
             if db.execute('SELECT binding FROM authority WHERE id=1').fetchone()[0] != identity:
                 raise BrokerDenied('stored credential writer authority differs')
+            if self.lifecycle is not None:
+                self.lifecycle.initialize(db)
 
     @contextmanager
     def connection(self):
@@ -182,9 +197,16 @@ class Writer:
             envelope, self.keys, self.active_grant(), self.audience, self.now_ns())
         if self.site is not None:
             self.site.verify(ticket, grant)
+        if self.lifecycle is not None:
+            self.lifecycle.require_dispatch(ticket)
         return ticket, grant, preflight
 
     def dispatch(self, envelope):
+        guard = self.lifecycle.serialized() if self.lifecycle is not None else nullcontext()
+        with guard:
+            return self._dispatch(envelope)
+
+    def _dispatch(self, envelope):
         ticket, grant, preflight = self.verify_request(envelope)
         response.live_deadline(grant, self.deadline_clock, 'writer', ticket['expires_ns'])
         self.verify_origin(grant)
@@ -279,11 +301,17 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 result = self.server.writer.dispatch(body)
             elif self.path == '/status' and set(body) == {'request_id'}:
                 result = self.server.writer.status(body['request_id'])
+            elif self.server.writer.lifecycle is not None and self.path == '/authority' and set(body) == {'activation_sha256'}:
+                result = self.server.writer.lifecycle.status(body['activation_sha256'])
+            elif self.server.writer.lifecycle is not None and self.path == '/handoff':
+                result = self.server.writer.lifecycle.apply(body)
+            elif self.server.writer.lifecycle is not None and self.path == '/authorize-request':
+                result = self.server.writer.lifecycle.authorize_request(body)
             else:
                 raise BrokerDenied('writer route denied')
         except (BrokerDenied, ValueError, TypeError, KeyError):
             self.reply(403, {'error': 'writer request refused'})
-        except (OSError, sqlite3.Error, http.client.HTTPException):
+        except (OSError, sqlite3.Error, http.client.HTTPException, RouterFailure):
             self.reply(503, {'error': 'writer state unknown'})
         else:
             self.reply(200, result)
@@ -322,13 +350,20 @@ def main(*, installed_release=None):
         if mode != response.ELAPSED_SCHEMA:
             raise ValueError('installed writer requires the elapsed deadline profile')
         site = InstalledSite(keys, installed_release, config['origin'], public)
+    lifecycle = config.get('activation_profile')
+    lifecycle_keys = None
+    if lifecycle is not None:
+        if lifecycle != 'customer-handoff-v1' or site is None:
+            raise ValueError('unsupported installed activation profile')
+        lifecycle_keys = {role: Ed25519PublicKey.from_public_bytes(read_regular(keys/f'{role}.pub', 32, private=True))
+                          for role in ('requester', 'custodian')}
     clock = DeadlineEpoch() if mode == response.ELAPSED_SCHEMA else None
     with Server(('0.0.0.0', 8443), Handler) as server:
         server.context = tls_context(keys, 'writer', server=True)
         server.writer = Writer(path='/run/journal/credential.sqlite', audience=config['audience'],
                                active_grant=active_grant, keys=public,
                                receipt_key=receipt_key, origin=origin, origin_sha256=digest(config['origin']),
-                               deadline_clock=clock, site=site)
+                               deadline_clock=clock, site=site, lifecycle_keys=lifecycle_keys)
         server.serve_forever()
 
 

@@ -1286,3 +1286,14 @@ The owner selected **Approve this authority design**. Use separate customer requ
 ### 6 December 2026 — Local Stage 6 packaging disposition
 
 The owner selected **Approve local packaging only**. Begin local development packaging while the genuine joined investigation, fresh native response and recovery, actual DRONA analysis and matched operator trial remain open. Customer deployment, paid infrastructure, baseline freeze and release acceptance retain their separate gates. The fresh standard-Linux and independent-custody facilities remain separate prerequisites.
+
+**Approved · BlackKrait Qualification Site 01.** On 12 December the owner
+named the synthetic site and distinct, configurable Customer Owner,
+Customer Security Operator, Customer Security Approver, Customer Verifier
+and Customer Custodian roles. Use an isolated test custody destination and
+retain formal independent custody as an external prerequisite. Before a
+successor can execute, fence and independently verify predecessor retirement.
+Preserve uncertain delivery in read-only reconciliation, pending operations,
+audit history and ordinary business continuity. Require fresh authorization
+for a change of authority or recovery. The owner approved implementation and
+controlled synthetic qualification. [Activation profile](docs/customer-activation-handoff.md#managed-activation-profile)

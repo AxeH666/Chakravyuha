@@ -4825,3 +4825,13 @@ the independently supplied site digest. Signed historical inventories retain
 their original membership. The linked native records describe earlier
 qualification builds, not this port. Managed activation transfer, customer
 operation, independent custody and full acceptance remain open.
+
+### 13 December 2026 · Managed activation and journal continuity
+
+The opt-in customer handoff profile prepares the broker journal before
+granting writer authority. Losing its directory or database blocks reopening
+until the recorded state is recovered. An unresolved writer claim without
+a receipt blocks successor activation. The independent site digest remains
+mandatory for installed enrollment. The historical Ubuntu record covers
+the original synthetic build at f6f5ca8. Live deployment and independent
+custody are still open. [Activation handoff](docs/customer-activation-handoff.md)
