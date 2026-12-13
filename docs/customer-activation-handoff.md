@@ -54,3 +54,19 @@ Exact source `f6f5ca8` passed both handoff cases and 39 focused regressions in t
 The first case retained an exact writer receipt after a simulated reply loss. After quiescence and signed retirement, the predecessor could only reconcile the existing ticket. The replacement required a fresh owner order, separate retirement verification, custody confirmation, and its own requester and action approval. The verifier matched the pre-retirement archive as a prefix of the later predecessor journal and matched independent synthetic target and sibling reads to the retained receipt. The old activation was refused on attempted rollback. The sibling read remained available through refused startup and authority change. A separate case kept both activations fenced when a durable writer claim had no receipt.
 
 The first qualification launcher failed before package build because its isolated script invocation could not import the source package. A later regression run found the pinned uv installation missing from its PATH. Both were retained and the final exact-source guest run used the corrected launchers. The guest shut down with an unchanged Docker image inventory and zero disk check errors. The archive and proofs remain private. Formal independent custody is blocked and native application qualification against an actual Twenty workload is still open for this new profile. [Redacted qualification evidence](evidence/blackkrait-site-handoff-qualification-20261212.json)
+
+### 13 December 2026 · Installed journal recovery check
+
+The isolated Ubuntu guest ran source `286e3cc` with a synthetic application,
+real broker and writer journals, and loopback mutual TLS. Four handoff tests
+and 40 regression tests passed. An injected directory sync error left the
+writer inactive. Removing the journal directory or the database prevented
+reopening. Restoring the original journal recovered the pending request
+without a new dispatch.
+
+The host verifier checked four signed lifecycle records, two signed response
+receipts, the archived checkpoint and one independent readback. The guest
+shut down with unchanged image inventory and no disk check errors. The
+workstation also passed 267 focused tests and verified an offline install
+and writer import. Live Twenty cutover and formal independent custody
+remain open. [Redacted evidence](evidence/blackkrait-site-handoff-qualification-20261213.json)
