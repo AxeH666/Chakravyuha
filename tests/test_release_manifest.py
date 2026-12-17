@@ -22,8 +22,7 @@ def _sha(path):
 
 class ManifestCase(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(prefix="release-manifest-",
-                                                     dir="/tmp/opencode")
+        self.temporary = tempfile.TemporaryDirectory(prefix="release-manifest-")
         self.addCleanup(self.temporary.cleanup)
         self.root = Path(self.temporary.name)
         self.git("init")
