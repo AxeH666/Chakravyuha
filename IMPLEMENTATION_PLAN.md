@@ -4843,3 +4843,11 @@ G14 missed the 99% threshold at 25/s on the default allocation and 50/s
 in the separate one-CPU diagnostic. G16 measured 30.754 ms against a
 6.684 ms ceiling. No runtime or acceptance threshold changed.
 [Measurements and source records](docs/performance/native-operating-capacity-20261212.md)
+
+### 17 December 2026 · Portable release test setup
+
+At `55af12c`, 42 of the 48 candidate and release-manifest tests could not
+create their temporary directories on a workstation without the historical
+OpenCode scratch path. Both fixtures now let Python choose the temporary
+parent. All 48 checks passed under private fixture permissions. The verifier,
+historical pins, assertions and product criteria are unchanged.

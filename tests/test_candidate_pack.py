@@ -138,8 +138,7 @@ class CommittedCandidatePackTests(unittest.TestCase):
 
 class CandidateVerifierNegativeTests(unittest.TestCase):
     def setUp(self):
-        self.temporary = tempfile.TemporaryDirectory(
-            dir="/tmp/opencode", prefix="candidate-negative-")
+        self.temporary = tempfile.TemporaryDirectory(prefix="candidate-negative-")
         self.root = Path(self.temporary.name)
         self.key = Ed25519PrivateKey.generate()
         self.public = self.key.public_key().public_bytes(
