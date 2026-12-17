@@ -88,18 +88,24 @@ Current signed console packages also carry the local ChakraView assets. Add
 `--browser` to the console's ordinary startup arguments, open the printed
 loopback HTTPS origin and use the account's scoped bearer. Use the PKI selected
 for that site. This presentation shows only the enrolled signed reports and
-their historical observations. Mutating actions remain governed by the existing
-API and the installed historical account catalogue grants viewer access. The
-operator can serve the same API without the browser flag.
+their historical observations. The installed profile grants viewer access
+and offers five screens. These cover system overview, investigation, security
+layers, DRONA and incident reports. Current protection remains unknown.
+Omit the browser flag for the API alone. Use the separate broker workflow
+for authorized actions.
+
+This package includes selected operating guides. Evidence links and references
+to other repository documents require the corresponding source checkout.
 
 The install receipt covers this development profile on the executing host.
-Cold standard-Linux preparation, installer recovery and upgrade sequences,
-first verified protection, support and custody have their own qualification
-criteria. [External qualification checklist](qualification-infrastructure.md)
+The Ubuntu rehearsals below covered installation, a staged replacement and
+rollback with local test roles. A separate controlled Twenty trial exercised
+one authorized response. Unassisted installation through first protection,
+a live managed transfer, support and independent custody remain open. [External qualification checklist](qualification-infrastructure.md)
 
 ## Prepare and rotate account grants
 
-The current bundle also ships the Twenty enrollment tool and pinned workload profile. Use the standalone installer’s `twenty select` and `twenty observe` commands from a private operator directory. [Signed Twenty observation](customer-site-package.md#select-an-existing-twenty-registration-for-observation)
+The current bundle also ships the Twenty enrollment tool and pinned workload profile. Run the standalone installer’s `twenty select` and `twenty observe` commands from a private operator directory. Both commands require `--site-sha256` from the trusted handoff. [Signed Twenty observation](customer-site-package.md#select-an-existing-twenty-registration-for-observation)
 
 The current bundle includes `chakra-console-admin`. Use its matching
 standalone bootstrap to verify and install this version. Existing development
@@ -262,6 +268,15 @@ python3.12 -IB "$trusted_bootstrap" twenty-broker \
   --registry "$registry" --system "$system_id" --selection "$selection" --inputs "$broker_inputs"
 ```
 
+The table covers the ordinary broker. The optional managed profile requires
+`--activation-profile customer-handoff-v1` and the matching writer profile.
+It adds `authority`, `handoff` and `archive`. A proposal also requires the
+requester's signed `request.json`. Preserve each activation's original
+journal. If the database or its directory is missing, keep the activation
+fenced for recovery. Consult the matching checkout's
+`docs/customer-activation-handoff.md` before configuring a transfer.
+The managed rehearsal covered a synthetic application only.
+
 Send one JSON command per line and read its reply before the next command. Keep the process open from challenge through dispatch. EOF closes the broker.
 
 | Operation | Handoff and result |
@@ -294,7 +309,7 @@ The measured time covers the installer process with dependencies already
 staged. This rehearsal exercised package placement, verification, rollback
 readback and retirement with activation withheld. The earlier staged HTTPS
 and installed native-response rehearsals cover their separate recorded
-profiles. Customer-controlled activation, stateful authority-changing handoff,
+profiles. Customer-controlled activation, live authority transfer,
 independent custody and assisted-versus-unassisted operator timing remain open.
 [Native lifecycle evidence](evidence/stage6-native-offline-package-lifecycle-20261212.json)
 

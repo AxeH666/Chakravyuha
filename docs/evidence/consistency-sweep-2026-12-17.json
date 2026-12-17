@@ -1,0 +1,169 @@
+{
+  "schema": "chakravyuh.consistency-sweep.v1",
+  "date": "2026-12-17",
+  "product_acceptance": "INCOMPLETE",
+  "scope": "Tracked inventories before documentation edits. Selected offline tests. No new native qualification, workload, live device or provider trial.",
+  "inventory_method": "Python compilation, JSON and compressed records, TOML and lockfile, XML, YAML syntax, Bash and JS syntax. Local Markdown links outside fences and approximate heading fragments. Private references counted separately. External URLs excluded.",
+  "inventory": {
+    "main_before": {
+      "revision": "55af12c08d78ca3be439cf408e2aee500e974d5c",
+      "files": 1913,
+      "checked": {
+        ".md": 353,
+        ".py": 599,
+        ".json": 651,
+        ".jsonl": 19,
+        ".sh": 7,
+        ".gz": 78,
+        ".toml": 1,
+        ".yaml": 14,
+        ".xml": 4,
+        ".lock": 1,
+        ".js": 1,
+        "links": 1727,
+        "anchors": 232,
+        "private": 16
+      },
+      "errors": []
+    },
+    "retained_development": {
+      "revision": "741512b97bff1062805d1ec16f5c98ea6c7c04f8",
+      "files": 1999,
+      "checked": {
+        ".md": 356,
+        ".py": 610,
+        ".json": 723,
+        ".jsonl": 19,
+        ".sh": 7,
+        ".gz": 78,
+        ".toml": 1,
+        ".yaml": 14,
+        ".xml": 4,
+        ".lock": 1,
+        ".js": 1,
+        "links": 1956,
+        "anchors": 242,
+        "private": 16
+      },
+      "errors": []
+    }
+  },
+  "regression_scope": {
+    "selection": "Top-level test_*.py modules except these prefixes. Three historical artifact classes added separately. This is a subset of discovery.",
+    "excluded_module_prefixes": [
+      "adversarial",
+      "scenario_runner",
+      "attempts",
+      "exhibition_thirdparty",
+      "thirdparty_analysis",
+      "live_guard_proof",
+      "twenty_principal_lab",
+      "guarded_target",
+      "demo_worker_proof",
+      "demo_continuity_oracle",
+      "radar_demo",
+      "threat_radar"
+    ],
+    "artifact_classes": [
+      "tests.test_adversarial_v1.CommittedEvidenceTests",
+      "tests.test_adversarial_v2.CommittedEvidenceTests",
+      "tests.test_adversarial_v3.CommittedArtifactTests"
+    ],
+    "android_followup": "Only the 17 skipped tests in tests.test_android_wifi_check were rerun with a temporary OpenJDK 21. No device.",
+    "remaining_skips": "Five checks require private historical attempts 216 and 217, provider configuration, receipts or G17 artifacts."
+  },
+  "main_before": {
+    "commit": "55af12c08d78ca3be439cf408e2aee500e974d5c",
+    "regressions": {
+      "selected": 1352,
+      "failures": 0,
+      "errors": 42,
+      "skipped": 22,
+      "passed": 1288
+    },
+    "release_fixtures_subset": {
+      "selected": 48,
+      "failures": 0,
+      "errors": 42,
+      "skipped": 0,
+      "passed": 6
+    },
+    "error_cause": "Absent workstation-specific temporary directory in two test modules."
+  },
+  "main_after": {
+    "commit": "8a5ef3e94771f90a1d0ec1d9ba389e48450790a5",
+    "pr": 248,
+    "change": "Use system temporary storage for candidate and release fixtures. Test setup only.",
+    "regressions": {
+      "selected": 1352,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 22,
+      "passed": 1330
+    },
+    "android_followup": {
+      "selected": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 17
+    },
+    "distinct_passed": 1347,
+    "remaining_skips": 5
+  },
+  "retained_development": {
+    "commit": "741512b97bff1062805d1ec16f5c98ea6c7c04f8",
+    "regressions": {
+      "selected": 1374,
+      "failures": 2,
+      "errors": 0,
+      "skipped": 22,
+      "passed": 1350
+    },
+    "android_followup": {
+      "selected": 17,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 17
+    },
+    "distinct_passed": 1367,
+    "remaining_skips": 5,
+    "failures": "V1 and V3 current source checks disagree with the runtime/transport.py digest in this checkout. Main already includes the reviewed transport and pin change in PR 243."
+  },
+  "historical_verification": {
+    "console": {
+      "activation": "WITHHELD",
+      "artifact_sha256": "58cfb4b58df263e7389818abed8df42558a29f929bc1c17c1afe5a98a3e21c68",
+      "integrity": "PASS",
+      "product_acceptance": "INCOMPLETE",
+      "profile": "LOCAL_HISTORICAL_CONSOLE",
+      "source": {
+        "commit": "55af12c08d78ca3be439cf408e2aee500e974d5c",
+        "tree": "ba9b8a584651c76ba2d6a6f6ac7c9975e2e27b44"
+      }
+    },
+    "dashboard": {
+      "commit": "55af12c08d78ca3be439cf408e2aee500e974d5c",
+      "signed_captures": 2,
+      "full_screens": 9,
+      "viewport_sizes": 4,
+      "result": "PASS"
+    },
+    "handoff": {
+      "source": "286e3cc617c2c1968ae40d7872b35daf98a5bcb3",
+      "summary_match": true,
+      "formal_independent_custody": "BLOCKED",
+      "live_twenty_cutover": "NOT TESTED"
+    },
+    "performance_recalculation": {
+      "workload_pairs": 12,
+      "below_completion_target": 3,
+      "baseline_p95_ms": 5.569946,
+      "protected_p95_ms": 30.754364,
+      "ceiling_ms": 6.6839352,
+      "G14": "FAIL",
+      "G16": "FAIL"
+    }
+  }
+}

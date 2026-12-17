@@ -1,4 +1,26 @@
-> **Current status, 4 December 2026.** The [authoritative six-stage register](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) records Stages 1–3 and their remaining gates. PR #200 is merged under the owner's bounded non-independent review exception: the primary/reporting repeat passed, but the dependency-fault fixture failed at F05 with fourteen checks unexecuted. Stage 3 remains incomplete; Stage 4 implementation has not started and requires the owner's checkpoint. Android CPP-01, software failures, standard-Linux validation and independent custody remain open. The full sweep recorded 1,448 tests, six failures and seventeen skips; the same six failed at the pre-PR #200 baseline. [Current reconciliation](docs/project-consistency-sweep.md#reconciliation-on-4-december-2026).
+# Limitations · 17 December 2026
+
+The [current code review](docs/project-consistency-sweep.md#reconciliation-on-17-december-2026)
+and [six-stage register](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
+take precedence over the dated checkpoints below. The [F05 successor](docs/evidence/agent-f05-policy-recovery.json)
+passed 20/20 checks. Software and agent monitoring, a joined investigation,
+and signed local distribution have progressed. All six exits remain open.
+
+- **FAIL** under the [original V1 criteria](docs/performance/v1-acceptance-report.md#gate-scorecard)
+  for G08 unauthorized Vault decrypt (v1.2 exception), G12 high-severity
+  false positives (retained policy-v2 finding), G14 completion
+  and G16 latency. [Ubuntu measurements](docs/performance/native-operating-capacity-20261212.md)
+  preserve both performance failures. Twenty attachment and CSV confidentiality
+  findings remain open on their [tested paths](docs/adapters/TWENTY_DATA_TRANSFER.md).
+- **BLOCKED** for G11 independent custody. Isolated test custody continues.
+  Formal qualification requires a separately administered destination.
+  The operator comparison still needs an unfamiliar authorized participant.
+- **NOT TESTED** for a live customer transfer under the [managed activation profile](docs/customer-activation-handoff.md#managed-activation-profile).
+  A synthetic application exercised the journal and signed retirement workflow.
+  The [site decisions](docs/customer-activation-handoff.md#required-customer-selections)
+  must precede live operation. Android and the three-domain case remain open.
+
+> **Historical status, 4 December 2026.** The [authoritative six-stage register](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) records Stages 1–3 and their remaining gates. PR #200 is merged under the owner's bounded non-independent review exception: the primary/reporting repeat passed, but the dependency-fault fixture failed at F05 with fourteen checks unexecuted. Stage 3 remains incomplete; Stage 4 implementation has not started and requires the owner's checkpoint. Android CPP-01, software failures, standard-Linux validation and independent custody remain open. The full sweep recorded 1,448 tests, six failures and seventeen skips; the same six failed at the pre-PR #200 baseline. [Current reconciliation](docs/project-consistency-sweep.md#reconciliation-on-4-december-2026).
 
 > **Historical checkpoint, 30 November 2026.** The [six-stage table](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) tracks Stage 1 and the revised order. The [v1.1 roadmap](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) puts native agent qualification at Stage 3, ontology research and monitoring at Stage 4, and final cross-system qualification at Stage 5. The OPPO foreground file baseline passed. Named-client grant, broker revocation, recovery and the native management checks remain open. Dated results below apply to their original scope.
 

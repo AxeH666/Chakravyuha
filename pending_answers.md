@@ -1,4 +1,15 @@
-> **Current direction, 30 November 2026.** The [agent-first amendment](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs stage order. The [wireless compatibility decision](#29-november-2026--wireless-compatibility-first) governs the ordinary-profile OPPO test. The [six-stage progress record](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) carries qualification status. Earlier approvals below identify the scenario and equipment for which they were given.
+## 13 December 2026 · Evidence custody
+
+The owner confirmed continued use of isolated test custody for BlackKrait
+Qualification Site 01. Keep synthetic handoff and recovery tests within that
+scope. Formal custody for G11 and the independent storage obligations in
+PRs 03 and 09 remain blocked pending a separately administered destination
+and custodian. Live customer handoff still needs the [site-specific decisions](docs/customer-activation-handoff.md#required-customer-selections).
+This updates the earlier infrastructure notes. A dedicated Ubuntu guest is
+available for controlled qualification. The December 9 participant decision
+below still applies to the operator trial.
+
+> **Roadmap decision, 30 November 2026.** The [agent-first amendment](CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs stage order. The [wireless compatibility decision](#29-november-2026--wireless-compatibility-first) governs the ordinary-profile OPPO test. The [six-stage progress record](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) carries qualification status. Earlier approvals below identify the scenario and equipment for which they were given.
 
 ## 9 December 2026 · Stage 5.3 unfamiliar operator availability
 

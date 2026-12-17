@@ -1,5 +1,10 @@
 # Scoped agent restriction and recovery · Stage 3.3
 
+> **Historical qualification record.** The Stage 4 pause below applied at
+> this checkpoint. See the [subsequent decision](STAGE4_ENTRY_FOUNDATIONS.md),
+> [F05 recovery repeat](../evidence/agent-f05-policy-recovery.json) and
+> [current scope](ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress).
+
 Bounded native qualification independently verified; PR #199 merged at `e3ac387cd987d0895d6a9f739d34b8a608a96929` after final exact-head independent review of `10737edfee112c20e9ee8f287ca24e05176374a0`; matching merge tree, parents and branch cleanup were verified. The independently verified API task-authority cohort merged as PR #198 at `7fc4f62`; it is not broker restriction or recovery qualification. This component reuses those genuine Pydantic AI workers, native API/session enforcement and the existing broker's durable proposal/approval/dispatch mechanics. It adds no adapter family, database service, paid inference, phone action or default-profile change. [Qualified prerequisite](AGENT_TASK_AUTHORITY.md#native-api-successor--3-december-2026).
 
 ## Finite boundary

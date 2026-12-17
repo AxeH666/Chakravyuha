@@ -1,6 +1,6 @@
 # Local Chakra dashboard
 
-ChakraView serves nine screens from the loopback TLS operator API. The system
+The full ChakraView dashboard serves nine screens from the loopback TLS operator API. The system
 overview shows the selected system, evidence mode, layer map, coverage and
 recorded outcomes. Expand a component in the inventory for its registration
 and observations. The Security layers screen pairs the map with textual
@@ -8,6 +8,12 @@ evidence for each ring. The same shell serves the authenticated operator and
 read-only viewers. The system replay opens in native fullscreen. Press F11 to toggle window mode.
 Run `.venv/bin/python -m chakravyuh.system_replay --check-fullscreen` on the attached display
 to verify that the authenticated page fills the monitor.
+
+The [installed console](customer-distribution.md) has a separate historical
+profile. With `--browser`, it offers System overview, Incident investigation,
+Security layers, DRONA Guardian and Incident Reports. The installed accounts
+have viewer access. A signed past action leaves current protection unknown.
+The full dashboard replay below exercises all nine screens.
 
 Run `.venv/bin/python -m chakravyuh.system_replay --check` to open the two
 pinned system captures in headless Chromium and check navigation and layout at

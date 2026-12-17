@@ -1,5 +1,10 @@
 # Agent task authority · Stage 3 component qualification
 
+> **Historical qualification record.** The Stage 4 pause below applied at
+> this checkpoint. See the [subsequent decision](STAGE4_ENTRY_FOUNDATIONS.md),
+> [F05 recovery repeat](../evidence/agent-f05-policy-recovery.json) and
+> [current scope](ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress).
+
 Implementation is independently reviewed; the native API successor below passed independent original-evidence verification. This is the next approved component, not a new product plan. PR #196 merged at `8e5d94c17744ff62fca8d51693c0fc772960b30d` after independent final-head review of `b0b3250`; matching merge tree, ancestry and feature-branch cleanup were verified. Its genuine Twenty permitted reads and two failed external-note scenarios remain unchanged. [Prior native scope](AGENT_FRAMEWORK_QUALIFICATION.md).
 
 ## Boundary and reuse

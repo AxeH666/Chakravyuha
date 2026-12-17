@@ -9,6 +9,10 @@ registered disposable instance after evidence is archived. No endpoint accepts
 shell commands, paths, arbitrary target IDs, new policies, decrypt requests or
 success assertions. The API does not possess the operator approval private key.
 
+The [installed historical console](customer-distribution.md) grants viewer
+access only. Its five screens show past observations. The action routes
+described here require a separately configured operator service.
+
 Accounts use random 256-bit bearer secrets, SHA-256 stored comparisons, expiry,
 role and explicit incident grants. Credentials remain in ignored private owner
 storage and memory. No cookie authentication, query-string credentials or CORS

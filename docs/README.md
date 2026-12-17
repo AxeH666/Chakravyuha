@@ -1,11 +1,18 @@
 # Documentation map
 
-Start with the [project overview](project-overview.md), the [six-stage progress table](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) and the [4 December reconciliation](project-consistency-sweep.md#reconciliation-on-4-december-2026). The [roadmap amendment](../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs order, the [endpoint plan](../CHAKRAVYUH_ENDPOINT_AND_UNIFIED_PLATFORM_PLAN_v0.1.md) governs Stage 1 and the [organizational intelligence requirements](../CHAKRAVYUH_ORGANIZATIONAL_SECURITY_INTELLIGENCE_REQUIREMENTS_v0.1.md) govern native agent qualification, subsequent ontology research and the final cross-system qualification. The [historical demonstration brief](agent-and-cross-system-demo.md) preserves the earlier cross-system preview. See the [named-client checkpoint](evidence/android-named-client-checkpoint.json) for the OPPO and the [consolidation report](adapters/CONSOLIDATION_REPORT.md) for software results.
+Start with the [project overview](project-overview.md), the [six-stage progress table](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) and the [17 December reconciliation](project-consistency-sweep.md#reconciliation-on-17-december-2026). The [roadmap amendment](../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) governs order, the [endpoint plan](../CHAKRAVYUH_ENDPOINT_AND_UNIFIED_PLATFORM_PLAN_v0.1.md) governs Stage 1 and the [organizational intelligence requirements](../CHAKRAVYUH_ORGANIZATIONAL_SECURITY_INTELLIGENCE_REQUIREMENTS_v0.1.md) govern native agent qualification, subsequent ontology research and the final cross-system qualification. The [historical demonstration brief](agent-and-cross-system-demo.md) preserves the earlier cross-system preview. See the [named-client checkpoint](evidence/android-named-client-checkpoint.json) for the OPPO and the [consolidation report](adapters/CONSOLIDATION_REPORT.md) for software results.
 
 > Dated reports and plans preserve their original scope and conclusions. Later
 > component results may supersede a historical status without completing the
 > original test or changing the V1 scorecard. Start with the [project overview](project-overview.md)
 > and [exhibition release report](exhibition-release-report.md) for current context.
+
+### Current operating guides
+
+- [Stage 4 design](adapters/STAGE4_DESIGN_REVIEW.md), [inventory](evidence/stage4-native-inventory.json) and [monitoring](evidence/stage4-feed-fault-cohort.json)
+- [Stage 5 joined investigation](adapters/STAGE5_JOINED_INVESTIGATION.md), [approved response and recovery](adapters/STAGE5_CUSTOMER_RESPONSE_RECOVERY.md) and [operator comparison](adapters/STAGE5_OPERATOR_COMPARISON.md)
+- [Stage 6 distribution](customer-distribution.md), [site package](customer-site-package.md) and [activation handoff](customer-activation-handoff.md)
+- [Ubuntu performance results](performance/native-operating-capacity-20261212.md), [latency decision](performance/adr-0001-protected-request-latency.md) and [validation environment](linux-validation.md)
 
 | Document | Role / maintenance rule |
 |---|---|
@@ -31,7 +38,7 @@ Start with the [project overview](project-overview.md), the [six-stage progress 
 | `docs/performance/r3-readiness.md` | Three native restores, corrected-source 7,200 comparison, retained startup failure and recovery/rollback gaps |
 | `docs/performance/r4-readiness.md` | Capacity correction, 500-session outcome, CPU/latency envelope, retained resource-outage/503/clock failures and the post-merge failure ledger |
 | `docs/performance/r7-readiness.md` | Final local resource, supervisor, fault and offered-load cohorts; G14/G16 failures; unexecuted gates and incomplete acceptance |
-| `docs/performance/v1-acceptance-report.md` | Final gate-by-gate PASS/FAIL/NOT TESTED scorecard, A–T/BO disposition, blockers and production-readiness verdict |
+| `docs/performance/v1-acceptance-report.md` | Dated gate-by-gate PASS/FAIL/NOT TESTED scorecard, A–T/BO disposition, blockers and production-readiness verdict |
 | `docs/g17-evidence-completeness.md` | G17 component reconciliation: 17-field envelope builder, four covered native actions, provenance, limitation and what remains NOT TESTED |
 | `docs/adversarial-validation-plan.md` | Owner-approved V0–V10 adversarial validation contract; protects R7 failures and separates protected assertions from baseline observations |
 | `docs/adversarial-validation-v0.md` | V0 inventory, baseline-difference table, contract/preflight evidence and V1 handoff |
@@ -323,4 +330,4 @@ integration merged as PR52 (`dd5062d`). LP-07 ran and G16 remains **FAIL**.
 
 - [Scoped agent restriction and separately approved recovery](adapters/AGENT_SCOPED_RESPONSE.md) owns Stage 3.3's frozen native protocol, independent review, original startup failure and partial-publication UNKNOWN semantics. The [unsigned native index](evidence/agent-scoped-response-native.json) records historical artifact hashes and scoped counts; it is not current authority or full Stage 3 acceptance.
 
-- [Agent reporting and native offline/fault qualification](adapters/AGENT_REPORTING.md) owns Stage 3.4 public-source verification, authenticated ChakraView enrollment, historical/unknown semantics and the frozen offline/dependency-fault protocol. PR #200 merged at `1f089c03c90a40c92bc42b7528e2821807634f64` under the owner's bounded non-independent review exception. The [redacted native index](evidence/agent-reporting-native.json) records the primary/reporting pass and the F05 fault failure, while [the consistency sweep](evidence/consistency-sweep-2026-12-04.json) records its 1,448-test/six-failure reconciliation and corrected review metadata. Stage 3 remains incomplete.
+- [Agent reporting and native offline/fault qualification](adapters/AGENT_REPORTING.md) owns Stage 3.4 public-source verification, authenticated ChakraView enrollment, historical/unknown semantics and the frozen offline/dependency-fault protocol. PR #200 merged at `1f089c03c90a40c92bc42b7528e2821807634f64` under the owner's bounded non-independent review exception. The [redacted native index](evidence/agent-reporting-native.json) records the primary/reporting pass and the F05 fault failure, while [the 4 December sweep](evidence/consistency-sweep-2026-12-04.json) records its 1,448-test/six-failure reconciliation and corrected review metadata. The [prepared successor](evidence/agent-f05-policy-recovery.json) passed 20/20 checks. Stage 3 remains incomplete.
