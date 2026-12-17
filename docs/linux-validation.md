@@ -1,10 +1,15 @@
 # Standard-Linux validation profile
 
-Component 25 provides an executable profile for a separately supplied standard
-Linux host/VM. No such host or independently controlled evidence destination is
-available in this session. WSL2/Docker Desktop observations remain local evidence;
-**standard-Linux qualification is NOT TESTED**. EA-01 permits the profile component
-to proceed; it does not waive the platform or custody requirements.
+The native development workstation uses Ubuntu 24.04.5 LTS, CPython 3.12
+and uv 0.10.9. Use the dedicated resettable Ubuntu guest for qualification.
+The guest has its own Docker daemon. The team has exercised offline package
+installation, a scoped synthetic Twenty response and a separate managed handoff
+rehearsal. The last case used a synthetic application. The [distribution guide](customer-distribution.md)
+describes the installation scope.
+
+Full PR25 platform qualification and independent evidence custody remain open.
+Keep earlier WSL2 and Docker Desktop measurements attributed to their recorded
+environments. A passing preflight establishes readiness to measure.
 
 On a clean full clone (historical scorecard validation needs Git history), use the
 same pinned tooling/images as the local PoC. Ordinary repository setup is in the

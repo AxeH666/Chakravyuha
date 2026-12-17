@@ -1,17 +1,24 @@
 # ChakraVyuh
 
-For an installed site, use the signed bootstrap to select and view an existing owner-registered Twenty deployment. The result lists configured workloads with activation withheld. [Operator instructions](docs/customer-site-package.md#select-an-existing-twenty-registration-for-observation)
-
 **BlackKrait’s security product. ChakraView is the operational interface.**
 
-Updated 6 December 2026. Prepared software and agent fixtures passed the scoped Stage 4 inventory, projection and monitoring checks. Stage 4 remains partial pending the live Android decision and remaining operating qualification. The original F05 failure is retained alongside the reviewed 20-case prepared-lab successor. [Current progress](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
+**17 December 2026.** The Linux proof of concept supports controlled demonstrations.
+The signed console opens historical reports with viewer access. Installation
+leaves activation withheld. For an existing owner-registered Twenty site,
+[select and observe the site](docs/customer-site-package.md#select-an-existing-twenty-registration-for-observation)
+using its independently supplied digest. The [managed handoff](docs/customer-activation-handoff.md#managed-activation-profile)
+requires separate authorization. The latest handoff rehearsal used a synthetic application.
+
+[Code and evidence review](docs/project-consistency-sweep.md#reconciliation-on-17-december-2026) ·
+[Release blockers](docs/performance/native-operating-capacity-20261212.md) ·
+[Six-stage register](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
 
 ChakraVyuh aims to protect an organization’s software and physical devices by understanding how its identities, applications, networks, AI agents and resources connect. The owner sets the access rules. ChakraView shows the evidence, DRONA helps interpret it, and the broker and native controls authorize and enforce scoped responses. An independent check establishes what happened and whether other authorized users kept access.
 
 - **Software tested in the lab.** ChakraVyuh revoked specific keys in Twenty CRM and restricted and restored access to a document in Paperless while other approved access continued. [Scoped software results](docs/adapters/CONSOLIDATION_REPORT.md)
 - **Physical OPPO tested over Wi-Fi.** On 2 December, the enrolled phone recorded three denials attributed to the separately authenticated iPhone. The iPhone receipt measured HTTP 403 and zero body bytes for all three requests. The laptop read the exact original 4,096-byte file before and after. The final request path matched the phone record. Component 1.1 passed independent review and merged in PR #189. Named grants, broker revocation and recovery remain outstanding. [Named-client checkpoint](docs/evidence/android-named-client-checkpoint.json) · [Earlier anonymous baseline](docs/evidence/android-live-file-baseline.json)
 - **Worker authorization against stock Twenty CRM.** Two deterministic workers have distinct identities, credentials and tasks. Both permitted reads succeeded. The customer worker's out-of-task billing request was denied by ChakraVyuh with zero protected data bytes, and the billing worker continued successfully. A native control verified that the customer's same CRM key had wider access. The original Twenty framework external-note denial remains unqualified; the separate protected-API framework results below have a different scope. [Twenty worker evidence and presentation](docs/twenty-worker-presentation.md)
-- **Functional relationships in ChakraView.** Existing scoped projections connect workers, tasks, tools, resources and evidence. Operators can inspect neighbors, task permissions and supporting receipts. Configured relationships, observed activity, potential paths and unknowns have distinct meanings. Ontology research and common continuous monitoring retain their Stage 4 gates. [Worker and relationship scope](docs/worker-checkpoint.md)
+- **Functional relationships in ChakraView.** Existing scoped projections connect workers, tasks, tools, resources and evidence. Operators can inspect neighbors, task permissions and supporting receipts. Configured relationships, observed activity, potential paths and unknowns have distinct meanings. Prepared software and agent monitoring passed scoped checks. Live Android observation and independent recovery remain open. [Worker and relationship scope](docs/worker-checkpoint.md)
 
 The original local Linux/web/API proof of concept uses seven defensive layers,
 isolated deception and an independent Vault. DRONA analyzes evidence. A separate
@@ -24,20 +31,28 @@ The owner approved the [reconciled execution plan](docs/product-consolidation-ex
 
 **Software consolidation.** The original separately signed Twenty credential/restore and Paperless document restriction/recovery effects have been reverified, with scoped source compatibility and the existing ChakraView walkthrough checked. These remain historical outcomes. Fresh-host onboarding, wider read-path coverage, custody and the failed performance gates remain open. [Evidence and exact limits](docs/adapters/SOFTWARE_CONSOLIDATION_QUALIFICATION.md)
 
-**Agent qualification.** Optional Pydantic AI plus the existing local Qwen model completed genuine permitted reads against isolated Twenty CRM; both original external-note attempts remain failed and retained. A separate native protected-API successor now records 33/33 bounded cases: distinct task authority, a narrower-task request denied at the API, continued genuine B activity and a scoped delegated read. The bounded native result passed independent verification. The original deterministic demonstration remains available. A separate broker qualification now verifies scoped restriction and separately approved recovery: 30 primary checks plus 12 partial-publication safety checks, seven genuine framework executions and fourteen local-model calls. All fourteen denied responses contained zero protected bytes; unaffected B activity continued, and incomplete recovery stayed UNKNOWN. Authenticated reporting has a bounded native primary/reporting repeat and 17 reporting/16 viewport checks; the separate dependency-fault fixture failed at F05, so the full fault cohort, the separate Twenty task contract and full Stage 3 qualification remain open. [Scoped response evidence](docs/adapters/AGENT_SCOPED_RESPONSE.md#native-result--3-december-2026). [Native API scope and command](docs/adapters/AGENT_TASK_AUTHORITY.md#native-api-successor--3-december-2026) · [Original CRM failures](docs/adapters/AGENT_FRAMEWORK_QUALIFICATION.md)
-
-Agent reporting through the authenticated ChakraView interface is merged under the owner's bounded non-independent review exception. The native primary/reporting repeat passed 30/30 checks with 25 business HTTP responses, 17 reporting checks and 16 route/viewport views; the separate dependency-fault fixture failed at F05 and remains incomplete. It verifies original signed sources, distinguishes missing native attribution and partial recovery as UNKNOWN, and exposes historical task, delegation, tool and response evidence. [Owner enrollment and viewer command](docs/adapters/AGENT_REPORTING.md#owner-enrollment-and-interface) · [Native reporting evidence](docs/evidence/agent-reporting-native.json). No full Stage 3 PASS is claimed.
+**Agent qualification.** Pydantic AI workers completed permitted Twenty reads.
+Both original external-note trials failed. A separate protected API verified
+[33 task cases](docs/adapters/AGENT_TASK_AUTHORITY.md#native-api-successor--3-december-2026)
+and [restriction and recovery](docs/adapters/AGENT_SCOPED_RESPONSE.md#native-result--3-december-2026).
+The [reporting checks](docs/adapters/AGENT_REPORTING.md) passed. The
+separate dependency test stopped at F05. The [prepared recovery repeat](docs/evidence/agent-f05-policy-recovery.json)
+passed 20/20 checks. The full Stage 3 exit remains open.
 
 ## Current execution sequence
 
-| Stage | Current position and remaining exit |
-|---|---|
-| 1. Physical-device protection | Named iPhone denial checkpoint complete. Next are approved file grants, broker revocation and recovery, full physical/lifecycle qualification and the separate native managed-app gate or owner disposition. |
-| 2. Scoped software consolidation | Reuse reviewed Twenty and Paperless results. Close evidence and coverage gaps, fresh-environment onboarding and outstanding stage obligations. |
-| 3. One multi-agent integration | Genuine framework task authority and bounded broker restriction/recovery are verified on the protected API. Reporting merged in #200 under the bounded non-independent review exception. Complete the failed dependency-fault qualification and reconcile the remaining stage gates before the owner checkpoint. The original Twenty framework scenario remains unqualified. |
-| 4. Ontology and monitoring | Review Palantir, Wiz, Claroty, Armis, Nozomi, Microsoft and relevant standards. Extend the lightweight relationships and qualify inventory, provenance, freshness and pre-incident feed health. |
-| 5. Cross-system intelligence | Join attributable software, phone and agent observations. Qualify grounded DRONA investigation, independent response verification and matched operator measurements. |
-| 6. MVP freeze and pilots | Freeze a reproducible candidate, improve measured performance and deployment, prepare distribution and make an authorized commercial pilot decision. |
+The [six-stage register](docs/adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
+tracks each exit. The owner approved scoped work in later stages while earlier
+requirements remain open.
+
+| Stage | Demonstrated scope | Remaining work |
+|---|---|---|
+| 1. Physical device | Named iPhone denials and continuing laptop reads on one foreground OPPO file | Grants, revocation, recovery, lifecycle and managed-app controls |
+| 2. Software | Twenty key revocation and Paperless direct document access recovery | Attachment and CSV confidentiality, wider permissions and performance |
+| 3. AI agents | Protected-API task enforcement, delegation and approved recovery | Original Twenty external-note case and complete agent qualification |
+| 4. Inventory and monitoring | [Relationships and feed health](docs/adapters/STAGE4_DESIGN_REVIEW.md) on prepared systems | Live Android observation, retention and independent recovery |
+| 5. Investigation and response | [Joined software and agent case](docs/adapters/STAGE5_CUSTOMER_RESPONSE_RECOVERY.md) with approved restriction and recovery | Three-domain case, grounded DRONA investigation and matched operator trial |
+| 6. Distribution | [Offline console](docs/customer-distribution.md), scoped Twenty response and synthetic handoff | Unassisted customer workflow, live cutover, independent custody and release freeze |
 
 The independent Vault, response broker, exactly seven defensive layers, original acceptance thresholds and historical failures govern all stages. A genuine three-domain incident, native app restriction and full V1 acceptance each require their own verified outcomes. [Plain-language overview](docs/project-overview.md) · [Software results](docs/adapters/CONSOLIDATION_REPORT.md)
 
@@ -70,6 +85,18 @@ From the prepared repository, open the registered Twenty CRM and Paperless-ngx c
 The viewer opens full screen on the current display. Press **F11** to switch between full screen and a resizable window. Choose a system, expand a component, then open **Investigate incident** for the signed history. The viewer checks the owner trust pins and native proof chains before opening Chromium. Each capture includes three distinct authorized workload stops. Current application and network protection remain unknown. Close the window to finish. Use `--check` for headless verification. This walkthrough requires the locked Python environment, OpenSSL and the matching Playwright Chromium installation. [Viewer setup and evidence scope](docs/adapters/EVIDENCE_VIEWER.md)
 
 ## Start here
+
+Use CPython 3.12 and uv 0.10.9. Run commands from the Git checkout.
+Create the private scratch directory before running local tests in a new checkout.
+
+```sh
+umask 077
+mkdir -p .local
+uv sync --frozen
+```
+
+Keep native qualification on the [dedicated Ubuntu guest](docs/linux-validation.md).
+Historical Windows and WSL launchers retain their original host requirements.
 
 For a walkthrough from the current checkout, use the signed [ChakraView system replay](#chakraview-system-walkthrough) above. For the latest Stage 1 OPPO result, use the [named-client checkpoint](docs/evidence/android-named-client-checkpoint.json). The [earlier physical baseline](docs/evidence/android-live-file-baseline.json) remains available.
 
@@ -132,8 +159,9 @@ mkdir -p .local/exhibition-release
   > .local/exhibition-release/native.json
 ```
 
-This requires the existing Docker Desktop Linux engine, pinned image access/cache
-and a clean committed checkout. It starts isolated owned fixtures, exercises all
+The recorded rehearsal used Docker Desktop with a Linux engine. A repeat
+requires a dedicated Linux Docker environment, the pinned images and a clean
+committed checkout. It starts isolated owned fixtures, exercises all
 seven layers, sends bounded signed evidence to the offline fixture, runs broker
 validation and a separate synthetic operator signature, verifies native containment,
 and cleans its owned resources. It does **not** reproduce a live AI inference.
@@ -287,6 +315,12 @@ incident view. [Original UI/UX brief](CHAKRAVYUH_UI_UX_REQUIREMENTS.md)
 
 ## Limits reviewers should know
 
+The [December Ubuntu replay](docs/performance/native-operating-capacity-20261212.md)
+measured 30.754 ms protected p95 against a 6.684 ms ceiling. At 25 requests
+per second one workload completed 97.47%, below the 99% threshold.
+The [Twenty attachment and CSV findings](docs/adapters/TWENTY_DATA_TRANSFER.md)
+and the original G08 and G12 failures also remain open.
+
 The PA-29 rehearsal retained one ordinary HTTP 503 (62/63 correct responses),
 followed by diagnostic repeats of 64/64 and 63/63. Its issuer remains unknown.
 [Availability evidence](LIMITATIONS.md#ordinary-request-availability-in-the-pa-29-presentation).
@@ -303,7 +337,7 @@ and full dashboard telemetry remain incomplete. Signed evidence establishes
 integrity relative to pinned keys, not independent custody or universal protection.
 The automated approval is synthetic; the interactive dashboard supports a separate
 owner approval step. See [limitations](LIMITATIONS.md), [deferred requirements](Future%20Work.md)
-and the unchanged [V1 scorecard](docs/performance/v1-acceptance-report.md).
+and the historical [V1 scorecard](docs/performance/v1-acceptance-report.md).
 
 ## Review and project records
 

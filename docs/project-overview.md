@@ -4,24 +4,33 @@
 
 ## What Chakravyuh has proved so far
 
-**4 December 2026.** BlackKrait's ChakraVyuh has demonstrated scoped protection in Twenty CRM, Paperless-ngx, a foreground app on the physical OPPO and an isolated API used by genuine framework agents. ChakraView is the operational interface. Each result below retains its own tested source and enforcement boundary.
+**17 December 2026.** BlackKrait's ChakraVyuh has demonstrated scoped protection in Twenty CRM, Paperless-ngx, a foreground app on the physical OPPO and an isolated API used by genuine framework agents. ChakraView is the operational interface. Each result below retains its own tested source and enforcement boundary.
 
 | System | What worked | What failed or is still open |
 | --- | --- | --- |
 | Twenty CRM | Chakravyuh detected a valid key used from the wrong service and denied the request. In two trials it revoked the exact key after approval. A separate check confirmed that key lost access while another user kept working. The integrated demo also exercised all seven layers and restored one test company and its attachment. | A restricted user could still get a file link. A CSV export still included a restricted field. In three revised speed tests, slow requests took 53–57% longer with protection enabled. The limit was 20% at the 95th percentile. [Access tests](adapters/TWENTY_DATA_TRANSFER.md) · [Speed tests](adapters/TWENTY_CREDENTIAL_RESPONSE.md#matched-ingress-performance--fail) · [Seven-layer results](adapters/CONSOLIDATION_REPORT.md#verified-coverage-and-gaps) |
 | Paperless-ngx | Chakravyuh removed one user's access to one test document. A separate check confirmed the user could neither read its details nor download it, another reader kept access, and the first user could read the original file again after restoration. | Access through groups, search and other ways to read a document, and revoking a user's login token, remain unverified. [Document tests](adapters/PAPERLESS_POLICY.md#broker-authorized-document-restriction-and-recovery) |
 | Physical OPPO | The 2 December named-client checkpoint matched three authenticated iPhone denials to the phone's counter, with individual native request-path correlation for the final request. The independently checked iPhone journal recorded HTTP 403 and zero body bytes for all three. Exact laptop file reads bracketed the denials. | Named grants, broker revocation/recovery, full request cohorts, background behavior and native app restriction remain open under CPP-01. The earlier anonymous baseline and its screenshot-only evidence remain historical. [Named-client checkpoint](evidence/android-named-client-checkpoint.json) · [Earlier file receipt](evidence/android-live-file-baseline.json) |
-| Workers and genuine framework agents | Two deterministic workers demonstrated task denial against stock Twenty, including wider native permission and continued sibling access. Genuine Pydantic AI agents separately qualified protected-API task authority and bounded broker restriction/recovery. The 4 December primary/reporting repeat passed 30 checks, 17 reporting checks and 16 browser views. | The genuine Twenty external-note scenario remains failed. The separate dependency-fault fixture failed at F05 after policy restoration: six attempted checks, five verified, one failed and fourteen unexecuted. PR #200 used an owner-authorized non-independent review exception. Stage 3 remains incomplete. [Twenty workers](twenty-worker-presentation.md) · [Task authority](adapters/AGENT_TASK_AUTHORITY.md) · [Reporting and fault evidence](adapters/AGENT_REPORTING.md) |
+| Workers and genuine framework agents | Two deterministic workers demonstrated task denial against stock Twenty, including wider native permission and continued sibling access. Genuine Pydantic AI agents separately qualified protected-API task authority and bounded broker restriction/recovery. The 4 December primary/reporting repeat passed 30 checks, 17 reporting checks and 16 browser views. | The genuine Twenty external-note scenario remains failed. A separate dependency test stopped at F05. The [prepared recovery repeat](evidence/agent-f05-policy-recovery.json) passed 20/20 checks. PR #200 used an owner-authorized non-independent review exception. Stage 3 remains incomplete. [Twenty workers](twenty-worker-presentation.md) · [Task authority](adapters/AGENT_TASK_AUTHORITY.md) · [Reporting and fault evidence](adapters/AGENT_REPORTING.md) |
+
+**A software and agent investigation has run.** The [joined case](evidence/stage5-joined-software-agent.json)
+linked four reads to their recorded workloads and tasks. A separate
+[customer workflow](evidence/stage5-joined-customer-response-recovery.json)
+restricted one agent and verified its recovery after separate approval.
+Another authorized workflow continued. DRONA was offline.
 
 **The joined agent-to-phone scenario remains an architectural preview.** Genuine framework and physical-phone observations exist in separate qualified scopes. A CRM agent's attributed phone-side refusal, unaffected authorized file access and ontology-integrated recovery still require their own evidence. Do not join the separate observations by an IP address, label or timestamp alone. [Historical presentation brief](agent-and-cross-system-demo.md)
 
-Full V1 acceptance is incomplete. Production use, standard Linux validation and independent evidence custody remain open. The app’s file handler is the enforcement boundary demonstrated on the OPPO. [Release limits](../LIMITATIONS.md)
-
-The [current reconciliation](project-consistency-sweep.md#reconciliation-on-4-december-2026) links the evidence and decisions. Its full-suite result remains six failures in 1,448 tests, with 17 skips; the same six failed at the pre-PR #200 baseline. Those historical fixture-binding failures remain open and have not been re-pinned into passes.
+**What the install delivers.** The [signed console](customer-distribution.md)
+provides five historical views. The operator dashboard has nine screens.
+The installed console reports current protection as unknown. The separate
+[managed handoff rehearsal](customer-activation-handoff.md) used an isolated
+synthetic application. Full V1 acceptance remains incomplete.
+[Current verification scope](project-consistency-sweep.md#reconciliation-on-17-december-2026)
 
 ## The idea in one minute
 
-ChakraVyuh aims to understand how an organization’s software, devices, identities, networks, AI agents and resources depend on one another. That context should help it identify the exact access to restrict and verify that other people can keep working. Stage 3 has bounded genuine-agent results and still needs complete fault qualification and exit reconciliation. Stop before Stage 4 implementation for the owner's operating-model requirements checkpoint. Stage 4 then has its own required architecture research, storage comparison, lightweight ontology and continuous-monitoring gates. Stage 5 will test whether that context helps DRONA and ChakraView identify the affected resource, explain the evidence and verify a precise response. [Revised roadmap](../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md)
+ChakraVyuh aims to understand how an organization’s software, devices, identities, networks, AI agents and resources depend on one another. That context should help it identify the exact access to restrict and verify that other people can keep working. The team has tested inventory and monitoring on prepared systems and linked agent activity to software records. A live phone feed, a combined investigation across all three domains and an independent operator comparison remain open. [Revised roadmap](../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md)
 
 In the lab this has meant revoking one Twenty key, restricting one Paperless document grant, refusing an ungranted named client at the OPPO file handler and enforcing individual agent tasks at a protected API. Each acts at a different enforcement point. The physical test provides no per-layer or DRONA execution trace for its requests; the agent-only report leaves unsupported layer/Vault observations UNKNOWN.
 
@@ -170,14 +179,14 @@ independently qualified. [Component documentation map](README.md).
 - **Not production-ready.** Full locked V1 acceptance remains incomplete. The
   historical scorecard records four failed gates and eight not tested at its
   stated source; later component tests add evidence but do not erase those results.
-  Standard Linux qualification and independently controlled evidence/backup
-  custody remain untested. [V1 scorecard](performance/v1-acceptance-report.md).
-- **Performance and availability need work.** A later local business test measured
-  35.779 milliseconds at the 95th percentile with protection versus 6.679 ms for
-  its baseline: **435.729% overhead** in that test. A separate older V1 benchmark
-  also failed its target. These are different workloads, not a forecast for a
-  customer's system. Other load tests recorded failed legitimate requests.
-  [Measurement and recovery](g17-evidence-completeness.md).
+  Broader portability and independent evidence and backup custody remain open.
+  [V1 scorecard](performance/v1-acceptance-report.md)
+- **Performance and availability need work.** The December Ubuntu replay
+  measured 30.754 ms protected p95 against a 5.570 ms baseline. The allowed
+  ceiling was 6.684 ms. A separate workload at 25 requests per second completed
+  1,462 of 1,500 requests on the default allocation, below the required 99%.
+  These measurements use different paths from the Twenty application tests.
+  [Scope and calculations](performance/native-operating-capacity-20261212.md)
 - **Stopping the wrong thing can cause harm.** A historical test recorded a
   wrongful loss of legitimate access under an earlier approval policy. The later
   policy requires separately signed approval for disruptive actions; the original
@@ -191,11 +200,11 @@ independently qualified. [Component documentation map](README.md).
   container platform, policy authority and Vault administration remain trusted.
   It does not guarantee security against every attacker, erase exposure already
   available to a compromised service, or attack back against external systems.
-- **Operating environment and reliability.** The demonstrated environment is
-  Windows 11 with WSL2 Ubuntu and Docker Desktop. Standard Linux behavior has
-  not been tested on a separate standard Linux host. After Docker recovery, one startup failed
-  before observations for an unknown reason; a later run passed. The failure is
-  retained, not explained away.
+- **Operating environment and reliability.** The project now has an isolated
+  Ubuntu VM. It has run [offline installation](evidence/stage6-cold-public-inputs.json)
+  and [a scoped Twenty response](evidence/stage6-site-authorized-twenty.json).
+  Earlier WSL2 and Docker Desktop results retain their original scope, including
+  one unexplained startup failure after Docker recovery. A later run passed.
 - **Evidence and legal terms.** Local signatures do not establish independent
   evidence custody. No project license grant has been provided; the repository
   is private and the owner chose to retain existing terms. Third-party components
@@ -238,7 +247,7 @@ needed no change for the second integration.
 
 This cohort qualified authorized workload stop and recovery. Its evidence ends
 at the workload boundary. Larger application cohorts, person-signed approval,
-standard Linux, independent custody and full acceptance remain open.
+portable qualification of this cohort, independent custody and full acceptance remain open.
 [Two-app result, effort and retained failures](adapters/PAPERLESS_REUSE.md) ·
 [Architecture](adapters/ARCHITECTURE.md) · [Docker implementation plan](adapters/IMPLEMENTATION_PLAN.md)
 

@@ -1,5 +1,11 @@
 # External qualification infrastructure checklist
 
+The development team has a dedicated resettable Ubuntu guest with its own
+Docker daemon. The team uses isolated test custody. A separately administered
+evidence and backup destination and an unfamiliar operator for the comparison
+remain unavailable. Local installation and the synthetic handoff qualify only
+the tested workflows. See the [distribution guide](customer-distribution.md).
+
 Reserve the following facilities for the reproducible installable baseline and
 subsequent qualification. Reuse eligible equipment. The planning capacity is
 for staging and can be adjusted from cold-run measurements.

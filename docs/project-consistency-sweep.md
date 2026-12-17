@@ -2,9 +2,62 @@
 
 The [30 November roadmap amendment](../CHAKRAVYUH_SIX_STAGE_EXECUTION_ROADMAP_AMENDMENT_v1.1.md) supersedes the sequence recorded in the earlier sweep below. Implementation evidence remains dated to its tested revision.
 
+## Reconciliation on 17 December 2026
+
+The merged Linux proof of concept supports controlled demonstrations. All
+[six stages](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress)
+have implementation or evidence. Each still has unmet exit criteria.
+Use this entry for current scope. The entries below describe earlier decisions.
+
+### What the code and receipts support
+
+| Area | Implementation and observed limits |
+|---|---|
+| Protection | The seven layers use [evidence](../chakravyuh/evidence.py), [sessions](../chakravyuh/sessions.py), [routing](../chakravyuh/router.py), [traps](../chakravyuh/trap_registry.py), [pressure](../chakravyuh/pressure.py), [escape policy](../chakravyuh/escape_policy.py) and [treasury](../chakravyuh/treasury.py). The [Vault](../chakravyuh/vault.py), [supervisor](../chakravyuh/supervisor.py) and [broker](../chakravyuh/response_broker.py) have separate responsibilities. Loss of remote access establishes neutralization only. Termination requires a verified stop of a controlled process or container. |
+| Devices and applications | The [OPPO checkpoint](evidence/android-named-client-checkpoint.json) covers one foreground file. Named grants, recovery and lifecycle qualification remain open. [Twenty and Paperless](adapters/CONSOLIDATION_REPORT.md) support scoped effects. [Twenty attachment and CSV](adapters/TWENTY_DATA_TRANSFER.md) confidentiality failed on tested paths. |
+| Agents | [Task authorization](../chakravyuh/agent_authority.py) and [recovery](../chakravyuh/agent_recovery.py) have protected-API evidence. The original Twenty external-note cases and the [F05 failure](adapters/AGENT_REPORTING.md) remain recorded. The [20/20 successor](evidence/agent-f05-policy-recovery.json) tested a prepared recovery fixture. |
+| Monitoring and investigation | [Relationships](../chakravyuh/ontology.py) and [feed health](../chakravyuh/feed_health.py) cover prepared systems. The [joined case](evidence/stage5-joined-customer-response-recovery.json) exercised approved restriction and recovery with [DRONA](../chakravyuh/drona.py) offline. The live three-domain case remains open. |
+| Operator views | The full [dashboard](../web/app.js) has nine screens. The [installed console](../chakravyuh/customer_console.py) offers five historical views with viewer access. Its installation receipt withholds activation. Current protection remains unknown. |
+| Distribution | [Selection and observation](../tools/customer_distribution.py) require an independently supplied site digest. The [broker](../tools/customer_twenty_broker.py) and [managed activation](../chakravyuh/adapters/site_activation.py) require separate authority and continuity of the original journal. See the [handoff guide](customer-activation-handoff.md). |
+
+Two trials answer different questions. At `5cf6844`, the [installed Twenty
+trial](evidence/stage6-site-authorized-twenty.json) verified one native
+revocation on a synthetic site. Three target reads returned 403 and zero
+protected bytes. Three sibling reads and two business workflows succeeded.
+At `286e3cc`, the [Ubuntu handoff](evidence/blackkrait-site-handoff-qualification-20261213.json)
+used a synthetic application and real broker and writer journals over loopback
+mTLS. Offline verification reproduced four signed lifecycle records, two
+response receipts and one independent readback proof. BlackKrait Qualification
+Site 01 remains under isolated test custody. Live Twenty transfer is untested.
+Formal independent custody remains blocked.
+
+### Checks and unresolved results
+
+The [sweep record](evidence/consistency-sweep-2026-12-17.json) identifies
+the inputs, selection and exclusions. The signed December 13 console still
+verifies against `55af12c`. Both signed captures replayed across all nine
+screens at four viewport sizes. PR #248 corrected a machine-specific
+temporary directory in two test suites. No product code or acceptance
+threshold changed. Across the selected run on `8a5ef3e` and the separate
+17 off-device Java checks, 1,347 of 1,352 passed. Five checks still require
+private historical inputs. This selection covers only part of the test suite.
+
+The retained development checkout at `741512b` also has two failing
+source checks for `runtime/transport.py`. Main contains the reviewed
+transport and fixture change from PR #243. Keep each history's results
+with its tested source.
+
+The historical [V1 scorecard](performance/v1-acceptance-report.md#gate-scorecard)
+has eight scoped passes, four failures and eight untested gates. G08 retains
+its original verdict and v1.2 exception. G12 retains the earlier safety
+finding. Recalculating the [Ubuntu results](performance/native-operating-capacity-20261212.md)
+confirmed G14 and G16 misses. Three of 12 workload pairs missed 99% completion.
+Protected p95 was 30.754 ms against a 6.684 ms ceiling. The supplemental
+20 requests per second runs leave the original targets unchanged.
+
 ## Reconciliation on 4 December 2026
 
-The current documentation sweep is PR #201, based on merged PR #200 at `1f089c03c90a40c92bc42b7528e2821807634f64`. This section supersedes the current-status wording of the dated sweeps below. The [six-stage register](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) remains authoritative; the [1 December component reconciliation](product-consolidation-execution-plan-2026-12-01.md) remains the approved planning snapshot.
+The 4 December sweep was PR #201, based on merged PR #200 at `1f089c03c90a40c92bc42b7528e2821807634f64`. This section supersedes the current-status wording of the dated sweeps below. The [six-stage register](adapters/ANDROID_WIRELESS_STAGE_1_PLAN.md#six-stage-progress) remains authoritative; the [1 December component reconciliation](product-consolidation-execution-plan-2026-12-01.md) remains the approved planning snapshot.
 
 | Area | Current verified scope and remaining work |
 |---|---|
